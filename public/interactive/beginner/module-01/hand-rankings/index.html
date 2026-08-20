@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Poker Hand Ranking Showdown Trainer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 650px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 12px;
+    }
+    .title { font-size: 18px; font-weight: 700; color: #38bdf8; display: flex; align-items: center; gap: 8px; }
+    .score-badge { background: #0f172a; border: 1px solid #475569; padding: 4px 12px; border-radius: 9999px; font-size: 13px; font-weight: 600; color: #10b981; }
+    .board-area {
+      background: #064e3b;
+      border: 2px solid #047857;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 20px;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.4);
+    }
+    .board-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #a7f3d0; margin-bottom: 8px; font-weight: 700; }
+    .cards-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .card {
+      width: 46px;
+      height: 66px;
+      background: #ffffff;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px 6px;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+      user-select: none;
+      transition: transform 0.15s ease;
+    }
+    .card.red { color: #dc2626; }
+    .card.black { color: #0f172a; }
+    .card-suit-center { font-size: 18px; text-align: center; line-height: 1; }
+    .matchup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .player-box {
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .player-box:hover {
+      border-color: #38bdf8;
+      transform: translateY(-2px);
+      background: #172554;
+    }
+    .player-box.selected-correct {
+      border-color: #10b981;
+      background: #064e3b;
+    }
+    .player-box.selected-wrong {
+      border-color: #ef4444;
+      background: #450a0a;
+    }
+    .player-name { font-size: 14px; font-weight: 700; margin-bottom: 10px; color: #e2e8f0; }
+    .feedback {
+      min-height: 48px;
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border: 1px solid #334155;
+    }
+    .actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: #1d4ed8; }
+    .btn-secondary { background: #334155; color: #cbd5e1; }
+    .btn-secondary:hover { background: #475569; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title">♠ Showdown Evaluator</div>
+      <div class="score-badge" id="score">Score: 0 / 0 (100%)</div>
+    </div>
+
+    <div class="board-area">
+      <div class="board-label">Community Board</div>
+      <div class="cards-row" id="board-cards"></div>
+    </div>
+
+    <div style="font-size: 13px; color: #94a3b8; text-align: center; margin-bottom: 12px; font-weight: 600;">
+      Click the player who makes the highest-ranking 5-card hand:
+    </div>
+
+    <div class="matchup-grid">
+      <div class="player-box" id="playerA-box" onclick="selectPlayer('A')">
+        <div class="player-name">Player A (Seat 1)</div>
+        <div class="cards-row" id="playerA-cards"></div>
+      </div>
+      <div class="player-box" id="playerB-box" onclick="selectPlayer('B')">
+        <div class="player-name">Player B (Seat 4)</div>
+        <div class="cards-row" id="playerB-cards"></div>
+      </div>
+    </div>
+
+    <div class="feedback" id="feedback">Click on either Player A or Player B to test your evaluation.</div>
+
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="resetScore()">Reset</button>
+      <button class="btn" id="next-btn" onclick="nextRound()" style="display: none;">Next Scenario →</button>
+    </div>
+  </div>
+
+  <script>
+    const scenarios = [
+      {
+        board: [
+          { val: 'K', suit: '♥', color: 'red' },
+          { val: 'J', suit: '♥', color: 'red' },
+          { val: '9', suit: '♠', color: 'black' },
+          { val: '4', suit: '♥', color: 'red' },
+          { val: '2', suit: '♥', color: 'red' }
+        ],
+        playerA: {
+          name: 'Player A',
+          cards: [{ val: 'A', suit: '♥', color: 'red' }, { val: 'Q', suit: '♦', color: 'red' }],
+          handName: 'Ace-High Flush (A♥ K♥ J♥ 4♥ 2♥)'
+        },
+        playerB: {
+          name: 'Player B',
+          cards: [{ val: 'K', suit: '♠', color: 'black' }, { val: 'K', suit: '♦', color: 'red' }],
+          handName: 'Three of a Kind Kings (K♠ K♦ K♥ J♥ 9♠)'
+        },
+        winner: 'A',
+        explanation: 'Player A makes an Ace-High Flush using A♥. In poker hand rankings, any Flush strictly defeats Three of a Kind.'
+      },
+      {
+        board: [
+          { val: 'Q', suit: '♣', color: 'black' },
+          { val: '10', suit: '♦', color: 'red' },
+          { val: '8', suit: '♠', color: 'black' },
+          { val: '7', suit: '♥', color: 'red' },
+          { val: '2', suit: '♦', color: 'red' }
+        ],
+        playerA: {
+          name: 'Player A',
+          cards: [{ val: '9', suit: '♥', color: 'red' }, { val: 'J', suit: '♠', color: 'black' }],
+          handName: 'Queen-High Straight (Q-J-10-9-8)'
+        },
+        playerB: {
+          name: 'Player B',
+          cards: [{ val: '6', suit: '♠', color: 'black' }, { val: '9', suit: '♦', color: 'red' }],
+          handName: 'Ten-High Straight (10-9-8-7-6)'
+        },
+        winner: 'A',
+        explanation: 'Both players make a straight, but Player A has the higher straight (Q-high vs 10-high). Highest card in the sequence breaks the tie.'
+      },
+      {
+        board: [
+          { val: 'A', suit: '♠', color: 'black' },
+          { val: 'A', suit: '♦', color: 'red' },
+          { val: 'K', suit: '♣', color: 'black' },
+          { val: '7', suit: '♦', color: 'red' },
+          { val: '3', suit: '♠', color: 'black' }
+        ],
+        playerA: {
+          name: 'Player A',
+          cards: [{ val: 'K', suit: '♥', color: 'red' }, { val: 'Q', suit: '♠', color: 'black' }],
+          handName: 'Two Pair, Aces & Kings with Queen kicker'
+        },
+        playerB: {
+          name: 'Player B',
+          cards: [{ val: 'K', suit: '♦', color: 'red' }, { val: 'J', suit: '♣', color: 'black' }],
+          handName: 'Two Pair, Aces & Kings with Jack kicker'
+        },
+        winner: 'A',
+        explanation: 'Both hold Aces and Kings. Player A’s Queen kicker beats Player B’s Jack kicker on the 5th card.'
+      }
+    ];
+
+    let currentIndex = 0;
+    let correctCount = 0;
+    let totalAttempts = 0;
+    let answered = false;
+
+    function notifyParent(eventType, payload) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          source: 'poker-interactive-example',
+          type: eventType,
+          exampleId: 'ex-hand-ranks-01',
+          payload: payload
+        }, '*');
+      }
+    }
+
+    function renderCard(card) {
+      return `
+        <div class="card ${card.color}">
+          <div>${card.val}</div>
+          <div class="card-suit-center">${card.suit}</div>
+          <div style="text-align: right; transform: rotate(180deg);">${card.val}</div>
+        </div>
+      `;
+    }
+
+    function loadScenario(idx) {
+      answered = false;
+      const s = scenarios[idx];
+      document.getElementById('board-cards').innerHTML = s.board.map(renderCard).join('');
+      document.getElementById('playerA-cards').innerHTML = s.playerA.cards.map(renderCard).join('');
+      document.getElementById('playerB-cards').innerHTML = s.playerB.cards.map(renderCard).join('');
+
+      document.getElementById('playerA-box').className = 'player-box';
+      document.getElementById('playerB-box').className = 'player-box';
+      document.getElementById('feedback').innerHTML = 'Click on either Player A or Player B to test your evaluation.';
+      document.getElementById('feedback').style.color = '#f8fafc';
+      document.getElementById('next-btn').style.display = 'none';
+
+      notifyParent('EXAMPLE_STARTED', { scenarioIndex: idx });
+    }
+
+    function selectPlayer(choice) {
+      if (answered) return;
+      answered = true;
+      totalAttempts++;
+
+      const s = scenarios[currentIndex];
+      const isCorrect = choice === s.winner;
+
+      const boxA = document.getElementById('playerA-box');
+      const boxB = document.getElementById('playerB-box');
+      const feedback = document.getElementById('feedback');
+
+      if (isCorrect) {
+        correctCount++;
+        feedback.innerHTML = `<span style="color: #34d399; font-weight: 700;">✓ Correct!</span> ${s.explanation}`;
+        notifyParent('ANSWER_CORRECT', { choice, scenarioIndex: currentIndex });
+      } else {
+        feedback.innerHTML = `<span style="color: #f87171; font-weight: 700;">✗ Incorrect.</span> ${s.explanation}`;
+        notifyParent('ANSWER_INCORRECT', { choice, scenarioIndex: currentIndex });
+      }
+
+      if (s.winner === 'A') {
+        boxA.classList.add('selected-correct');
+        if (choice === 'B') boxB.classList.add('selected-wrong');
+      } else {
+        boxB.classList.add('selected-correct');
+        if (choice === 'A') boxA.classList.add('selected-wrong');
+      }
+
+      const pct = Math.round((correctCount / totalAttempts) * 100);
+      document.getElementById('score').innerText = `Score: ${correctCount} / ${totalAttempts} (${pct}%)`;
+
+      notifyParent('SCORE_UPDATED', { correctCount, totalAttempts, percentage: pct });
+
+      if (currentIndex === scenarios.length - 1) {
+        notifyParent('EXAMPLE_COMPLETED', { totalScore: pct });
+      }
+
+      document.getElementById('next-btn').style.display = 'inline-block';
+    }
+
+    function nextRound() {
+      currentIndex = (currentIndex + 1) % scenarios.length;
+      loadScenario(currentIndex);
+    }
+
+    function resetScore() {
+      correctCount = 0;
+      totalAttempts = 0;
+      currentIndex = 0;
+      document.getElementById('score').innerText = 'Score: 0 / 0 (100%)';
+      loadScenario(currentIndex);
+    }
+
+    // Init
+    loadScenario(0);
+  </script>
+</body>
+</html>

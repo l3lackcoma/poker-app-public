@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Button Position Preflop Decision</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .poker-table {
+      width: 100%;
+      max-width: 650px;
+      background: radial-gradient(circle, #065f46 0%, #022c22 100%);
+      border: 8px solid #334155;
+      border-radius: 9999px;
+      padding: 24px;
+      position: relative;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+      margin-bottom: 20px;
+    }
+    .pot-display {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #10b981;
+      border-radius: 20px;
+      padding: 6px 16px;
+      color: #34d399;
+      font-weight: 700;
+      font-size: 13px;
+      text-align: center;
+      width: fit-content;
+      margin: 0 auto 16px auto;
+    }
+    .seats-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .seat {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      width: 120px;
+    }
+    .seat.active-hero {
+      border: 2px solid #38bdf8;
+      background: #0f172a;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    }
+    .seat-title { font-size: 11px; text-transform: uppercase; color: #94a3b8; font-weight: 700; }
+    .seat-action { font-size: 13px; font-weight: 700; color: #f59e0b; margin: 4px 0; }
+    .cards-row { display: flex; justify-content: center; gap: 4px; margin-top: 6px; }
+    .card {
+      width: 38px;
+      height: 54px;
+      background: #ffffff;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2px 4px;
+      font-weight: 800;
+      font-size: 12px;
+      color: #0f172a;
+    }
+    .card.red { color: #dc2626; }
+    .controls-container {
+      width: 100%;
+      max-width: 650px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .question-prompt { font-size: 15px; font-weight: 600; color: #e2e8f0; margin-bottom: 16px; }
+    .action-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .action-btn {
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      padding: 12px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .action-btn:hover { border-color: #38bdf8; background: #1e293b; }
+    .action-btn.fold:hover { border-color: #ef4444; color: #f87171; }
+    .action-btn.raise { border-color: #10b981; color: #34d399; }
+    .action-btn.selected-opt { background: #047857; border-color: #34d399; color: #fff; }
+    .explanation-box {
+      background: #0f172a;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.6;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="poker-table">
+    <div class="pot-display">Pot: 4.0 BB (Blinds 1.5 BB + UTG Open 2.5 BB)</div>
+    <div class="seats-grid">
+      <div class="seat">
+        <div class="seat-title">UTG (Seat 1)</div>
+        <div class="seat-action">RAISED 2.5 BB</div>
+        <div style="font-size: 11px; color: #64748b;">Stack: 100 BB</div>
+      </div>
+      <div style="font-size: 24px; color: #34d399;">➔</div>
+      <div class="seat active-hero">
+        <div class="seat-title" style="color: #38bdf8;">HERO (BUTTON)</div>
+        <div class="seat-action" style="color: #38bdf8;">YOUR TURN</div>
+        <div class="cards-row">
+          <div class="card">
+            <div>A</div>
+            <div style="text-align:center;">♠</div>
+          </div>
+          <div class="card">
+            <div>K</div>
+            <div style="text-align:center;">♠</div>
+          </div>
+        </div>
+      </div>
+      <div style="font-size: 24px; color: #64748b;">➔</div>
+      <div class="seat">
+        <div class="seat-title">Blinds (SB / BB)</div>
+        <div class="seat-action" style="color: #94a3b8;">Waiting...</div>
+        <div style="font-size: 11px; color: #64748b;">Stacks: 100 BB</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-container">
+    <div class="question-prompt">
+      <strong>Decision Point:</strong> UTG opens to 2.5 BB in a 6-Max 100 BB cash game. You hold <strong style="color: #38bdf8;">A♠ K♠ on the Button</strong>. What is the highest Expected Value (EV) decision?
+    </div>
+
+    <div class="action-buttons">
+      <button class="action-btn fold" onclick="makeChoice('fold')">Fold</button>
+      <button class="action-btn" onclick="makeChoice('call')">Call 2.5 BB</button>
+      <button class="action-btn raise" onclick="makeChoice('3bet')">3-Bet to 8.0 BB</button>
+      <button class="action-btn" onclick="makeChoice('allin')">All-In 100 BB</button>
+    </div>
+
+    <div class="explanation-box" id="explanation"></div>
+  </div>
+
+  <script>
+    function notifyParent(eventType, payload) {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({
+          source: 'poker-interactive-example',
+          type: eventType,
+          exampleId: 'ex-btn-decision-01',
+          payload: payload
+        }, '*');
+      }
+    }
+
+    notifyParent('EXAMPLE_STARTED', { module: 'beginner-03' });
+
+    function makeChoice(action) {
+      const exp = document.getElementById('explanation');
+      exp.style.display = 'block';
+
+      if (action === '3bet') {
+        exp.innerHTML = `
+          <strong style="color: #34d399; font-size: 14px;">✓ Optimal (GTO) Play: 3-Bet to 7.5 - 8.5 BB</strong><br>
+          3-Betting with A♠K♠ in position is the dominant play:
+          <ul style="margin-top: 6px; padding-left: 18px; color: #cbd5e1;">
+            <li><strong>Blockers:</strong> Holding A♠ and K♠ drastically reduces the combos of AA (by 50%) and KK (by 50%) in UTG's range.</li>
+            <li><strong>Positional Leverage:</strong> If UTG calls, you play a bloated pot in absolute position on all postflop streets.</li>
+            <li><strong>Fold Equity:</strong> You force out the blinds and make UTG fold weaker speculative hands (AQo, small pairs, suited broadways).</li>
+          </ul>
+        `;
+        notifyParent('ANSWER_CORRECT', { action, rationale: 'GTO 3-bet in position' });
+        notifyParent('EXAMPLE_COMPLETED', { score: 100 });
+      } else if (action === 'call') {
+        exp.innerHTML = `
+          <strong style="color: #f59e0b; font-size: 14px;">⚠ Sub-optimal: Calling 2.5 BB (Flatting)</strong><br>
+          While calling is +EV compared to folding, it leaves substantial value on the table:
+          <ul style="margin-top: 6px; padding-left: 18px; color: #cbd5e1;">
+            <li>Invites the SB and BB to squeeze or enter cheaply multiway, degrading your hand equity.</li>
+            <li>Fails to build the pot when you have a premier powerhouse in position.</li>
+          </ul>
+        `;
+        notifyParent('ANSWER_INCORRECT', { action, rationale: 'Passive flatting leaves value on table' });
+      } else if (action === 'fold') {
+        exp.innerHTML = `
+          <strong style="color: #ef4444; font-size: 14px;">✗ Blunder: Folding A♠ K♠</strong><br>
+          AK suited is one of the top 3 starting hands in Texas Hold'em (top 1.2% of all holdings). Folding on the Button against a standard open is a severe leak.
+        `;
+        notifyParent('ANSWER_INCORRECT', { action, rationale: 'Folding top tier holding' });
+      } else if (action === 'allin') {
+        exp.innerHTML = `
+          <strong style="color: #ef4444; font-size: 14px;">✗ Massive Over-Shove (100 BB)</strong><br>
+          Risking 100 BB to win 4 BB folds out every hand you beat (AQ, AJ, KQ) and only gets called when you are flipping against QQ/JJ or crushed by AA/KK.
+        `;
+        notifyParent('ANSWER_INCORRECT', { action, rationale: 'Extreme risk/reward asymmetry' });
+      }
+    }
+  </script>
+</body>
+</html>

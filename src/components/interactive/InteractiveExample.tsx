@@ -1,0 +1,186 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { Play, RotateCw, CheckCircle2, AlertCircle, Maximize2, Minimize2, Sparkles, HelpCircle } from 'lucide-react';
+import { InteractiveExampleBlockData } from '../../types';
+
+interface InteractiveExampleProps {
+  block: InteractiveExampleBlockData;
+  onExampleCompleted?: (score?: number) => void;
+}
+
+export const InteractiveExample: React.FC<InteractiveExampleProps> = ({
+  block,
+  onExampleCompleted,
+}) => {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<boolean>(false);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [lastEvent, setLastEvent] = useState<{ type: string; payload?: unknown } | null>(null);
+  const [score, setScore] = useState<number | null>(null);
+  const [isCompleted, setIsCompleted] = useState<boolean>(false);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // PostMessage Event Listener
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      // Validate source
+      if (!event.data || typeof event.data !== 'object') return;
+      if (event.data.source !== 'poker-interactive-example') return;
+
+      const { type, payload } = event.data;
+      setLastEvent({ type, payload });
+
+      if (type === 'SCORE_UPDATED' && payload?.percentage !== undefined) {
+        setScore(payload.percentage);
+      }
+
+      if (type === 'EXAMPLE_COMPLETED') {
+        setIsCompleted(true);
+        if (onExampleCompleted) {
+          onExampleCompleted(payload?.totalScore ?? 100);
+        }
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [onExampleCompleted]);
+
+  const handleReload = () => {
+    setLoading(true);
+    setError(false);
+    if (iframeRef.current) {
+      iframeRef.current.src = block.htmlPath + '?t=' + Date.now();
+    }
+  };
+
+  const toggleFullscreen = () => {
+    if (!containerRef.current) return;
+    if (!document.fullscreenElement) {
+      containerRef.current.requestFullscreen().catch((err) => {
+        console.warn('Fullscreen error:', err);
+      });
+      setIsFullscreen(true);
+    } else {
+      document.exitFullscreen().catch(() => {});
+      setIsFullscreen(false);
+    }
+  };
+
+  useEffect(() => {
+    const handleFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', handleFsChange);
+    return () => document.removeEventListener('fullscreenchange', handleFsChange);
+  }, []);
+
+  const heightStyle = isFullscreen ? '100vh' : `${block.height || 520}px`;
+
+  return (
+    <div
+      ref={containerRef}
+      id={`interactive-${block.id}`}
+      className={`my-8 rounded-2xl border border-slate-700/80 bg-[#1C2128] shadow-2xl overflow-hidden transition-all ${
+        isFullscreen ? 'fixed inset-0 z-50 rounded-none bg-[#0B0E14] p-4' : ''
+      }`}
+    >
+      {/* Header bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/80 bg-[#161B22] px-6 py-3.5">
+        <div className="flex items-center gap-3">
+          <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Interactive Simulation</span>
+              {isCompleted && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300 border border-emerald-500/30">
+                  <CheckCircle2 className="h-3 w-3" /> Completed
+                </span>
+              )}
+            </div>
+            <h4 className="text-sm font-bold text-white">{block.title}</h4>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {score !== null && (
+            <div className="rounded-md border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs font-mono font-bold text-emerald-400">
+              Score: {score}%
+            </div>
+          )}
+          <button
+            onClick={handleReload}
+            title="Reload interactive simulation"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-[#0D1117] text-slate-300 hover:border-slate-600 hover:bg-slate-800 hover:text-white transition-colors"
+          >
+            <RotateCw className="h-3.5 w-3.5" />
+          </button>
+          <button
+            onClick={toggleFullscreen}
+            title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-[#0D1117] text-slate-300 hover:border-slate-600 hover:bg-slate-800 hover:text-white transition-colors"
+          >
+            {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Description & Scenario Card */}
+      {block.description && (
+        <div className="border-b border-slate-800 bg-[#161B22]/50 px-6 py-2.5 text-xs text-slate-300 leading-relaxed flex items-start gap-2">
+          <Sparkles className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+          <div>{block.description}</div>
+        </div>
+      )}
+
+      {/* Iframe stage container */}
+      <div className="relative w-full bg-[#0B0E14]" style={{ height: heightStyle, minHeight: '380px' }}>
+        {loading && (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#0B0E14] text-slate-400 gap-3">
+            <div className="h-7 w-7 animate-spin rounded-full border-2 border-slate-700 border-t-emerald-400" />
+            <span className="text-xs font-medium tracking-wide text-slate-400">Loading interactive poker simulator...</span>
+          </div>
+        )}
+
+        {error ? (
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0B0E14] p-6 text-center text-slate-400">
+            <AlertCircle className="h-8 w-8 text-rose-400 mb-2" />
+            <p className="text-sm font-semibold text-slate-200">Unable to load interactive file</p>
+            <p className="mt-1 text-xs text-slate-400">Path: {block.htmlPath}</p>
+            <button
+              onClick={handleReload}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+            >
+              <RotateCw className="h-3 w-3" /> Retry Loading
+            </button>
+          </div>
+        ) : (
+          <iframe
+            ref={iframeRef}
+            src={block.htmlPath}
+            title={block.title}
+            className="w-full h-full border-0"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+            onLoad={() => setLoading(false)}
+            onError={() => {
+              setLoading(false);
+              setError(true);
+            }}
+          />
+        )}
+      </div>
+
+      {/* Optional explanation / post-exercise takeaway */}
+      {block.explanation && (
+        <div className="border-t border-slate-800 bg-[#161B22] px-6 py-3.5 text-xs text-slate-300 leading-relaxed flex items-start gap-2">
+          <HelpCircle className="h-4 w-4 text-sky-400 shrink-0 mt-0.5" />
+          <div>
+            <strong className="text-sky-300 font-semibold">Strategic Rationale: </strong>
+            {block.explanation}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

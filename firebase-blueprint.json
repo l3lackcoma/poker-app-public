@@ -1,0 +1,104 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered student or instructor user profile and preferences",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 256 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "preferredLanguage": { "type": "string", "enum": ["en", "de", "es", "fr"] },
+        "isAdmin": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["uid", "email", "preferredLanguage", "createdAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Poker curriculum pathway (Beginner or Advanced)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 128 },
+        "description": { "type": "string", "maxLength": 512 },
+        "totalModules": { "type": "number" },
+        "level": { "type": "string", "enum": ["Beginner", "Advanced"] },
+        "estimatedHours": { "type": "number" },
+        "sequentialOnly": { "type": "boolean" }
+      },
+      "required": ["id", "title", "totalModules", "level"]
+    },
+    "Module": {
+      "title": "Module",
+      "description": "Curriculum lesson module composed of modular content blocks",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "courseId": { "type": "string", "enum": ["beginner", "advanced"] },
+        "moduleNumber": { "type": "number" },
+        "slug": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 256 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "estimatedMinutes": { "type": "number" },
+        "published": { "type": "boolean" },
+        "order": { "type": "number" },
+        "blocks": { "type": "array" }
+      },
+      "required": ["id", "courseId", "moduleNumber", "title", "blocks", "published"]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Per-module student progress record decoupled from language",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "courseId": { "type": "string", "enum": ["beginner", "advanced"] },
+        "moduleId": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "completed"] },
+        "startedAt": { "type": "string" },
+        "completedAt": { "type": "string" },
+        "lastVisitedAt": { "type": "string" }
+      },
+      "required": ["userId", "courseId", "moduleId", "status", "lastVisitedAt"]
+    },
+    "UserLearningState": {
+      "title": "UserLearningState",
+      "description": "Aggregated user learning snapshot for fast dashboard rendering",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "lastActiveCourse": { "type": "string", "enum": ["beginner", "advanced"] },
+        "lastActiveModuleId": { "type": "string", "maxLength": 64 },
+        "completedModuleIds": { "type": "array" },
+        "inProgressModuleIds": { "type": "array" },
+        "streakDays": { "type": "number" },
+        "bookmarkedModuleIds": { "type": "array" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["userId", "completedModuleIds", "inProgressModuleIds", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile document"
+    },
+    "/courses/{courseId}": {
+      "schema": "Course",
+      "description": "Global course settings and metadata"
+    },
+    "/modules/{moduleId}": {
+      "schema": "Module",
+      "description": "Structured curriculum lessons"
+    },
+    "/userProgress/{progressId}": {
+      "schema": "UserProgress",
+      "description": "Progress records per module"
+    },
+    "/userLearningStates/{userId}": {
+      "schema": "UserLearningState",
+      "description": "Aggregated student learning summary"
+    }
+  }
+}
