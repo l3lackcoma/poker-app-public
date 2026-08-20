@@ -190,15 +190,35 @@ export const progressService = {
   },
 
   /**
-   * Update module progress percentage and optional status
+   * Update module progress percentage and optional status.
+   * Supports both (uid, moduleId, percentage) and (uid, courseId, moduleId, percentage)
    */
   async updateModuleProgress(
     uid: string,
-    courseId: CourseId,
-    moduleId: string,
-    percentage: number,
-    status?: ModuleStatus
+    arg2: CourseId | string,
+    arg3: string | number,
+    arg4?: number | ModuleStatus,
+    arg5?: ModuleStatus
   ): Promise<ModuleProgressRecord> {
+    let courseId: CourseId;
+    let moduleId: string;
+    let percentage: number;
+    let status: ModuleStatus | undefined;
+
+    if (typeof arg3 === 'number') {
+      // Form: (uid, moduleId, percentage, status?)
+      moduleId = arg2 as string;
+      percentage = arg3;
+      status = arg4 as ModuleStatus | undefined;
+      courseId = moduleId.startsWith('advanced') ? 'advanced' : 'beginner';
+    } else {
+      // Form: (uid, courseId, moduleId, percentage, status?)
+      courseId = arg2 as CourseId;
+      moduleId = arg3 as string;
+      percentage = typeof arg4 === 'number' ? arg4 : 0;
+      status = arg5;
+    }
+
     if (!uid || !moduleId) {
       throw new Error('User ID and Module ID are required');
     }
@@ -367,3 +387,15 @@ export const progressService = {
     }
   },
 };
+
+export const getUserProgress = progressService.getUserProgress.bind(progressService);
+export const getModuleProgress = progressService.getModuleProgress.bind(progressService);
+export const startModule = progressService.startModule.bind(progressService);
+export const updateModuleProgress = progressService.updateModuleProgress.bind(progressService);
+export const completeModule = progressService.completeModule.bind(progressService);
+export const getLastActiveModule = progressService.getLastActiveModule.bind(progressService);
+export const getUserLearningSummary = progressService.getUserLearningSummary.bind(progressService);
+export const toggleBookmark = progressService.toggleBookmark.bind(progressService);
+export const resetUserProgress = progressService.resetUserProgress.bind(progressService);
+
+export default progressService;

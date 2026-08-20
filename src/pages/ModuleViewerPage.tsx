@@ -45,15 +45,12 @@ export const ModuleViewerPage: React.FC<ModuleViewerPageProps> = ({
 
   const moduleData = getModuleById(moduleId);
 
-  // Auto record module as "in_progress" upon loading if not completed
+  // Auto record module as "in_progress" and update lastVisitedAt upon opening
   useEffect(() => {
     if (moduleData) {
-      const status = getModuleStatus(moduleId);
-      if (status === 'not_started') {
-        markModuleStatus(moduleId, 'in_progress');
-      }
+      markModuleStatus(moduleId, 'in_progress');
     }
-  }, [moduleId, moduleData]);
+  }, [moduleId, Boolean(moduleData)]);
 
   // Scroll to top on module change
   useEffect(() => {
