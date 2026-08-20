@@ -82,18 +82,30 @@ export const ModuleViewerPage: React.FC<ModuleViewerPageProps> = ({
 
   const handleToggleComplete = async () => {
     const newStatus: ModuleStatus = isCompleted ? 'in_progress' : 'completed';
-    await markModuleStatus(moduleId, newStatus);
-    if (newStatus === 'completed') {
-      setToastMessage('🎉 Module Completed! Great job studying this concept.');
-      setTimeout(() => setToastMessage(null), 4000);
+    try {
+      await markModuleStatus(moduleId, newStatus);
+      if (newStatus === 'completed') {
+        setToastMessage('🎉 Module Completed! Great job studying this concept.');
+        setTimeout(() => setToastMessage(null), 4000);
+      }
+    } catch (err) {
+      console.error('Failed to update module progress:', err);
+      setToastMessage('⚠️ Unable to save progress to server. Please check your connection and retry.');
+      setTimeout(() => setToastMessage(null), 5000);
     }
   };
 
   const handleInteractiveExampleDone = async (exampleId: string, score?: number) => {
     // Automatically register completion when interactive scenario is successfully cleared
-    await markModuleStatus(moduleId, 'completed');
-    setToastMessage(`🎯 Interactive simulation completed with accuracy score: ${score || 100}%!`);
-    setTimeout(() => setToastMessage(null), 5000);
+    try {
+      await markModuleStatus(moduleId, 'completed');
+      setToastMessage(`🎯 Interactive simulation completed with accuracy score: ${score || 100}%!`);
+      setTimeout(() => setToastMessage(null), 5000);
+    } catch (err) {
+      console.error('Failed to mark module completed on simulation finish:', err);
+      setToastMessage('⚠️ Simulation cleared, but progress could not be saved to server.');
+      setTimeout(() => setToastMessage(null), 5000);
+    }
   };
 
   return (

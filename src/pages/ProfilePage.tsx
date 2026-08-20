@@ -49,10 +49,15 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
   const handleResetMyProgress = async () => {
     if (confirm('Reset your study completion progress? (This will clear your completed module checkboxes).')) {
       if (user) {
-        await progressService.resetUserProgress(user.uid);
-        await refreshData();
-        setResetToast(true);
-        setTimeout(() => setResetToast(false), 3000);
+        try {
+          await progressService.resetUserProgress(user.uid);
+          await refreshData();
+          setResetToast(true);
+          setTimeout(() => setResetToast(false), 3000);
+        } catch (err) {
+          console.error('Failed to reset user progress on server:', err);
+          alert('Unable to reset progress on the server. Please check your connection and try again.');
+        }
       }
     }
   };
