@@ -36,7 +36,9 @@ const CourseOverviewRoute: React.FC = () => {
   const { onNavigate } = useOutletContext<OutletContextType>();
 
   const validCourseId: CourseId =
-    courseId === 'advanced' ? 'advanced' : 'beginner';
+    courseId === 'advanced' || courseId === 'beginner'
+      ? (courseId as CourseId)
+      : ('invalid' as CourseId);
 
   return (
     <CourseOverviewPage
@@ -56,7 +58,7 @@ const ModuleViewerRoute: React.FC = () => {
   }>();
   const { onNavigate } = useOutletContext<OutletContextType>();
 
-  const targetModuleId = moduleId || 'beginner-01';
+  const targetModuleId = moduleId || '';
   const validCourseId: CourseId =
     courseId === 'advanced' || targetModuleId.startsWith('advanced')
       ? 'advanced'

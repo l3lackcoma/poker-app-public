@@ -39,8 +39,8 @@ const DEMO_STUDENT_USER: UserProfile = {
 
 const DEMO_ADMIN_USER: UserProfile = {
   uid: 'demo-admin-001',
-  email: 'navid.abedini7@gmail.com',
-  displayName: 'Navid (Curriculum Director)',
+  email: 'admin@pokeracademy.com',
+  displayName: 'Curriculum Director (Admin Demo)',
   preferredLanguage: 'en',
   isAdmin: true,
   createdAt: new Date().toISOString(),
