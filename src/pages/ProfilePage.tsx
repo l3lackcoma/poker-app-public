@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
   User,
   Shield,
@@ -21,11 +22,24 @@ interface ProfilePageProps {
 }
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
   const { user, isAdmin, loginAsDemoStudent, loginAsDemoAdmin } = useAuth();
   const { language, setLanguage, t, availableLanguages } = useLanguage();
   const { getCourseProgressStats, learningState, markModuleStatus, refreshData } = useCourse();
 
   const [resetToast, setResetToast] = useState(false);
+
+  const handleLanguageChange = (newLang: LanguageCode) => {
+    setLanguage(newLang);
+    const segments = location.pathname.split('/');
+    if (segments.length > 1 && ['en', 'de', 'es', 'fr'].includes(segments[1])) {
+      segments[1] = newLang;
+      navigate(segments.join('/') + location.search + location.hash);
+    } else {
+      navigate(`/${newLang}/profile`);
+    }
+  };
 
   const beginnerStats = getCourseProgressStats('beginner');
   const advancedStats = getCourseProgressStats('advanced');
@@ -117,7 +131,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
           {availableLanguages.map((lang) => (
             <button
               key={lang.code}
-              onClick={() => setLanguage(lang.code as LanguageCode)}
+              onClick={() => handleLanguageChange(lang.code as LanguageCode)}
               className={`flex items-center justify-center gap-2 rounded-xl border p-3 text-xs font-bold transition-all ${
                 language === lang.code
                   ? 'border-emerald-500 bg-emerald-500/10 text-emerald-300 shadow-md'

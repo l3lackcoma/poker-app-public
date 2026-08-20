@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Spade,
   Globe,
@@ -25,9 +26,26 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenAuth }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
   const { user, isAdmin, logout, loginAsDemoStudent, loginAsDemoAdmin } = useAuth();
   const { language, setLanguage, t, availableLanguages } = useLanguage();
   const { getCourseProgressStats } = useCourse();
+
+  const handleLanguageChange = (newLang: LanguageCode) => {
+    setLanguage(newLang);
+    setLangMenuOpen(false);
+    // Replace the language segment in current pathname
+    const segments = location.pathname.split('/');
+    // segments[1] is the current lang code e.g. /en/...
+    if (segments.length > 1 && ['en', 'de', 'es', 'fr'].includes(segments[1])) {
+      segments[1] = newLang;
+      const newPath = segments.join('/') + location.search + location.hash;
+      navigate(newPath);
+    } else {
+      navigate(`/${newLang}`);
+    }
+  };
 
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -161,10 +179,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
                   {availableLanguages.map((lang) => (
                     <button
                       key={lang.code}
-                      onClick={() => {
-                        setLanguage(lang.code as LanguageCode);
-                        setLangMenuOpen(false);
-                      }}
+                      onClick={() => handleLanguageChange(lang.code as LanguageCode)}
                       className={`flex w-full items-center justify-between px-3 py-2 text-xs font-medium transition-colors ${
                         language === lang.code
                           ? 'bg-emerald-500/10 text-emerald-400 font-semibold'

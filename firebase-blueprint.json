@@ -77,12 +77,27 @@
         "updatedAt": { "type": "string" }
       },
       "required": ["userId", "completedModuleIds", "inProgressModuleIds", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-provisioned admin role assignment record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["admin", "superadmin"] },
+        "assignedAt": { "type": "string" }
+      },
+      "required": ["uid", "role"]
     }
   },
   "firestore": {
     "/users/{userId}": {
       "schema": "UserProfile",
       "description": "User profile document"
+    },
+    "/admins/{adminId}": {
+      "schema": "AdminRecord",
+      "description": "Admin role membership document"
     },
     "/courses/{courseId}": {
       "schema": "Course",

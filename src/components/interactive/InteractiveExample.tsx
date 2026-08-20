@@ -7,6 +7,49 @@ interface InteractiveExampleProps {
   onExampleCompleted?: (score?: number) => void;
 }
 
+// Valid allowed postMessage event types from interactive simulations
+export type AllowedInteractiveEventType =
+  | 'EXAMPLE_STARTED'
+  | 'EXAMPLE_COMPLETED'
+  | 'ANSWER_CORRECT'
+  | 'ANSWER_INCORRECT'
+  | 'SCORE_UPDATED';
+
+const ALLOWED_EVENT_TYPES: Set<string> = new Set([
+  'EXAMPLE_STARTED',
+  'EXAMPLE_COMPLETED',
+  'ANSWER_CORRECT',
+  'ANSWER_INCORRECT',
+  'SCORE_UPDATED',
+]);
+
+interface InteractiveMessagePayload {
+  percentage?: number;
+  totalScore?: number;
+  score?: number;
+  correctCount?: number;
+  totalAttempts?: number;
+  choice?: string;
+  scenarioIndex?: number;
+  [key: string]: unknown;
+}
+
+interface InteractiveMessageData {
+  source: 'poker-interactive-example';
+  type: AllowedInteractiveEventType;
+  payload?: InteractiveMessagePayload;
+}
+
+function isValidMessageData(data: unknown): data is InteractiveMessageData {
+  if (!data || typeof data !== 'object') return false;
+  const obj = data as Record<string, unknown>;
+  return (
+    obj.source === 'poker-interactive-example' &&
+    typeof obj.type === 'string' &&
+    ALLOWED_EVENT_TYPES.has(obj.type)
+  );
+}
+
 export const InteractiveExample: React.FC<InteractiveExampleProps> = ({
   block,
   onExampleCompleted,
@@ -21,31 +64,46 @@ export const InteractiveExample: React.FC<InteractiveExampleProps> = ({
 
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // PostMessage Event Listener
+  // Secure PostMessage Event Listener
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      // Validate source
-      if (!event.data || typeof event.data !== 'object') return;
-      if (event.data.source !== 'poker-interactive-example') return;
+      // 1. Strict Window Source Check: accept ONLY from this specific component's iframe contentWindow
+      if (!iframeRef.current || !iframeRef.current.contentWindow) return;
+      if (event.source !== iframeRef.current.contentWindow) return;
+
+      // 2. Origin validation (allowing same-origin or sandbox 'null' origin when sandboxed)
+      if (event.origin && event.origin !== 'null' && event.origin !== window.location.origin) {
+        console.warn('Rejected postMessage from unauthorized origin:', event.origin);
+        return;
+      }
+
+      // 3. Strict Payload and Type Structure Validation
+      if (!isValidMessageData(event.data)) {
+        return; // Ignore unknown message signatures or external noise
+      }
 
       const { type, payload } = event.data;
       setLastEvent({ type, payload });
 
-      if (type === 'SCORE_UPDATED' && payload?.percentage !== undefined) {
-        setScore(payload.percentage);
+      if (type === 'SCORE_UPDATED') {
+        const pct = typeof payload?.percentage === 'number' ? payload.percentage : null;
+        if (pct !== null) {
+          setScore(pct);
+        }
       }
 
       if (type === 'EXAMPLE_COMPLETED') {
         setIsCompleted(true);
+        const finalScore = typeof payload?.totalScore === 'number' ? payload.totalScore : (score ?? 100);
         if (onExampleCompleted) {
-          onExampleCompleted(payload?.totalScore ?? 100);
+          onExampleCompleted(finalScore);
         }
       }
     };
 
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [onExampleCompleted]);
+  }, [onExampleCompleted, score]);
 
   const handleReload = () => {
     setLoading(true);

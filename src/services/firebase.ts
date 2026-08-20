@@ -28,14 +28,31 @@ export interface FirestoreErrorInfo {
   };
 }
 
-// Fallback / default config
-const defaultConfig = {
-  apiKey: "AIzaSyFakeKeyForPreview1234567890",
-  authDomain: "poker-academy-preview.firebaseapp.com",
-  projectId: "poker-academy-preview",
-  storageBucket: "poker-academy-preview.appspot.com",
-  messagingSenderId: "1234567890",
-  appId: "1:1234567890:web:abcdef123456"
+// Read Firebase configuration from Vite environment variables
+const envConfig = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+};
+
+// Check if valid production environment variables are provided
+const hasValidConfig = Boolean(
+  envConfig.apiKey &&
+  envConfig.projectId &&
+  !envConfig.apiKey.includes('FakeKey')
+);
+
+// Fallback preview config (for preview container testing when env vars not yet configured)
+const previewFallbackConfig = {
+  apiKey: envConfig.apiKey || "AIzaSyFakeKeyForPreview1234567890",
+  authDomain: envConfig.authDomain || "poker-academy-preview.firebaseapp.com",
+  projectId: envConfig.projectId || "poker-academy-preview",
+  storageBucket: envConfig.storageBucket || "poker-academy-preview.appspot.com",
+  messagingSenderId: envConfig.messagingSenderId || "1234567890",
+  appId: envConfig.appId || "1:1234567890:web:abcdef123456"
 };
 
 let appInstance;
@@ -44,8 +61,9 @@ let dbInstance: Firestore | null = null;
 let isFirebaseAvailable = false;
 
 try {
+  const activeConfig = hasValidConfig ? envConfig : previewFallbackConfig;
   if (getApps().length === 0) {
-    appInstance = initializeApp(defaultConfig);
+    appInstance = initializeApp(activeConfig);
   } else {
     appInstance = getApp();
   }
@@ -58,7 +76,8 @@ try {
 
 export const auth = authInstance;
 export const db = dbInstance;
-export const isLiveFirebase = isFirebaseAvailable;
+export const isLiveFirebase = isFirebaseAvailable && hasValidConfig;
+export const isPreviewEnvironment = !hasValidConfig;
 
 export function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null): never {
   const currentAuth = auth?.currentUser;

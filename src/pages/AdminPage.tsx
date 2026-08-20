@@ -40,6 +40,8 @@ import {
   SummaryBlockData,
 } from '../types';
 import { resetModulesToDefault } from '../services/storageService';
+import { courseRepository } from '../services/courseRepository';
+import { isLiveFirebase } from '../services/firebase';
 import { ModuleRenderer } from '../components/module/ModuleRenderer';
 
 interface AdminPageProps {
@@ -63,6 +65,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
   const [courseFilter, setCourseFilter] = useState<CourseId | 'all'>('all');
   const [previewOpen, setPreviewOpen] = useState(false);
   const [saveToast, setSaveToast] = useState(false);
+  const [syncingFirestore, setSyncingFirestore] = useState(false);
+  const [syncMsg, setSyncMsg] = useState<string | null>(null);
 
   const activeModule = modules.find((m) => m.id === selectedModuleId) || modules[0];
   const [blocksBuffer, setBlocksBuffer] = useState<ContentBlock[]>(activeModule?.blocks || []);
@@ -208,6 +212,22 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
     }
   };
 
+  const handleSyncToFirestore = async () => {
+    try {
+      setSyncingFirestore(true);
+      setSyncMsg('Syncing all 51 curriculum seed modules to Firestore...');
+      const count = await courseRepository.seedCurriculumToFirestore();
+      setSyncMsg(`✓ Successfully synced ${count} modules to Firestore!`);
+      setTimeout(() => setSyncMsg(null), 4000);
+      refreshData();
+    } catch (err: any) {
+      setSyncMsg(`Sync failed: ${err?.message || 'Database unavailable'}`);
+      setTimeout(() => setSyncMsg(null), 5000);
+    } finally {
+      setSyncingFirestore(false);
+    }
+  };
+
   const handleCreateNewModule = () => {
     const title = prompt('Enter new module title:');
     if (!title) return;
@@ -272,6 +292,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {isLiveFirebase && (
+            <button
+              onClick={handleSyncToFirestore}
+              disabled={syncingFirestore}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-950/60 px-3 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-900/50 disabled:opacity-50"
+              title="Push all 51 modules into Firestore database"
+            >
+              <Save className="h-3.5 w-3.5" />
+              {syncingFirestore ? 'Syncing...' : 'Sync 51 Modules to Firestore'}
+            </button>
+          )}
           <button
             onClick={() => onNavigate('dashboard')}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800"
@@ -287,6 +318,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
           </button>
         </div>
       </div>
+
+      {syncMsg && (
+        <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/60 p-3.5 text-xs font-bold text-emerald-300">
+          {syncMsg}
+        </div>
+      )}
 
       {/* Course Settings & Progression Toggle */}
       <div className="rounded-2xl border border-slate-800 bg-[#161B22] p-6 space-y-4">

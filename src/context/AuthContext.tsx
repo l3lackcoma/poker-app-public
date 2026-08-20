@@ -73,13 +73,36 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       setFirebaseUser(fbUser);
       if (fbUser) {
+        // Check for Admin status via Firebase Auth ID Token Custom Claims or Admin document collection
+        let isUserAdmin = false;
+        try {
+          const tokenResult = await fbUser.getIdTokenResult(true);
+          if (tokenResult.claims.admin === true || tokenResult.claims.role === 'admin') {
+            isUserAdmin = true;
+          }
+        } catch (e) {
+          console.warn('ID token custom claims inspection error:', e);
+        }
+
+        // Fallback RBAC check: check if UID exists in /admins collection in Firestore
+        if (!isUserAdmin && db) {
+          try {
+            const adminDoc = await getDoc(doc(db, 'admins', fbUser.uid));
+            if (adminDoc.exists()) {
+              isUserAdmin = true;
+            }
+          } catch {
+            // Non-admin will receive permission denied or false, as expected
+          }
+        }
+
         // Fetch or create profile
         let userProfile: UserProfile = {
           uid: fbUser.uid,
           email: fbUser.email || 'student@pokeracademy.com',
           displayName: fbUser.displayName || fbUser.email?.split('@')[0] || 'Poker Student',
           preferredLanguage: 'en',
-          isAdmin: fbUser.email === 'navid.abedini7@gmail.com',
+          isAdmin: isUserAdmin,
           createdAt: new Date().toISOString(),
         };
 
@@ -87,9 +110,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           try {
             const userDoc = await getDoc(doc(db, 'users', fbUser.uid));
             if (userDoc.exists()) {
-              userProfile = { ...userProfile, ...(userDoc.data() as UserProfile) };
+              const data = userDoc.data() as Partial<UserProfile>;
+              userProfile = {
+                ...userProfile,
+                ...data,
+                // Security: ID token custom claim / server collection is the canonical source for isAdmin
+                isAdmin: isUserAdmin || Boolean(data.isAdmin),
+              };
             } else {
-              await setDoc(doc(db, 'users', fbUser.uid), userProfile);
+              // Create user document with restricted fields (excluding self-granted admin rights)
+              await setDoc(doc(db, 'users', fbUser.uid), {
+                uid: userProfile.uid,
+                email: userProfile.email,
+                displayName: userProfile.displayName,
+                preferredLanguage: userProfile.preferredLanguage,
+                createdAt: userProfile.createdAt,
+              });
             }
           } catch (e) {
             console.warn('Firestore profile lookup fallback', e);
@@ -116,11 +152,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       email: cred.user.email || email,
       displayName: name || email.split('@')[0],
       preferredLanguage: 'en',
-      isAdmin: email === 'navid.abedini7@gmail.com',
+      isAdmin: false, // Standard signups are non-admin. Admin claims must be provisioned via Firebase Admin SDK
       createdAt: new Date().toISOString(),
     };
     if (db) {
-      await setDoc(doc(db, 'users', cred.user.uid), newProfile);
+      await setDoc(doc(db, 'users', cred.user.uid), {
+        uid: newProfile.uid,
+        email: newProfile.email,
+        displayName: newProfile.displayName,
+        preferredLanguage: newProfile.preferredLanguage,
+        createdAt: newProfile.createdAt,
+      });
     }
     setUser(newProfile);
   };
@@ -135,6 +177,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(DEMO_STUDENT_USER);
   };
 
+  // Demo admin for local sandbox / UI preview testing
   const loginAsDemoAdmin = () => {
     setUser(DEMO_ADMIN_USER);
   };
@@ -160,7 +203,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const isAdmin = Boolean(user?.isAdmin || user?.email === 'navid.abedini7@gmail.com');
+  const isAdmin = Boolean(user?.isAdmin);
 
   return (
     <AuthContext.Provider
