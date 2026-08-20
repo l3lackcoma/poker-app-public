@@ -10,11 +10,7 @@ import {
 } from '../types';
 import { courseRepository } from '../services/courseRepository';
 import { COURSES, INITIAL_MODULES } from '../data/courses';
-import {
-  getUserLearningState,
-  recordModuleProgress,
-  toggleBookmark as storageToggleBookmark,
-} from '../services/storageService';
+import { progressService } from '../services/progressService';
 import { useAuth } from './AuthContext';
 
 interface CourseContextType {
@@ -76,7 +72,7 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       return;
     }
     try {
-      const state = await getUserLearningState(user.uid);
+      const state = await progressService.getUserLearningSummary(user.uid);
       setLearningState(state);
     } catch (e) {
       console.error('Failed to load learning state:', e);
@@ -151,13 +147,21 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const mod = getModuleById(moduleId);
     if (!mod) return;
 
-    const updated = await recordModuleProgress(user.uid, mod.courseId, moduleId, status);
+    if (status === 'completed') {
+      await progressService.completeModule(user.uid, mod.courseId, moduleId);
+    } else if (status === 'in_progress') {
+      await progressService.startModule(user.uid, mod.courseId, moduleId);
+    } else {
+      await progressService.updateModuleProgress(user.uid, mod.courseId, moduleId, 0, 'not_started');
+    }
+
+    const updated = await progressService.getUserLearningSummary(user.uid);
     setLearningState(updated);
   };
 
   const toggleModuleBookmark = async (moduleId: string) => {
     if (!user) return;
-    const updatedBookmarks = await storageToggleBookmark(user.uid, moduleId);
+    const updatedBookmarks = await progressService.toggleBookmark(user.uid, moduleId);
     if (learningState) {
       setLearningState({ ...learningState, bookmarkedModuleIds: updatedBookmarks });
     }
@@ -226,14 +230,14 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const getCourseProgressStats = useCallback(
     (courseId: CourseId) => {
       const courseMods = getModulesByCourse(courseId);
-      const total = courseMods.length;
-      if (total === 0) return { completed: 0, total: 0, percentage: 0 };
+      const expectedTotal = courseId === 'beginner' ? 18 : 33;
+      const total = courseMods.length > 0 ? courseMods.length : expectedTotal;
 
       const completedCount = courseMods.filter((m) =>
-        learningState?.completedModuleIds.includes(m.id)
+        learningState?.completedModuleIds?.includes(m.id)
       ).length;
 
-      const percentage = Math.round((completedCount / total) * 100);
+      const percentage = Math.round((completedCount / (total || 1)) * 100);
       return { completed: completedCount, total, percentage };
     },
     [getModulesByCourse, learningState]

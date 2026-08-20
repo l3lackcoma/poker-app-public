@@ -153,15 +153,18 @@ export interface CourseData {
   sequentialOnly?: boolean; // Course setting
 }
 
-export interface UserProgressRecord {
-  userId: string;
+export interface ModuleProgressRecord {
+  moduleId: string; // Stable ID: 'beginner-01', 'advanced-14'
   courseId: CourseId;
-  moduleId: string; // Stable ID
-  status: ModuleStatus;
+  status: ModuleStatus; // 'not_started' | 'in_progress' | 'completed'
+  percentage: number; // 0 - 100
   startedAt: string;
   completedAt?: string;
   lastVisitedAt: string;
+  updatedAt: string;
 }
+
+export type UserProgressRecord = ModuleProgressRecord;
 
 export interface UserLearningState {
   userId: string;
@@ -169,6 +172,7 @@ export interface UserLearningState {
   lastActiveModuleId?: string;
   completedModuleIds: string[];
   inProgressModuleIds: string[];
+  progressByModule: Record<string, ModuleProgressRecord>;
   streakDays: number;
   bookmarkedModuleIds: string[];
   updatedAt: string;

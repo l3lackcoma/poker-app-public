@@ -15,6 +15,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useCourse } from '../context/CourseContext';
+import { progressService } from '../services/progressService';
 import { LanguageCode } from '../types';
 
 interface ProfilePageProps {
@@ -48,8 +49,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
   const handleResetMyProgress = async () => {
     if (confirm('Reset your study completion progress? (This will clear your completed module checkboxes).')) {
       if (user) {
-        localStorage.removeItem(`poker_academy_learning_state_v1_${user.uid}`);
-        refreshData();
+        await progressService.resetUserProgress(user.uid);
+        await refreshData();
         setResetToast(true);
         setTimeout(() => setResetToast(false), 3000);
       }

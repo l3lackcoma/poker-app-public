@@ -2,19 +2,15 @@ import {
   ModuleData,
   CourseId,
   ModuleStatus,
-  UserProgressRecord,
   UserLearningState,
   CourseSettings,
   ContentBlock,
 } from '../types';
 import { INITIAL_MODULES } from '../data/courses';
-import { db, handleFirestoreError, OperationType } from './firebase';
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { progressService } from './progressService';
 
 const STORAGE_KEYS = {
   MODULES: 'poker_academy_modules_v1',
-  PROGRESS: 'poker_academy_user_progress_v1',
-  LEARNING_STATE: 'poker_academy_learning_state_v1',
   SETTINGS: 'poker_academy_course_settings_v1',
   LANGUAGE: 'poker_academy_lang_pref',
 };
@@ -25,7 +21,7 @@ const DEFAULT_SETTINGS: CourseSettings = {
   advancedSequential: false,
 };
 
-// 1. MODULE MANAGEMENT (Admin & Learner)
+// 1. MODULE MANAGEMENT (Admin & Learner offline fallback)
 export function getStoredModules(): ModuleData[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.MODULES);
@@ -115,63 +111,9 @@ export function saveCourseSettings(settings: CourseSettings): void {
   }
 }
 
-// 3. USER PROGRESS TRACKING (Language-Independent via stable ID)
+// 3. USER PROGRESS (Delegates to unified progressService)
 export async function getUserLearningState(userId: string): Promise<UserLearningState> {
-  // Try Firestore if live
-  if (db && userId && !userId.startsWith('demo-')) {
-    const path = `userLearningStates/${userId}`;
-    try {
-      const snap = await getDoc(doc(db, 'userLearningStates', userId));
-      if (snap.exists()) {
-        return snap.data() as UserLearningState;
-      }
-    } catch (err) {
-      console.warn('Firestore learning state read error, falling back to local storage:', err);
-    }
-  }
-
-  // Local Storage Fallback
-  try {
-    const raw = localStorage.getItem(`${STORAGE_KEYS.LEARNING_STATE}_${userId}`);
-    if (raw) return JSON.parse(raw);
-  } catch (e) {
-    console.warn('Error reading local learning state', e);
-  }
-
-  const defaultState: UserLearningState = {
-    userId,
-    completedModuleIds: [],
-    inProgressModuleIds: [],
-    streakDays: 3,
-    bookmarkedModuleIds: [],
-    updatedAt: new Date().toISOString(),
-  };
-  return defaultState;
-}
-
-export async function saveUserLearningState(state: UserLearningState): Promise<void> {
-  const updatedState = { ...state, updatedAt: new Date().toISOString() };
-
-  // Local storage save
-  try {
-    localStorage.setItem(`${STORAGE_KEYS.LEARNING_STATE}_${state.userId}`, JSON.stringify(updatedState));
-  } catch (e) {
-    console.warn('Failed to save learning state to localStorage', e);
-  }
-
-  // Firestore save
-  if (db && state.userId && !state.userId.startsWith('demo-')) {
-    const path = `userLearningStates/${state.userId}`;
-    try {
-      await setDoc(doc(db, 'userLearningStates', state.userId), updatedState, { merge: true });
-    } catch (err) {
-      try {
-        handleFirestoreError(err, OperationType.WRITE, path);
-      } catch {
-        // Logged, non-blocking
-      }
-    }
-  }
+  return progressService.getUserLearningSummary(userId);
 }
 
 export async function recordModuleProgress(
@@ -180,52 +122,16 @@ export async function recordModuleProgress(
   moduleId: string,
   status: ModuleStatus
 ): Promise<UserLearningState> {
-  const currentState = await getUserLearningState(userId);
-
-  const completedSet = new Set(currentState.completedModuleIds);
-  const inProgressSet = new Set(currentState.inProgressModuleIds);
-
   if (status === 'completed') {
-    completedSet.add(moduleId);
-    inProgressSet.delete(moduleId);
+    await progressService.completeModule(userId, courseId, moduleId);
   } else if (status === 'in_progress') {
-    if (!completedSet.has(moduleId)) {
-      inProgressSet.add(moduleId);
-    }
-  } else if (status === 'not_started') {
-    completedSet.delete(moduleId);
-    inProgressSet.delete(moduleId);
+    await progressService.startModule(userId, courseId, moduleId);
+  } else {
+    await progressService.updateModuleProgress(userId, courseId, moduleId, 0, 'not_started');
   }
-
-  const newState: UserLearningState = {
-    ...currentState,
-    lastActiveCourse: courseId,
-    lastActiveModuleId: moduleId,
-    completedModuleIds: Array.from(completedSet),
-    inProgressModuleIds: Array.from(inProgressSet),
-    updatedAt: new Date().toISOString(),
-  };
-
-  await saveUserLearningState(newState);
-  return newState;
+  return progressService.getUserLearningSummary(userId);
 }
 
 export async function toggleBookmark(userId: string, moduleId: string): Promise<string[]> {
-  const currentState = await getUserLearningState(userId);
-  const bookmarkedSet = new Set(currentState.bookmarkedModuleIds || []);
-
-  if (bookmarkedSet.has(moduleId)) {
-    bookmarkedSet.delete(moduleId);
-  } else {
-    bookmarkedSet.add(moduleId);
-  }
-
-  const updatedBookmarks = Array.from(bookmarkedSet);
-  const newState = {
-    ...currentState,
-    bookmarkedModuleIds: updatedBookmarks,
-  };
-
-  await saveUserLearningState(newState);
-  return updatedBookmarks;
+  return progressService.toggleBookmark(userId, moduleId);
 }

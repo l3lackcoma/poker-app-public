@@ -47,36 +47,21 @@
       },
       "required": ["id", "courseId", "moduleNumber", "title", "blocks", "published"]
     },
-    "UserProgress": {
-      "title": "UserProgress",
+    "ModuleProgress": {
+      "title": "ModuleProgress",
       "description": "Per-module student progress record decoupled from language",
       "type": "object",
       "properties": {
-        "userId": { "type": "string", "maxLength": 128 },
-        "courseId": { "type": "string", "enum": ["beginner", "advanced"] },
         "moduleId": { "type": "string", "maxLength": 64 },
+        "courseId": { "type": "string", "enum": ["beginner", "advanced"] },
         "status": { "type": "string", "enum": ["not_started", "in_progress", "completed"] },
+        "percentage": { "type": "number", "minimum": 0, "maximum": 100 },
         "startedAt": { "type": "string" },
         "completedAt": { "type": "string" },
-        "lastVisitedAt": { "type": "string" }
-      },
-      "required": ["userId", "courseId", "moduleId", "status", "lastVisitedAt"]
-    },
-    "UserLearningState": {
-      "title": "UserLearningState",
-      "description": "Aggregated user learning snapshot for fast dashboard rendering",
-      "type": "object",
-      "properties": {
-        "userId": { "type": "string", "maxLength": 128 },
-        "lastActiveCourse": { "type": "string", "enum": ["beginner", "advanced"] },
-        "lastActiveModuleId": { "type": "string", "maxLength": 64 },
-        "completedModuleIds": { "type": "array" },
-        "inProgressModuleIds": { "type": "array" },
-        "streakDays": { "type": "number" },
-        "bookmarkedModuleIds": { "type": "array" },
+        "lastVisitedAt": { "type": "string" },
         "updatedAt": { "type": "string" }
       },
-      "required": ["userId", "completedModuleIds", "inProgressModuleIds", "updatedAt"]
+      "required": ["moduleId", "courseId", "status", "percentage", "startedAt", "lastVisitedAt", "updatedAt"]
     },
     "AdminRecord": {
       "title": "AdminRecord",
@@ -95,6 +80,10 @@
       "schema": "UserProfile",
       "description": "User profile document"
     },
+    "/users/{userId}/progress/{moduleId}": {
+      "schema": "ModuleProgress",
+      "description": "Subcollection storing per-module progress for the user"
+    },
     "/admins/{adminId}": {
       "schema": "AdminRecord",
       "description": "Admin role membership document"
@@ -106,14 +95,6 @@
     "/modules/{moduleId}": {
       "schema": "Module",
       "description": "Structured curriculum lessons"
-    },
-    "/userProgress/{progressId}": {
-      "schema": "UserProgress",
-      "description": "Progress records per module"
-    },
-    "/userLearningStates/{userId}": {
-      "schema": "UserLearningState",
-      "description": "Aggregated student learning summary"
     }
   }
 }
