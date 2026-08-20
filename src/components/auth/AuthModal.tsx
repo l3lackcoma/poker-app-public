@@ -9,8 +9,15 @@ interface AuthModalProps {
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
-  const { loginWithEmail, signupWithEmail, loginWithGoogle, loginAsDemoStudent, loginAsDemoAdmin } =
-    useAuth();
+  const {
+    loginWithEmail,
+    signupWithEmail,
+    loginWithGoogle,
+    resetPassword,
+    loginAsDemoStudent,
+    loginAsDemoAdmin,
+    isDemoMode,
+  } = useAuth();
   const { t } = useLanguage();
 
   const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
@@ -23,12 +30,52 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
 
   if (!isOpen) return null;
 
+  const switchMode = (newMode: 'signin' | 'signup' | 'forgot') => {
+    setMode(newMode);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setErrorMsg(null);
     setSuccessMsg(null);
 
+    if (mode === 'forgot') {
+      const trimmedEmail = email.trim();
+      // Basic email format validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!trimmedEmail || !emailRegex.test(trimmedEmail)) {
+        setErrorMsg('Please enter a valid email address.');
+        return;
+      }
+
+      setLoading(true);
+      try {
+        await resetPassword(trimmedEmail);
+        setSuccessMsg('If an account exists for this email, a password reset link has been sent.');
+      } catch (err: any) {
+        console.warn('Password reset error:', err);
+        const code = err?.code || '';
+        if (code === 'auth/invalid-email') {
+          setErrorMsg('Please enter a valid email address.');
+        } else if (code === 'auth/user-not-found') {
+          // Neutral confirmation to prevent email enumeration
+          setSuccessMsg('If an account exists for this email, a password reset link has been sent.');
+        } else if (code === 'auth/too-many-requests') {
+          setErrorMsg('Too many requests. Please wait a moment before trying again.');
+        } else if (code === 'auth/network-request-failed') {
+          setErrorMsg('Network error. Please check your internet connection and try again.');
+        } else {
+          setErrorMsg(err?.message || 'Failed to send password reset email. Please try again.');
+        }
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
+    setLoading(true);
     try {
       if (mode === 'signin') {
         await loginWithEmail(email, password);
@@ -36,12 +83,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       } else if (mode === 'signup') {
         await signupWithEmail(email, password, name);
         onClose();
-      } else if (mode === 'forgot') {
-        setSuccessMsg('If an account exists, a password reset link has been sent.');
       }
     } catch (err: any) {
       console.warn('Auth action fallback notice:', err);
-      setErrorMsg(err?.message || 'Authentication error. Try demo login below.');
+      setErrorMsg(
+        err?.message || (isDemoMode ? 'Authentication error. Try demo login below.' : 'Authentication failed. Please verify your credentials.')
+      );
     } finally {
       setLoading(false);
     }
@@ -54,10 +101,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
       await loginWithGoogle();
       onClose();
     } catch (err: any) {
-      console.warn('Google signin note:', err);
-      // Fallback demo student
-      loginAsDemoStudent();
-      onClose();
+      console.warn('Google signin error:', err);
+      if (isDemoMode) {
+        // Fallback demo student only in development/preview mode
+        loginAsDemoStudent();
+        onClose();
+      } else {
+        setErrorMsg(err?.message || 'Failed to sign in with Google.');
+      }
     } finally {
       setLoading(false);
     }
@@ -94,34 +145,37 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
           </p>
         </div>
 
-        {/* One-Click Instant Demo Profiles */}
-        <div className="mb-6 rounded-xl border border-emerald-500/30 bg-[#0D1117] p-3.5 text-xs">
-          <div className="flex items-center gap-1.5 font-bold text-emerald-400 mb-2">
-            <Sparkles className="h-4 w-4" /> Instant Demo Access (No password required)
+        {/* One-Click Instant Demo Profiles (Rendered ONLY when VITE_ENABLE_DEMO_MODE=true) */}
+        {isDemoMode && (
+          <div className="mb-6 rounded-xl border border-emerald-500/30 bg-[#0D1117] p-3.5 text-xs">
+            <div className="flex items-center gap-1.5 font-bold text-emerald-400 mb-2">
+              <Sparkles className="h-4 w-4" /> Instant Demo Access (No password required)
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  loginAsDemoStudent();
+                  onClose();
+                }}
+                className="flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-900 hover:bg-emerald-400 transition-colors"
+              >
+                <User className="h-3.5 w-3.5" /> Student Demo
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  loginAsDemoAdmin();
+                  onClose();
+                }}
+                className="flex items-center justify-center gap-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 px-3 py-2 text-xs font-bold text-amber-300 hover:bg-amber-500/30 transition-colors"
+              >
+                <Shield className="h-3.5 w-3.5" /> Admin Demo
+              </button>
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                loginAsDemoStudent();
-                onClose();
-              }}
-              className="flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-bold text-slate-900 hover:bg-emerald-400 transition-colors"
-            >
-              <User className="h-3.5 w-3.5" /> Student Demo
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                loginAsDemoAdmin();
-                onClose();
-              }}
-              className="flex items-center justify-center gap-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 px-3 py-2 text-xs font-bold text-amber-300 hover:bg-amber-500/30 transition-colors"
-            >
-              <Shield className="h-3.5 w-3.5" /> Admin Demo
-            </button>
-          </div>
-        </div>
+        )}
+
 
         {errorMsg && (
           <div className="mb-4 rounded-lg border border-rose-500/40 bg-rose-950/40 p-3 text-xs text-rose-300">
@@ -176,7 +230,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
                 {mode === 'signin' && (
                   <button
                     type="button"
-                    onClick={() => setMode('forgot')}
+                    onClick={() => switchMode('forgot')}
                     className="text-[11px] text-emerald-400 hover:underline"
                   >
                     Forgot?
@@ -219,18 +273,29 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               Don’t have an account?{' '}
               <button
                 type="button"
-                onClick={() => setMode('signup')}
+                onClick={() => switchMode('signup')}
                 className="font-bold text-emerald-400 hover:underline"
               >
                 Sign up free
               </button>
             </p>
-          ) : (
+          ) : mode === 'signup' ? (
             <p>
               Already registered?{' '}
               <button
                 type="button"
-                onClick={() => setMode('signin')}
+                onClick={() => switchMode('signin')}
+                className="font-bold text-emerald-400 hover:underline"
+              >
+                Sign in
+              </button>
+            </p>
+          ) : (
+            <p>
+              Remember your password?{' '}
+              <button
+                type="button"
+                onClick={() => switchMode('signin')}
                 className="font-bold text-emerald-400 hover:underline"
               >
                 Sign in

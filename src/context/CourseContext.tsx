@@ -38,7 +38,7 @@ interface CourseContextType {
 const CourseContext = createContext<CourseContextType | undefined>(undefined);
 
 export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const [courses, setCourses] = useState<Record<string, CourseData>>(() => COURSES);
   const [modules, setModules] = useState<ModuleData[]>(() => INITIAL_MODULES);
   const [settings, setSettings] = useState<CourseSettings>({
@@ -48,12 +48,12 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [learningState, setLearningState] = useState<UserLearningState | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
-  // Load course catalog & modules via CourseRepository
+  // Load course catalog & modules via CourseRepository (admins can view drafts)
   const loadCurriculum = useCallback(async () => {
     try {
       const [fetchedCourses, fetchedModules, fetchedSettings] = await Promise.all([
         courseRepository.getCourses(),
-        courseRepository.getModules(),
+        courseRepository.getModules(undefined, isAdmin),
         courseRepository.getCourseSettings(),
       ]);
       setCourses(fetchedCourses);
@@ -62,7 +62,7 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     } catch (err) {
       console.warn('Error loading curriculum from repository:', err);
     }
-  }, []);
+  }, [isAdmin]);
 
   // Load user progress
   const loadUserProgress = useCallback(async () => {
@@ -97,16 +97,22 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     (courseId: CourseId) => {
       return modules
         .filter((m) => m.courseId === courseId)
+        .filter((m) => (isAdmin ? true : (m.published !== false && m.isPublished !== false)))
         .sort((a, b) => a.order - b.order);
     },
-    [modules]
+    [modules, isAdmin]
   );
 
   const getModuleById = useCallback(
     (moduleId: string) => {
-      return modules.find((m) => m.id === moduleId);
+      const mod = modules.find((m) => m.id === moduleId);
+      if (!mod) return undefined;
+      if (!isAdmin && (mod.published === false || mod.isPublished === false)) {
+        return undefined;
+      }
+      return mod;
     },
-    [modules]
+    [modules, isAdmin]
   );
 
   const getModuleStatus = useCallback(
@@ -168,35 +174,61 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const updateCourseSettings = async (newSettings: CourseSettings) => {
-    setSettings(newSettings);
+    // 1. Await persistence first (Firestore is source of truth)
     await courseRepository.saveCourseSettings(newSettings);
+    // 2. Only after confirmed success, update canonical React state
+    setSettings(newSettings);
   };
 
   const updateModuleContentBlocks = async (moduleId: string, blocks: ContentBlock[]) => {
     const target = modules.find((m) => m.id === moduleId);
-    if (!target) return;
+    if (!target) {
+      throw new Error(`Module with ID ${moduleId} not found`);
+    }
     const updatedModule: ModuleData = {
       ...target,
       blocks: blocks.map((b, idx) => ({ ...b, order: idx + 1 })),
     };
-    const updated = modules.map((m) => (m.id === moduleId ? updatedModule : m));
-    setModules(updated);
+
+    // 1. Await persistence first (Firestore is source of truth)
     await courseRepository.saveModule(updatedModule);
+
+    // 2. Only after confirmed success, update canonical React state
+    setModules((prev) => prev.map((m) => (m.id === moduleId ? updatedModule : m)));
   };
 
   const updateModuleMeta = async (moduleId: string, updates: Partial<ModuleData>) => {
     const target = modules.find((m) => m.id === moduleId);
-    if (!target) return;
-    const updatedModule: ModuleData = { ...target, ...updates };
-    const updated = modules.map((m) => (m.id === moduleId ? updatedModule : m));
-    setModules(updated);
+    if (!target) {
+      throw new Error(`Module with ID ${moduleId} not found`);
+    }
+    const isPub =
+      updates.published !== undefined
+        ? updates.published
+        : updates.isPublished !== undefined
+        ? updates.isPublished
+        : target.published ?? target.isPublished ?? true;
+
+    const updatedModule: ModuleData = {
+      ...target,
+      ...updates,
+      published: isPub,
+      isPublished: isPub,
+    };
+
+    // 1. Await persistence first (Firestore is source of truth)
     await courseRepository.saveModule(updatedModule);
+
+    // 2. Only after confirmed success, update canonical React state
+    setModules((prev) => prev.map((m) => (m.id === moduleId ? updatedModule : m)));
   };
 
   const addNewModule = async (newMod: ModuleData) => {
-    const updated = [...modules, newMod];
-    setModules(updated);
+    // 1. Await persistence first (Firestore is source of truth)
     await courseRepository.saveModule(newMod);
+
+    // 2. Only after confirmed success, update canonical React state
+    setModules((prev) => [...prev, newMod]);
   };
 
   const getNextModule = useCallback(

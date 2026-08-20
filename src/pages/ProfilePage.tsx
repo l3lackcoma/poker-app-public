@@ -25,7 +25,7 @@ interface ProfilePageProps {
 export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAdmin, loginAsDemoStudent, loginAsDemoAdmin } = useAuth();
+  const { user, isAdmin, loginAsDemoStudent, loginAsDemoAdmin, isDemoMode } = useAuth();
   const { language, setLanguage, t, availableLanguages } = useLanguage();
   const { getCourseProgressStats, learningState, markModuleStatus, refreshData } = useCourse();
 
@@ -203,28 +203,30 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
       <div className="rounded-2xl border border-slate-800 bg-[#161B22] p-6 space-y-4">
         <h2 className="text-base font-bold text-white flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-amber-400" />
-          Role Switching & Local Data
+          {isDemoMode ? 'Role Switching & Local Data' : 'Account & Local Data'}
         </h2>
 
         <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-          <div className="flex gap-2">
-            <button
-              onClick={loginAsDemoStudent}
-              className="rounded-lg border border-slate-700 bg-[#0D1117] px-3 py-2 text-xs font-bold text-slate-200 hover:bg-slate-800"
-            >
-              Switch to Demo Student
-            </button>
-            <button
-              onClick={loginAsDemoAdmin}
-              className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-300 hover:bg-amber-500/20"
-            >
-              Switch to Demo Admin (Navid)
-            </button>
-          </div>
+          {isDemoMode && (
+            <div className="flex gap-2">
+              <button
+                onClick={loginAsDemoStudent}
+                className="rounded-lg border border-slate-700 bg-[#0D1117] px-3 py-2 text-xs font-bold text-slate-200 hover:bg-slate-800"
+              >
+                Switch to Demo Student
+              </button>
+              <button
+                onClick={loginAsDemoAdmin}
+                className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-300 hover:bg-amber-500/20"
+              >
+                Switch to Demo Admin (Navid)
+              </button>
+            </div>
+          )}
 
           <button
             onClick={handleResetMyProgress}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-900/50 bg-rose-950/30 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-900/40"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-900/50 bg-rose-950/30 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-900/40 ml-auto"
           >
             <RotateCcw className="h-3.5 w-3.5" /> Reset My Progress
           </button>

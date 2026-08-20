@@ -64,27 +64,107 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
   const [selectedModuleId, setSelectedModuleId] = useState<string>(modules[0]?.id || 'beginner-01');
   const [courseFilter, setCourseFilter] = useState<CourseId | 'all'>('all');
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [saveToast, setSaveToast] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveToast, setSaveToast] = useState<string | null>(null);
   const [syncingFirestore, setSyncingFirestore] = useState(false);
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
 
   const activeModule = modules.find((m) => m.id === selectedModuleId) || modules[0];
   const [blocksBuffer, setBlocksBuffer] = useState<ContentBlock[]>(activeModule?.blocks || []);
+  const [titleBuffer, setTitleBuffer] = useState<string>(activeModule?.title || '');
+  const [descBuffer, setDescBuffer] = useState<string>(activeModule?.description || '');
+  const [difficultyBuffer, setDifficultyBuffer] = useState<'beginner' | 'intermediate' | 'advanced'>(
+    activeModule?.difficulty || 'beginner'
+  );
+  const [estMinutesBuffer, setEstMinutesBuffer] = useState<number>(activeModule?.estimatedMinutes || 15);
+  const [publishedBuffer, setPublishedBuffer] = useState<boolean>(
+    activeModule?.isPublished ?? activeModule?.published ?? true
+  );
 
   // Sync buffer when selecting another module
   const handleSelectModule = (modId: string) => {
     setSelectedModuleId(modId);
+    setSaveStatus('idle');
+    setSaveError(null);
+    setSaveToast(null);
     const mod = modules.find((m) => m.id === modId);
     if (mod) {
+      setTitleBuffer(mod.title);
+      setDescBuffer(mod.description || '');
+      setDifficultyBuffer(mod.difficulty || 'beginner');
+      setEstMinutesBuffer(mod.estimatedMinutes || 15);
+      setPublishedBuffer(mod.isPublished ?? mod.published ?? true);
       setBlocksBuffer([...mod.blocks]);
     }
   };
 
-  const handleSaveBlocks = () => {
+  const handleSaveBlocks = async () => {
     if (!activeModule) return;
-    updateModuleContentBlocks(activeModule.id, blocksBuffer);
-    setSaveToast(true);
-    setTimeout(() => setSaveToast(false), 3000);
+    setSaveStatus('saving');
+    setSaveError(null);
+    setSaveToast(null);
+
+    const updatedModuleData: ModuleData = {
+      ...activeModule,
+      title: titleBuffer,
+      description: descBuffer,
+      difficulty: difficultyBuffer,
+      estimatedMinutes: estMinutesBuffer,
+      isPublished: publishedBuffer,
+      published: publishedBuffer,
+      blocks: blocksBuffer.map((b, idx) => ({ ...b, order: idx + 1 })),
+    };
+
+    try {
+      // 1. Keep editor's current unsaved content in memory (titleBuffer & blocksBuffer remain unchanged)
+      // 2. Attempt Firestore save and await confirmation
+      await updateModuleMeta(activeModule.id, updatedModuleData);
+
+      // 3. Only after Firestore confirms success:
+      setSaveStatus('success');
+      setSaveToast(`✓ Successfully saved changes to module "${titleBuffer}"!`);
+      setTimeout(() => {
+        setSaveStatus((curr) => (curr === 'success' ? 'idle' : curr));
+        setSaveToast(null);
+      }, 4000);
+    } catch (err: any) {
+      // If Firestore fails:
+      // - do not display success
+      // - do not pretend the module was saved
+      // - preserve the editor content so the admin can retry
+      // - display a clear "Save failed. Please try again." state
+      // - log the technical error appropriately
+      console.error(`[Admin CMS] Failed to save module ${activeModule.id}:`, err);
+      setSaveStatus('error');
+      setSaveError(err?.message || 'Save failed. Please try again.');
+    }
+  };
+
+  const handleTogglePublish = async () => {
+    if (!activeModule) return;
+    const newStatus = !publishedBuffer;
+    setSaveStatus('saving');
+    setSaveError(null);
+    setSaveToast(null);
+
+    try {
+      await updateModuleMeta(activeModule.id, {
+        isPublished: newStatus,
+        published: newStatus,
+      });
+      setPublishedBuffer(newStatus);
+      setSaveStatus('success');
+      setSaveToast(`✓ Module "${titleBuffer}" is now ${newStatus ? 'Published' : 'Draft'}!`);
+      setTimeout(() => {
+        setSaveStatus((curr) => (curr === 'success' ? 'idle' : curr));
+        setSaveToast(null);
+      }, 4000);
+    } catch (err: any) {
+      console.error(`[Admin CMS] Failed to toggle publish status for ${activeModule.id}:`, err);
+      setSaveStatus('error');
+      setSaveError(err?.message || 'Failed to update publish status on server. Please try again.');
+    }
   };
 
   const handleMoveBlock = (index: number, direction: 'up' | 'down') => {
@@ -228,10 +308,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
     }
   };
 
-  const handleCreateNewModule = () => {
+  const handleCreateNewModule = async () => {
     const title = prompt('Enter new module title:');
     if (!title) return;
-    const courseId: CourseId = prompt('Enter course (beginner / advanced):')?.toLowerCase() === 'advanced' ? 'advanced' : 'beginner';
+    const courseIdInput = prompt('Enter course (beginner / advanced):')?.toLowerCase();
+    const courseId: CourseId = courseIdInput === 'advanced' ? 'advanced' : 'beginner';
     const num = modules.filter((m) => m.courseId === courseId).length + 1;
     const newId = `${courseId}-${String(num).padStart(2, '0')}`;
 
@@ -242,8 +323,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
       title,
       description: 'Newly added curriculum module.',
       estimatedMinutes: 15,
-      difficulty: 'intermediate',
+      difficulty: courseId === 'advanced' ? 'advanced' : 'beginner',
       isPublished: true,
+      published: true,
       order: num,
       blocks: [
         {
@@ -263,9 +345,42 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
       ],
     };
 
-    addNewModule(newMod);
-    setSelectedModuleId(newMod.id);
-    setBlocksBuffer(newMod.blocks);
+    setSaveStatus('saving');
+    setSaveError(null);
+    setSaveToast(null);
+
+    try {
+      await addNewModule(newMod);
+      setSelectedModuleId(newMod.id);
+      setTitleBuffer(newMod.title);
+      setDescBuffer(newMod.description || '');
+      setDifficultyBuffer(newMod.difficulty || 'beginner');
+      setEstMinutesBuffer(newMod.estimatedMinutes || 15);
+      setPublishedBuffer(true);
+      setBlocksBuffer(newMod.blocks);
+      setSaveStatus('success');
+      setSaveToast(`✓ Successfully created and saved module "${newMod.title}"!`);
+      setTimeout(() => {
+        setSaveStatus((curr) => (curr === 'success' ? 'idle' : curr));
+        setSaveToast(null);
+      }, 4000);
+    } catch (err: any) {
+      console.error('[Admin CMS] Failed to create module in database:', err);
+      setSaveStatus('error');
+      setSaveError(err?.message || 'Failed to create new module on server. Please try again.');
+    }
+  };
+
+  const handleToggleProgression = async (key: 'beginnerSequential' | 'advancedSequential') => {
+    try {
+      await updateCourseSettings({
+        ...settings,
+        [key]: !settings[key],
+      });
+    } catch (err: any) {
+      console.error('Failed to update course settings on server:', err);
+      alert(`Progression setting save failed: ${err?.message || 'Please try again.'}`);
+    }
   };
 
   const filteredModules = modules.filter((m) => {
@@ -367,12 +482,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
               </div>
             </div>
             <button
-              onClick={() =>
-                updateCourseSettings({
-                  ...settings,
-                  beginnerSequential: !settings.beginnerSequential,
-                })
-              }
+              onClick={() => handleToggleProgression('beginnerSequential')}
               className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
                 settings.beginnerSequential
                   ? 'bg-amber-500/20 border border-amber-500/40 text-amber-300'
@@ -393,12 +503,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
               </div>
             </div>
             <button
-              onClick={() =>
-                updateCourseSettings({
-                  ...settings,
-                  advancedSequential: !settings.advancedSequential,
-                })
-              }
+              onClick={() => handleToggleProgression('advancedSequential')}
               className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
                 settings.advancedSequential
                   ? 'bg-amber-500/20 border border-amber-500/40 text-amber-300'
@@ -420,7 +525,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
             <h3 className="text-sm font-bold text-white">Curriculum Modules ({modules.length})</h3>
             <button
               onClick={handleCreateNewModule}
-              className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-2.5 py-1 text-xs font-bold text-slate-900 hover:bg-emerald-400"
+              disabled={saveStatus === 'saving'}
+              className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-2.5 py-1 text-xs font-bold text-slate-900 hover:bg-emerald-400 disabled:opacity-50"
             >
               <Plus className="h-3.5 w-3.5" /> Add Module
             </button>
@@ -472,9 +578,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                   </span>
                   <span className="truncate">{m.title}</span>
                 </div>
-                <span className="text-[10px] uppercase font-bold text-slate-500 shrink-0">
-                  {m.blocks?.length || 0} blocks
-                </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {m.isPublished === false && (
+                    <span className="rounded bg-amber-950/60 text-amber-400 border border-amber-500/30 px-1 py-0.2 text-[9px] font-bold uppercase">
+                      Draft
+                    </span>
+                  )}
+                  <span className="text-[10px] uppercase font-bold text-slate-500">
+                    {m.blocks?.length || 0} blocks
+                  </span>
+                </div>
               </button>
             ))}
           </div>
@@ -487,19 +600,41 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
               
               {/* Module Meta Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-                <div>
-                  <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                    Editing Module: {activeModule.id}
-                  </span>
+                <div className="flex-1 min-w-0 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                      Editing Module: {activeModule.id} ({activeModule.courseId})
+                    </span>
+                    <button
+                      onClick={handleTogglePublish}
+                      disabled={saveStatus === 'saving'}
+                      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold transition-colors border ${
+                        publishedBuffer
+                          ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/20'
+                          : 'bg-amber-500/10 border-amber-500/40 text-amber-400 hover:bg-amber-500/20'
+                      }`}
+                      title="Toggle module publication status"
+                    >
+                      {publishedBuffer ? 'Published' : 'Draft'}
+                    </button>
+                  </div>
                   <input
                     type="text"
-                    value={activeModule.title}
-                    onChange={(e) => updateModuleMeta(activeModule.id, { title: e.target.value })}
-                    className="mt-1 block w-full rounded-lg border border-slate-700 bg-[#0D1117] px-3 py-1.5 text-base font-bold text-white focus:border-emerald-500 focus:outline-none"
+                    value={titleBuffer}
+                    onChange={(e) => setTitleBuffer(e.target.value)}
+                    placeholder="Module Title"
+                    className="block w-full rounded-lg border border-slate-700 bg-[#0D1117] px-3 py-1.5 text-base font-bold text-white focus:border-emerald-500 focus:outline-none"
+                  />
+                  <input
+                    type="text"
+                    value={descBuffer}
+                    onChange={(e) => setDescBuffer(e.target.value)}
+                    placeholder="Short strategic description..."
+                    className="block w-full rounded-lg border border-slate-700/60 bg-[#0D1117] px-3 py-1 text-xs text-slate-300 focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <button
                     onClick={() => setPreviewOpen(true)}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#0D1117] px-3 py-2 text-xs font-bold text-slate-200 hover:bg-slate-800"
@@ -508,16 +643,41 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                   </button>
                   <button
                     onClick={handleSaveBlocks}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-900 hover:bg-emerald-400 shadow-lg shadow-emerald-500/20"
+                    disabled={saveStatus === 'saving'}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-900 hover:bg-emerald-400 disabled:opacity-50 shadow-lg shadow-emerald-500/20 transition-all"
                   >
-                    <Save className="h-3.5 w-3.5" /> Save Changes
+                    <Save className="h-3.5 w-3.5" />
+                    {saveStatus === 'saving' ? 'Saving to Server...' : 'Save Changes'}
                   </button>
                 </div>
               </div>
 
+              {/* Status alerts */}
               {saveToast && (
-                <div className="rounded-lg border border-emerald-500/40 bg-emerald-950/60 p-3 text-xs font-bold text-emerald-300">
-                  ✓ Successfully saved changes to module "{activeModule.title}"!
+                <div className="rounded-lg border border-emerald-500/40 bg-emerald-950/60 p-3 text-xs font-bold text-emerald-300 flex items-center justify-between">
+                  <span>{saveToast}</span>
+                </div>
+              )}
+
+              {saveStatus === 'error' && (
+                <div className="rounded-lg border border-rose-500/50 bg-rose-950/70 p-3 text-xs font-bold text-rose-300 flex items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-1.5 text-rose-200">
+                      <AlertTriangle className="h-4 w-4 text-rose-400 shrink-0" />
+                      <span>Save failed. Please try again.</span>
+                    </div>
+                    {saveError && (
+                      <div className="mt-1 text-[11px] font-normal text-rose-300/80 font-mono">
+                        {saveError}
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    onClick={handleSaveBlocks}
+                    className="shrink-0 rounded bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-500 transition shadow"
+                  >
+                    Retry Save
+                  </button>
                 </div>
               )}
 

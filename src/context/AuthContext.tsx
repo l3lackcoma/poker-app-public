@@ -1,12 +1,14 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { UserProfile, LanguageCode } from '../types';
 import { auth, db } from '../services/firebase';
+import { isDemoModeEnabled } from '../config/env';
 import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signOut as fbSignOut,
   signInWithPopup,
+  sendPasswordResetEmail,
   GoogleAuthProvider,
   User as FirebaseUser,
 } from 'firebase/auth';
@@ -17,9 +19,11 @@ interface AuthContextType {
   firebaseUser: FirebaseUser | null;
   loading: boolean;
   isAdmin: boolean;
+  isDemoMode: boolean;
   loginWithEmail: (email: string, pass: string) => Promise<void>;
   signupWithEmail: (email: string, pass: string, name: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
   loginAsDemoStudent: () => void;
   loginAsDemoAdmin: () => void;
   logout: () => Promise<void>;
@@ -47,15 +51,33 @@ const DEMO_ADMIN_USER: UserProfile = {
 };
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Production default: user is null until Firebase Auth resolves.
+  // In demo mode: initialize with Demo Student for instant preview.
   const [user, setUser] = useState<UserProfile | null>(() => {
-    const saved = localStorage.getItem('poker_academy_current_user');
-    return saved ? JSON.parse(saved) : DEMO_STUDENT_USER; // Default to demo student for instant preview gratification
+    if (isDemoModeEnabled) {
+      const saved = localStorage.getItem('poker_academy_current_user');
+      if (saved) {
+        try {
+          return JSON.parse(saved) as UserProfile;
+        } catch (e) {
+          console.warn('Failed parsing saved user cache', e);
+        }
+      }
+      return DEMO_STUDENT_USER;
+    }
+    // Demo mode is OFF (Production): NEVER restore a demo identity or assume user is logged in
+    localStorage.removeItem('poker_academy_current_user');
+    return null;
   });
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
-  // Sync to local storage
+  // Sync to local storage strictly in demo mode
   useEffect(() => {
+    if (!isDemoModeEnabled) {
+      localStorage.removeItem('poker_academy_current_user');
+      return;
+    }
     if (user) {
       localStorage.setItem('poker_academy_current_user', JSON.stringify(user));
     } else {
@@ -63,9 +85,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [user]);
 
-  // Firebase auth state listener
+  // Firebase auth state listener is the single source of truth for production authentication
   useEffect(() => {
     if (!auth) {
+      if (!isDemoModeEnabled) {
+        setUser(null);
+      }
       setLoading(false);
       return;
     }
@@ -120,6 +145,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
         setUser(userProfile);
+      } else {
+        // No valid Firebase session:
+        // In production (demo mode OFF): user is strictly null (logged out)
+        // In demo mode: preserve existing demo student / local session
+        if (!isDemoModeEnabled) {
+          setUser(null);
+        }
       }
       setLoading(false);
     });
@@ -161,12 +193,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await signInWithPopup(auth, provider);
   };
 
+  const resetPassword = async (email: string) => {
+    if (!auth) {
+      if (isDemoModeEnabled) {
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        return;
+      }
+      throw new Error('Firebase Auth not initialized');
+    }
+    await sendPasswordResetEmail(auth, email.trim());
+  };
+
   const loginAsDemoStudent = () => {
+    if (!isDemoModeEnabled) {
+      console.warn('Demo student login is disabled in production.');
+      return;
+    }
     setUser(DEMO_STUDENT_USER);
   };
 
   // Demo admin for local sandbox / UI preview testing
   const loginAsDemoAdmin = () => {
+    if (!isDemoModeEnabled) {
+      console.warn('Demo admin login is disabled in production.');
+      return;
+    }
     setUser(DEMO_ADMIN_USER);
   };
 
@@ -191,7 +242,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const isAdmin = Boolean(user?.isAdmin);
+  // Real admin authorization must continue to depend on Firebase custom claims (or demo admin only when demo mode is active)
+  const isAdmin = isDemoModeEnabled
+    ? Boolean(user?.isAdmin)
+    : Boolean(user?.isAdmin && firebaseUser && !user.uid.startsWith('demo-'));
 
   return (
     <AuthContext.Provider
@@ -200,9 +254,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         firebaseUser,
         loading,
         isAdmin,
+        isDemoMode: isDemoModeEnabled,
         loginWithEmail,
         signupWithEmail,
         loginWithGoogle,
+        resetPassword,
         loginAsDemoStudent,
         loginAsDemoAdmin,
         logout,
@@ -219,3 +275,4 @@ export const useAuth = () => {
   if (!context) throw new Error('useAuth must be used within an AuthProvider');
   return context;
 };
+

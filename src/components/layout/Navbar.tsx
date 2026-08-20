@@ -28,7 +28,7 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenAuth }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAdmin, logout, loginAsDemoStudent, loginAsDemoAdmin } = useAuth();
+  const { user, loading, isAdmin, logout, loginAsDemoStudent, loginAsDemoAdmin, isDemoMode } = useAuth();
   const { language, setLanguage, t, availableLanguages } = useLanguage();
   const { getCourseProgressStats } = useCourse();
 
@@ -198,7 +198,9 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
             </div>
 
             {/* User Account / Auth */}
-            {user ? (
+            {loading ? (
+              <div className="h-8 w-20 rounded-lg bg-slate-800/60 animate-pulse" />
+            ) : user ? (
               <div className="relative" ref={userRef}>
                 <button
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
@@ -262,31 +264,33 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
                       )}
                     </div>
 
-                    <div className="border-t border-slate-800 pt-1.5 px-2">
-                      <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                        Demo Profiles
+                    {isDemoMode && (
+                      <div className="border-t border-slate-800 pt-1.5 px-2">
+                        <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                          Demo Profiles
+                        </div>
+                        <button
+                          onClick={() => {
+                            loginAsDemoStudent();
+                            setUserMenuOpen(false);
+                          }}
+                          className="flex w-full items-center gap-2 rounded px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-800"
+                        >
+                          <User className="h-3 w-3 text-emerald-400" />
+                          Demo Student
+                        </button>
+                        <button
+                          onClick={() => {
+                            loginAsDemoAdmin();
+                            setUserMenuOpen(false);
+                          }}
+                          className="flex w-full items-center gap-2 rounded px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-800"
+                        >
+                          <Shield className="h-3 w-3 text-amber-400" />
+                          Demo Admin (CMS)
+                        </button>
                       </div>
-                      <button
-                        onClick={() => {
-                          loginAsDemoStudent();
-                          setUserMenuOpen(false);
-                        }}
-                        className="flex w-full items-center gap-2 rounded px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-800"
-                      >
-                        <User className="h-3 w-3 text-emerald-400" />
-                        Demo Student
-                      </button>
-                      <button
-                        onClick={() => {
-                          loginAsDemoAdmin();
-                          setUserMenuOpen(false);
-                        }}
-                        className="flex w-full items-center gap-2 rounded px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-800"
-                      >
-                        <Shield className="h-3 w-3 text-amber-400" />
-                        Demo Admin (CMS)
-                      </button>
-                    </div>
+                    )}
 
                     <div className="border-t border-slate-800 mt-2 pt-1">
                       <button

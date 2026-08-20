@@ -73,6 +73,17 @@
         "assignedAt": { "type": "string" }
       },
       "required": ["uid", "role"]
+    },
+    "CourseProgressionSettings": {
+      "title": "CourseProgressionSettings",
+      "description": "Course progression gate rules (beginner & advanced sequential lock)",
+      "type": "object",
+      "properties": {
+        "beginnerSequential": { "type": "boolean" },
+        "advancedSequential": { "type": "boolean" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["beginnerSequential", "advancedSequential"]
     }
   },
   "firestore": {
@@ -95,6 +106,10 @@
     "/modules/{moduleId}": {
       "schema": "Module",
       "description": "Structured curriculum lessons"
+    },
+    "/settings/{settingId}": {
+      "schema": "CourseProgressionSettings",
+      "description": "Site-wide course progression settings"
     }
   }
 }

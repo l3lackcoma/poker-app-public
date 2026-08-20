@@ -101,21 +101,30 @@ export const courseRepository = {
   },
 
   /**
-   * Fetch modules, optionally filtered by courseId
+   * Fetch modules, optionally filtered by courseId and includeDrafts
    */
-  async getModules(courseId?: CourseId): Promise<ModuleData[]> {
+  async getModules(courseId?: CourseId, includeDrafts: boolean = false): Promise<ModuleData[]> {
     if (isLiveFirebase && db) {
       try {
         const modCol = collection(db, 'modules');
-        const q = courseId
-          ? query(modCol, where('courseId', '==', courseId), orderBy('order', 'asc'))
-          : query(modCol, orderBy('order', 'asc'));
+        // Students/public query ONLY published modules to satisfy Firestore security rules
+        const q = includeDrafts
+          ? query(modCol)
+          : query(modCol, where('published', '==', true));
 
         const snap = await getDocs(q);
         if (!snap.empty) {
           const list: ModuleData[] = [];
-          snap.forEach((d) => list.push(d.data() as ModuleData));
-          return list;
+          snap.forEach((d) => {
+            const data = d.data() as ModuleData;
+            if (!includeDrafts && (data.published === false || data.isPublished === false)) {
+              return;
+            }
+            if (!courseId || data.courseId === courseId) {
+              list.push(data);
+            }
+          });
+          return list.sort((a, b) => a.order - b.order);
         }
       } catch (e) {
         console.warn('Firestore modules query fallback to local/seed:', e);
@@ -123,21 +132,29 @@ export const courseRepository = {
     }
 
     const localList = getLocalCachedModules();
+    const filteredByDraft = includeDrafts
+      ? localList
+      : localList.filter((m) => m.published !== false && m.isPublished !== false);
+
     if (courseId) {
-      return localList.filter((m) => m.courseId === courseId).sort((a, b) => a.order - b.order);
+      return filteredByDraft.filter((m) => m.courseId === courseId).sort((a, b) => a.order - b.order);
     }
-    return localList;
+    return filteredByDraft.sort((a, b) => a.order - b.order);
   },
 
   /**
    * Fetch a single module by stable ID
    */
-  async getModule(moduleId: string): Promise<ModuleData | null> {
+  async getModule(moduleId: string, includeDrafts: boolean = false): Promise<ModuleData | null> {
     if (isLiveFirebase && db) {
       try {
         const snap = await getDoc(doc(db, 'modules', moduleId));
         if (snap.exists()) {
-          return snap.data() as ModuleData;
+          const mod = snap.data() as ModuleData;
+          if (!includeDrafts && (mod.published === false || mod.isPublished === false)) {
+            return null;
+          }
+          return mod;
         }
       } catch (e) {
         console.warn(`Firestore module fetch error for ${moduleId}:`, e);
@@ -146,37 +163,69 @@ export const courseRepository = {
 
     const localList = getLocalCachedModules();
     const found = localList.find((m) => m.id === moduleId);
-    return found || null;
+    if (!found) return null;
+    if (!includeDrafts && (found.published === false || found.isPublished === false)) {
+      return null;
+    }
+    return found;
   },
 
   /**
    * Save or update module content blocks and metadata
    */
   async saveModule(module: ModuleData): Promise<void> {
-    // 1. Update local cache
-    const current = getLocalCachedModules();
-    const idx = current.findIndex((m) => m.id === module.id);
-    if (idx >= 0) {
-      current[idx] = module;
-    } else {
-      current.push(module);
-    }
-    saveLocalCachedModules(current);
+    const isPub = module.published ?? module.isPublished ?? true;
+    const normalizedModule: ModuleData = {
+      ...module,
+      published: isPub,
+      isPublished: isPub,
+    };
 
-    // 2. Persist to Firestore if available
+    // 1. Persist to Firestore first if live
     if (isLiveFirebase && db) {
+      const path = `modules/${normalizedModule.id}`;
       try {
-        await setDoc(doc(db, 'modules', module.id), module, { merge: true });
+        await setDoc(doc(db, 'modules', normalizedModule.id), normalizedModule, { merge: true });
       } catch (err) {
-        handleFirestoreError(err, OperationType.WRITE, `modules/${module.id}`);
+        console.error(`Firestore saveModule failed for ${normalizedModule.id}:`, err);
+        handleFirestoreError(err, OperationType.WRITE, path);
       }
     }
+
+    // 2. Update local cache ONLY after Firestore confirms success (or in demo/offline mode)
+    const current = getLocalCachedModules();
+    const idx = current.findIndex((m) => m.id === normalizedModule.id);
+    if (idx >= 0) {
+      current[idx] = normalizedModule;
+    } else {
+      current.push(normalizedModule);
+    }
+    saveLocalCachedModules(current);
   },
 
   /**
    * Update module publish status
    */
   async publishModule(moduleId: string, published: boolean): Promise<void> {
+    // 1. Persist to Firestore first if live
+    if (isLiveFirebase && db) {
+      const path = `modules/${moduleId}`;
+      try {
+        await setDoc(
+          doc(db, 'modules', moduleId),
+          {
+            published,
+            isPublished: published,
+          },
+          { merge: true }
+        );
+      } catch (err) {
+        console.error(`Firestore publishModule failed for ${moduleId}:`, err);
+        handleFirestoreError(err, OperationType.UPDATE, path);
+      }
+    }
+
+    // 2. Update local cache ONLY after Firestore confirms write
     const current = getLocalCachedModules();
     const mod = current.find((m) => m.id === moduleId);
     if (mod) {
@@ -184,23 +233,47 @@ export const courseRepository = {
       mod.isPublished = published;
       saveLocalCachedModules(current);
     }
-
-    if (isLiveFirebase && db) {
-      try {
-        await updateDoc(doc(db, 'modules', moduleId), {
-          published,
-          isPublished: published,
-        });
-      } catch (err) {
-        handleFirestoreError(err, OperationType.UPDATE, `modules/${moduleId}`);
-      }
-    }
   },
 
   /**
    * Get course progression settings
    */
   async getCourseSettings(): Promise<CourseSettings> {
+    if (isLiveFirebase && db) {
+      try {
+        // 1. Primary Firestore location: settings/courseProgression
+        const snap = await getDoc(doc(db, 'settings', 'courseProgression'));
+        if (snap.exists()) {
+          const data = snap.data();
+          const loaded: CourseSettings = {
+            beginnerSequential: Boolean(data.beginnerSequential),
+            advancedSequential: Boolean(data.advancedSequential),
+          };
+          // Sync to local cache
+          try {
+            localStorage.setItem(LOCAL_STORAGE_KEYS.SETTINGS, JSON.stringify(loaded));
+          } catch {
+            // Ignore cache errors
+          }
+          return loaded;
+        }
+
+        // 2. Legacy fallback: courses/settings
+        const legacySnap = await getDoc(doc(db, 'courses', 'settings'));
+        if (legacySnap.exists()) {
+          const data = legacySnap.data();
+          const loaded: CourseSettings = {
+            beginnerSequential: Boolean(data.beginnerSequential),
+            advancedSequential: Boolean(data.advancedSequential),
+          };
+          return loaded;
+        }
+      } catch (e) {
+        console.warn('Firestore settings fetch error, checking local fallback:', e);
+      }
+    }
+
+    // Optional local cache / demo fallback
     try {
       const raw = localStorage.getItem(LOCAL_STORAGE_KEYS.SETTINGS);
       return raw ? JSON.parse(raw) : DEFAULT_SETTINGS;
@@ -213,10 +286,28 @@ export const courseRepository = {
    * Save course progression settings
    */
   async saveCourseSettings(settings: CourseSettings): Promise<void> {
+    const payload = {
+      beginnerSequential: Boolean(settings.beginnerSequential),
+      advancedSequential: Boolean(settings.advancedSequential),
+      updatedAt: new Date().toISOString(),
+    };
+
+    // 1. Persist to Firestore first if live (single source of truth in production)
+    if (isLiveFirebase && db) {
+      const path = 'settings/courseProgression';
+      try {
+        await setDoc(doc(db, 'settings', 'courseProgression'), payload, { merge: true });
+      } catch (err) {
+        console.error('Firestore saveCourseSettings failed:', err);
+        handleFirestoreError(err, OperationType.WRITE, path);
+      }
+    }
+
+    // 2. Update local cache only after Firestore confirms success (or in demo mode)
     try {
       localStorage.setItem(LOCAL_STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
     } catch (e) {
-      console.warn('Course settings save error:', e);
+      console.warn('Course settings cache save error:', e);
     }
   },
 
