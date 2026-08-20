@@ -73,27 +73,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       setFirebaseUser(fbUser);
       if (fbUser) {
-        // Check for Admin status via Firebase Auth ID Token Custom Claims or Admin document collection
+        // Check for Admin status strictly via Firebase Auth ID Token Custom Claims (admin: true)
         let isUserAdmin = false;
         try {
           const tokenResult = await fbUser.getIdTokenResult(true);
-          if (tokenResult.claims.admin === true || tokenResult.claims.role === 'admin') {
+          if (tokenResult.claims.admin === true) {
             isUserAdmin = true;
           }
         } catch (e) {
           console.warn('ID token custom claims inspection error:', e);
-        }
-
-        // Fallback RBAC check: check if UID exists in /admins collection in Firestore
-        if (!isUserAdmin && db) {
-          try {
-            const adminDoc = await getDoc(doc(db, 'admins', fbUser.uid));
-            if (adminDoc.exists()) {
-              isUserAdmin = true;
-            }
-          } catch {
-            // Non-admin will receive permission denied or false, as expected
-          }
         }
 
         // Fetch or create profile
@@ -114,11 +102,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               userProfile = {
                 ...userProfile,
                 ...data,
-                // Security: ID token custom claim / server collection is the canonical source for isAdmin
-                isAdmin: isUserAdmin || Boolean(data.isAdmin),
+                // Security: ID token custom claim (admin: true) is the sole authoritative source
+                isAdmin: isUserAdmin,
               };
             } else {
-              // Create user document with restricted fields (excluding self-granted admin rights)
+              // Create user document with restricted fields (admin status cannot be self-provisioned)
               await setDoc(doc(db, 'users', fbUser.uid), {
                 uid: userProfile.uid,
                 email: userProfile.email,

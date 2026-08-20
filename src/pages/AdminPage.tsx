@@ -273,6 +273,31 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
     return m.courseId === courseFilter;
   });
 
+  if (!isAdmin) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
+        <div className="rounded-2xl border border-rose-500/30 bg-slate-900/80 p-8 sm:p-12 shadow-xl backdrop-blur">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-400 mb-6">
+            <Shield className="h-8 w-8" />
+          </div>
+          <h2 className="text-2xl font-bold text-slate-100">Administrator Access Required</h2>
+          <p className="mt-3 text-slate-400 text-sm max-w-md mx-auto">
+            This section is restricted to authorized curriculum editors with the Firebase Auth custom claim <code className="text-amber-400 bg-amber-950/40 px-1.5 py-0.5 rounded text-xs">admin: true</code>.
+          </p>
+          <div className="mt-8 flex justify-center gap-4">
+            <button
+              onClick={() => onNavigate('dashboard')}
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500 transition shadow-lg shadow-emerald-950/50"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Return to Student Dashboard
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
       {/* Top Banner */}

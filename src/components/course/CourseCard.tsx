@@ -18,6 +18,8 @@ export const CourseCard: React.FC<CourseCardProps> = ({
   const { getCourseProgressStats, getModulesByCourse, learningState } = useCourse();
   const { t } = useLanguage();
 
+  if (!course) return null;
+
   const stats = getCourseProgressStats(course.id);
   const courseModules = getModulesByCourse(course.id);
 

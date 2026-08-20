@@ -8,15 +8,12 @@ import {
   CourseSettings,
   ContentBlock,
 } from '../types';
-import { COURSES } from '../data/courses';
+import { courseRepository } from '../services/courseRepository';
+import { COURSES, INITIAL_MODULES } from '../data/courses';
 import {
-  getStoredModules,
-  saveStoredModules,
   getUserLearningState,
   recordModuleProgress,
   toggleBookmark as storageToggleBookmark,
-  getCourseSettings,
-  saveCourseSettings,
 } from '../services/storageService';
 import { useAuth } from './AuthContext';
 
@@ -32,24 +29,44 @@ interface CourseContextType {
   isModuleUnlocked: (moduleId: string) => boolean;
   markModuleStatus: (moduleId: string, status: ModuleStatus) => Promise<void>;
   toggleModuleBookmark: (moduleId: string) => Promise<void>;
-  updateCourseSettings: (newSettings: CourseSettings) => void;
-  updateModuleContentBlocks: (moduleId: string, blocks: ContentBlock[]) => void;
-  addNewModule: (module: ModuleData) => void;
-  updateModuleMeta: (moduleId: string, updates: Partial<ModuleData>) => void;
+  updateCourseSettings: (newSettings: CourseSettings) => Promise<void>;
+  updateModuleContentBlocks: (moduleId: string, blocks: ContentBlock[]) => Promise<void>;
+  addNewModule: (module: ModuleData) => Promise<void>;
+  updateModuleMeta: (moduleId: string, updates: Partial<ModuleData>) => Promise<void>;
   getNextModule: (currentModuleId: string) => ModuleData | null;
   getPreviousModule: (currentModuleId: string) => ModuleData | null;
   getCourseProgressStats: (courseId: CourseId) => { completed: number; total: number; percentage: number };
-  refreshData: () => void;
+  refreshData: () => Promise<void>;
 }
 
 const CourseContext = createContext<CourseContextType | undefined>(undefined);
 
 export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
-  const [modules, setModules] = useState<ModuleData[]>(() => getStoredModules());
-  const [settings, setSettings] = useState<CourseSettings>(() => getCourseSettings());
+  const [courses, setCourses] = useState<Record<string, CourseData>>(() => COURSES);
+  const [modules, setModules] = useState<ModuleData[]>(() => INITIAL_MODULES);
+  const [settings, setSettings] = useState<CourseSettings>({
+    beginnerSequential: false,
+    advancedSequential: false,
+  });
   const [learningState, setLearningState] = useState<UserLearningState | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+
+  // Load course catalog & modules via CourseRepository
+  const loadCurriculum = useCallback(async () => {
+    try {
+      const [fetchedCourses, fetchedModules, fetchedSettings] = await Promise.all([
+        courseRepository.getCourses(),
+        courseRepository.getModules(),
+        courseRepository.getCourseSettings(),
+      ]);
+      setCourses(fetchedCourses);
+      setModules(fetchedModules);
+      setSettings(fetchedSettings);
+    } catch (err) {
+      console.warn('Error loading curriculum from repository:', err);
+    }
+  }, []);
 
   // Load user progress
   const loadUserProgress = useCallback(async () => {
@@ -69,13 +86,15 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [user]);
 
   useEffect(() => {
+    loadCurriculum();
+  }, [loadCurriculum]);
+
+  useEffect(() => {
     loadUserProgress();
   }, [loadUserProgress]);
 
-  const refreshData = () => {
-    setModules(getStoredModules());
-    setSettings(getCourseSettings());
-    loadUserProgress();
+  const refreshData = async () => {
+    await Promise.all([loadCurriculum(), loadUserProgress()]);
   };
 
   const getModulesByCourse = useCallback(
@@ -144,35 +163,36 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   };
 
-  const updateCourseSettings = (newSettings: CourseSettings) => {
+  const updateCourseSettings = async (newSettings: CourseSettings) => {
     setSettings(newSettings);
-    saveCourseSettings(newSettings);
+    await courseRepository.saveCourseSettings(newSettings);
   };
 
-  const updateModuleContentBlocks = (moduleId: string, blocks: ContentBlock[]) => {
-    const updated = modules.map((m) => {
-      if (m.id === moduleId) {
-        return {
-          ...m,
-          blocks: blocks.map((b, idx) => ({ ...b, order: idx + 1 })),
-        };
-      }
-      return m;
-    });
+  const updateModuleContentBlocks = async (moduleId: string, blocks: ContentBlock[]) => {
+    const target = modules.find((m) => m.id === moduleId);
+    if (!target) return;
+    const updatedModule: ModuleData = {
+      ...target,
+      blocks: blocks.map((b, idx) => ({ ...b, order: idx + 1 })),
+    };
+    const updated = modules.map((m) => (m.id === moduleId ? updatedModule : m));
     setModules(updated);
-    saveStoredModules(updated);
+    await courseRepository.saveModule(updatedModule);
   };
 
-  const updateModuleMeta = (moduleId: string, updates: Partial<ModuleData>) => {
-    const updated = modules.map((m) => (m.id === moduleId ? { ...m, ...updates } : m));
+  const updateModuleMeta = async (moduleId: string, updates: Partial<ModuleData>) => {
+    const target = modules.find((m) => m.id === moduleId);
+    if (!target) return;
+    const updatedModule: ModuleData = { ...target, ...updates };
+    const updated = modules.map((m) => (m.id === moduleId ? updatedModule : m));
     setModules(updated);
-    saveStoredModules(updated);
+    await courseRepository.saveModule(updatedModule);
   };
 
-  const addNewModule = (newMod: ModuleData) => {
+  const addNewModule = async (newMod: ModuleData) => {
     const updated = [...modules, newMod];
     setModules(updated);
-    saveStoredModules(updated);
+    await courseRepository.saveModule(newMod);
   };
 
   const getNextModule = useCallback(
@@ -222,7 +242,7 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   return (
     <CourseContext.Provider
       value={{
-        courses: COURSES,
+        courses,
         modules,
         learningState,
         settings,

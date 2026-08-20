@@ -29,6 +29,9 @@ export interface FirestoreErrorInfo {
 }
 
 // Read Firebase configuration from Vite environment variables
+const rawDatabaseId = import.meta.env.VITE_FIREBASE_DATABASE_ID;
+const databaseId = rawDatabaseId && rawDatabaseId !== '(default)' ? rawDatabaseId : undefined;
+
 const envConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -68,7 +71,12 @@ try {
     appInstance = getApp();
   }
   authInstance = getAuth(appInstance);
-  dbInstance = getFirestore(appInstance);
+  // Initialize Firestore with custom databaseId if configured and not default
+  if (databaseId) {
+    dbInstance = getFirestore(appInstance, databaseId);
+  } else {
+    dbInstance = getFirestore(appInstance);
+  }
   isFirebaseAvailable = true;
 } catch (err) {
   console.warn("Firebase initialization warning (local storage fallback active):", err);
