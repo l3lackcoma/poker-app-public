@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "beginner-18",
+  "courseId": "beginner",
+  "moduleNumber": 18,
+  "order": 18,
+  "language": "en",
+  "slug": "replace-with-module-slug",
+  "title": "[Replace with module title]",
+  "description": "[Replace with a concise module description.]",
+  "estimatedMinutes": 15,
+  "difficulty": "beginner",
+  "access": "authenticated",
+  "published": false,
+  "tags": ["authoring-placeholder"],
+  "expectedRevision": null,
+  "blocks": [
+    {
+      "id": "heading-01-introduction",
+      "type": "heading",
+      "order": 1,
+      "level": 1,
+      "title": "[Replace with opening heading]"
+    }
+  ]
+}
