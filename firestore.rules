@@ -31,7 +31,10 @@ service cloud.firestore {
         data.get('publishedLanguages', []).hasAny([language]);
     }
 
-    function isLegacyPublishedContent(data) {
+    // Temporary read-only compatibility for old course navigation metadata.
+    // This is deliberately not used for module documents: lesson blocks must
+    // only be student-readable through the selected immutable revision.
+    function isLegacyPublishedCourse(data) {
       return !('lifecycle' in data) &&
         data.get('access', 'authenticated') == 'authenticated' &&
         (data.get('published', false) == true ||
@@ -104,7 +107,7 @@ service cloud.firestore {
         (isSignedIn() &&
           ((isActiveAuthenticatedContent(resource.data) &&
               hasPublishedLanguages(resource.data)) ||
-            isLegacyPublishedContent(resource.data)));
+            isLegacyPublishedCourse(resource.data)));
       allow write: if isAdmin();
 
       match /translations/{language} {
@@ -119,9 +122,8 @@ service cloud.firestore {
     match /modules/{moduleId} {
       allow read: if isAdmin() ||
         (isSignedIn() &&
-          ((isActiveAuthenticatedContent(resource.data) &&
-              hasPublishedLanguages(resource.data)) ||
-            isLegacyPublishedContent(resource.data)));
+          isActiveAuthenticatedContent(resource.data) &&
+          hasPublishedLanguages(resource.data));
       allow write: if isAdmin();
 
       // Draft/published revision pointers are administrative metadata.

@@ -462,6 +462,15 @@ test('browser CMS has no Admin SDK, legacy embedded writes, or production seed s
   const rules = readFileSync(path.join(root, 'firestore.rules'), 'utf8');
   assert.doesNotMatch(browserSource, /firebase-admin/);
   assert.doesNotMatch(repository, /saveModule\s*\(|publishModule\s*\(|seedCurriculumToFirestore/);
+  assert.doesNotMatch(repository, /doc\(db,\s*'courses',\s*'settings'\)/);
+  assert.match(repository, /mode: isDemoModeEnabled \? 'demo' : firestoreReadSource/);
+  const settingsStart = repository.indexOf('async getCourseSettings');
+  const demoSettings = repository.indexOf('if (isDemoModeEnabled)', settingsStart);
+  const liveSettings = repository.indexOf('if (isLiveFirebase && db)', settingsStart);
+  assert.ok(
+    settingsStart >= 0 && demoSettings > settingsStart && liveSettings > demoSettings,
+    'demo settings must be selected before live Firestore'
+  );
   assert.doesNotMatch(adminPage, /Sync 51 Modules|Reset Default Seed/);
   assert.match(adminPage, /beforeunload/);
   assert.match(adminPage, /unsaved lesson changes/i);

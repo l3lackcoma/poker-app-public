@@ -68,14 +68,6 @@ function getLocalCachedModules(): ModuleData[] {
   }
 }
 
-function saveLocalCachedModules(modules: ModuleData[]): void {
-  try {
-    localStorage.setItem(LOCAL_STORAGE_KEYS.MODULES, JSON.stringify(modules));
-  } catch (err) {
-    console.warn('Local storage module cache save error:', err);
-  }
-}
-
 const firestoreReadSource: CourseContentReadSource | undefined =
   isLiveFirebase && db
     ? {
@@ -104,7 +96,9 @@ const firestoreReadSource: CourseContentReadSource | undefined =
     : undefined;
 
 const readRepository = createCourseReadRepository({
-  mode: firestoreReadSource ? 'live' : isDemoModeEnabled ? 'demo' : 'unavailable',
+  // Explicit demo mode always wins, even when Firebase variables are present.
+  // This prevents demo identities and fixtures from touching live curriculum.
+  mode: isDemoModeEnabled ? 'demo' : firestoreReadSource ? 'live' : 'unavailable',
   source: firestoreReadSource,
   demoCourses: SEED_COURSES,
   loadDemoModules: getLocalCachedModules,
@@ -121,47 +115,33 @@ export const courseRepository = {
    * Get course progression settings
    */
   async getCourseSettings(): Promise<CourseSettings> {
-    if (isLiveFirebase && db) {
+    if (isDemoModeEnabled) {
       try {
-        // 1. Primary Firestore location: settings/courseProgression
-        const snap = await getDoc(doc(db, 'settings', 'courseProgression'));
-        if (snap.exists()) {
-          const data = snap.data();
-          const loaded: CourseSettings = {
-            beginnerSequential: Boolean(data.beginnerSequential),
-            advancedSequential: Boolean(data.advancedSequential),
-          };
-          // Sync to local cache
-          try {
-            localStorage.setItem(LOCAL_STORAGE_KEYS.SETTINGS, JSON.stringify(loaded));
-          } catch {
-            // Ignore cache errors
-          }
-          return loaded;
-        }
-
-        // 2. Legacy fallback: courses/settings
-        const legacySnap = await getDoc(doc(db, 'courses', 'settings'));
-        if (legacySnap.exists()) {
-          const data = legacySnap.data();
-          const loaded: CourseSettings = {
-            beginnerSequential: Boolean(data.beginnerSequential),
-            advancedSequential: Boolean(data.advancedSequential),
-          };
-          return loaded;
-        }
-      } catch (e) {
-        console.warn('Firestore settings fetch error, checking local fallback:', e);
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEYS.SETTINGS);
+        return raw ? JSON.parse(raw) : DEFAULT_SETTINGS;
+      } catch {
+        return DEFAULT_SETTINGS;
       }
     }
 
-    // Optional local cache / demo fallback
-    try {
-      const raw = localStorage.getItem(LOCAL_STORAGE_KEYS.SETTINGS);
-      return raw ? JSON.parse(raw) : DEFAULT_SETTINGS;
-    } catch {
-      return DEFAULT_SETTINGS;
+    if (isLiveFirebase && db) {
+      const path = 'settings/courseProgression';
+      try {
+        const snap = await getDoc(doc(db, 'settings', 'courseProgression'));
+        if (snap.exists()) {
+          const data = snap.data();
+          return {
+            beginnerSequential: Boolean(data.beginnerSequential),
+            advancedSequential: Boolean(data.advancedSequential),
+          };
+        }
+        return DEFAULT_SETTINGS;
+      } catch (error) {
+        handleFirestoreError(error, OperationType.GET, path);
+      }
     }
+
+    return DEFAULT_SETTINGS;
   },
 
   /**
@@ -174,7 +154,16 @@ export const courseRepository = {
       updatedAt: new Date().toISOString(),
     };
 
-    // 1. Persist to Firestore first if live (single source of truth in production)
+    if (isDemoModeEnabled) {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+      } catch (error) {
+        console.warn('Demo course settings cache save error:', error);
+      }
+      return;
+    }
+
+    // Persist to Firestore when live (single source of truth in production).
     if (isLiveFirebase && db) {
       const path = 'settings/courseProgression';
       try {
@@ -183,14 +172,10 @@ export const courseRepository = {
         console.error('Firestore saveCourseSettings failed:', err);
         handleFirestoreError(err, OperationType.WRITE, path);
       }
+      return;
     }
 
-    // 2. Update local cache only after Firestore confirms success (or in demo mode)
-    try {
-      localStorage.setItem(LOCAL_STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
-    } catch (e) {
-      console.warn('Course settings cache save error:', e);
-    }
+    throw new Error('Course settings require configured Firebase or explicit demo mode.');
   },
 
 };

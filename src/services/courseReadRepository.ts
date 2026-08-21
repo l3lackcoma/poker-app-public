@@ -211,7 +211,7 @@ function toLocalizedModule(
   };
 }
 
-function parseLegacyModule(
+function parseDemoModule(
   raw: unknown,
   documentId: string,
   language: LanguageCode,
@@ -505,7 +505,7 @@ export function createCourseReadRepository(options: CourseReadRepositoryOptions)
       if (options.mode === 'demo') {
         const module = getDemoModules().find((candidate) => candidate.id === moduleId);
         if (!module) return null;
-        return parseLegacyModule(module, moduleId, language, includeDrafts);
+        return parseDemoModule(module, moduleId, language, includeDrafts);
       }
 
       const source = requireLiveSource();
@@ -521,10 +521,6 @@ export function createCourseReadRepository(options: CourseReadRepositoryOptions)
 
       const baseResult = moduleBaseDocumentSchema.safeParse(baseDocument.data);
       if (!baseResult.success) {
-        const record = baseDocument.data as { blocks?: unknown } | null;
-        if (record && Array.isArray(record.blocks)) {
-          return parseLegacyModule(baseDocument.data, moduleId, language, includeDrafts);
-        }
         throw invalidDocument(
           basePath,
           baseResult.error.issues.map((issue) => issue.message).join('; ')

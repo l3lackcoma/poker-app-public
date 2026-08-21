@@ -417,6 +417,33 @@ test('unavailable live content never silently falls back to supplied demo module
   );
 });
 
+test('live reads reject pre-migration module documents with embedded blocks', async () => {
+  const source = new MemoryReadSource();
+  source.set(contentPaths.module('beginner-07'), {
+    id: 'beginner-07',
+    courseId: 'beginner',
+    moduleNumber: 7,
+    order: 7,
+    title: 'Legacy lesson',
+    description: 'Must not bypass immutable revisions',
+    estimatedMinutes: 15,
+    difficulty: 'beginner',
+    access: 'authenticated',
+    published: true,
+    blocks: [
+      { id: 'legacy-heading', type: 'heading', order: 1, level: 1, title: 'Legacy' },
+    ],
+  });
+  const repository = createCourseReadRepository({ mode: 'live', source });
+
+  await assert.rejects(
+    repository.getModule('beginner-07', 'en'),
+    (error: unknown) =>
+      error instanceof ContentRepositoryError && error.code === 'invalid-content'
+  );
+  assert.deepEqual(source.readPaths, [contentPaths.module('beginner-07')]);
+});
+
 test('Firestore rules bind student revision reads to publishedRevisionId and keep descriptors admin-only', () => {
   const rules = readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8');
   assert.match(rules, /translations\/\{language\}[\s\S]*allow read, write: if isAdmin\(\)/);
@@ -424,4 +451,9 @@ test('Firestore rules bind student revision reads to publishedRevisionId and kee
   assert.match(rules, /isCurrentlyPublishedRevision/);
   assert.match(rules, /allow create: if isAdmin\(\);[\s\S]*allow update, delete: if false/);
   assert.match(rules, /match \/users\/\{userId\}[\s\S]*match \/progress\/\{moduleId\}/);
+  const moduleRules = rules.slice(
+    rules.indexOf('// Language-neutral module identity/catalog'),
+    rules.indexOf('// Settings are part of the signed-in curriculum experience.')
+  );
+  assert.doesNotMatch(moduleRules, /Legacy|isLegacyPublishedCourse/);
 });

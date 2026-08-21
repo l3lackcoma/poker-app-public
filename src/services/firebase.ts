@@ -79,7 +79,7 @@ try {
   }
   isFirebaseAvailable = true;
 } catch (err) {
-  console.warn("Firebase initialization warning (local storage fallback active):", err);
+  console.warn('Firebase initialization warning; live services are unavailable:', err);
 }
 
 export const auth = authInstance;

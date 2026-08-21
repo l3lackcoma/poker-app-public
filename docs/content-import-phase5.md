@@ -43,8 +43,9 @@ an isolated in-memory revision store, even if Firebase configuration is present.
 - `poker_academy_modules_v1`: retained only for the explicitly enabled student
   demo fixture/cache in `courseRepository.ts`. Production removes this key and
   never reads lesson content from it. The Phase 5 Admin CMS does not use it.
-- `poker_academy_course_settings_v1`: optional cache/fallback for Firestore-backed
-  progression settings; it contains no curriculum lesson content.
+- `poker_academy_course_settings_v1`: demo-only progression settings. Production
+  reads and writes `settings/courseProgression` directly and does not fall back
+  to localStorage after a Firestore failure.
 - `poker_academy_progress_*` and `poker_academy_bookmarks_*`: demo/offline student
   progress and bookmark fallback, outside curriculum content storage.
 - `poker_academy_lang_pref`: UI language preference only.
@@ -55,8 +56,10 @@ Unsaved Admin editor content remains React component state only. It is not
 placed in localStorage.
 
 The obsolete `storageService.ts`, production browser seed sync/reset actions,
-legacy `saveModule`, and module-wide `published`/`isPublished` writers were
-removed. Module creation and destructive deletion were intentionally not added:
+legacy `saveModule`, module-wide `published`/`isPublished` writers, and the
+unused full-seed data exporter were removed. Live module reads reject old base
+documents containing `blocks`; only the explicitly enabled demo repository may
+read the seed module shape. Module creation and destructive deletion were
+intentionally not added:
 the curriculum has fixed stable identities (18 Beginner and 33 Advanced), and
 revision history must not be deleted from the browser.
-

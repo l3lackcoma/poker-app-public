@@ -16,7 +16,8 @@
     "content:import": "tsx scripts/content-phase4-cli.ts import",
     "content:verify": "tsx scripts/content-phase4-cli.ts verify",
     "content:publish": "tsx scripts/content-phase4-cli.ts publish",
-    "content:rollback": "tsx scripts/content-phase4-cli.ts rollback"
+    "content:rollback": "tsx scripts/content-phase4-cli.ts rollback",
+    "admin:claim": "tsx server/admin/manageAdminClaim.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
