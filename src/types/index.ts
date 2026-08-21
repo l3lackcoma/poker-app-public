@@ -57,6 +57,29 @@ export interface ModuleData {
   order: number;
   tags?: string[];
   blocks: ContentBlock[];
+  language?: LanguageCode;
+  revisionId?: string;
+  revisionNumber?: number;
+  checksum?: string;
+}
+
+export interface ModuleSummary {
+  id: string;
+  courseId: CourseId;
+  moduleNumber: number;
+  order: number;
+  estimatedMinutes: number;
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
+  access: ContentAccess;
+  language: LanguageCode;
+  title: string;
+  description: string;
+  slug: string;
+  publishedRevisionId: string | null;
+  published: boolean;
+  isPublished: boolean;
+  hasInteractive?: boolean;
+  translationStatus: 'published' | 'missing';
 }
 
 export interface CourseData {
@@ -73,6 +96,8 @@ export interface CourseData {
   sequentialOnly?: boolean; // Course setting
   published?: boolean;
   access?: ContentAccess;
+  language?: LanguageCode;
+  revision?: number;
 }
 
 export interface ModuleProgressRecord {

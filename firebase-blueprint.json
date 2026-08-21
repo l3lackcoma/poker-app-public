@@ -14,38 +14,98 @@
       },
       "required": ["uid", "email", "preferredLanguage", "createdAt"]
     },
-    "Course": {
-      "title": "Course",
-      "description": "Poker curriculum pathway (Beginner or Advanced)",
+    "CourseBase": {
+      "title": "CourseBase",
+      "description": "Language-neutral course identity and navigation metadata",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "maxLength": 64 },
-        "title": { "type": "string", "maxLength": 128 },
-        "description": { "type": "string", "maxLength": 512 },
+        "id": { "type": "string", "enum": ["beginner", "advanced"] },
+        "access": { "type": "string", "enum": ["authenticated"] },
+        "lifecycle": { "type": "string", "enum": ["draft", "active", "archived"] },
+        "publishedLanguages": { "type": "array", "items": { "type": "string" } },
         "totalModules": { "type": "number" },
         "level": { "type": "string", "enum": ["Beginner", "Advanced"] },
         "estimatedHours": { "type": "number" },
-        "sequentialOnly": { "type": "boolean" }
+        "iconName": { "type": "string" },
+        "color": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
       },
-      "required": ["id", "title", "totalModules", "level"]
+      "required": ["id", "access", "lifecycle", "publishedLanguages", "totalModules", "level", "estimatedHours", "iconName", "color", "createdAt", "updatedAt"]
     },
-    "Module": {
-      "title": "Module",
-      "description": "Curriculum lesson module composed of modular content blocks",
+    "CourseTranslation": {
+      "title": "CourseTranslation",
+      "description": "Localized course presentation for one language",
+      "type": "object",
+      "properties": {
+        "language": { "type": "string", "enum": ["en", "de", "es", "fr"] },
+        "title": { "type": "string", "maxLength": 500 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "badge": { "type": "string", "maxLength": 500 },
+        "prerequisites": { "type": "array" },
+        "published": { "type": "boolean" },
+        "revision": { "type": "number" },
+        "updatedAt": { "type": "string" },
+        "updatedBy": { "type": "string" }
+      },
+      "required": ["language", "title", "description", "badge", "prerequisites", "published", "revision", "updatedAt", "updatedBy"]
+    },
+    "ModuleBase": {
+      "title": "ModuleBase",
+      "description": "Language-neutral module identity and lightweight published catalog; blocks are not stored here in the Phase 2 model",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 64 },
         "courseId": { "type": "string", "enum": ["beginner", "advanced"] },
         "moduleNumber": { "type": "number" },
-        "slug": { "type": "string", "maxLength": 128 },
-        "title": { "type": "string", "maxLength": 256 },
-        "description": { "type": "string", "maxLength": 1000 },
-        "estimatedMinutes": { "type": "number" },
-        "published": { "type": "boolean" },
         "order": { "type": "number" },
-        "blocks": { "type": "array" }
+        "estimatedMinutes": { "type": "number" },
+        "difficulty": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "access": { "type": "string", "enum": ["authenticated"] },
+        "lifecycle": { "type": "string", "enum": ["draft", "active", "archived"] },
+        "publishedLanguages": { "type": "array", "items": { "type": "string" } },
+        "publishedCatalog": { "type": "object" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
       },
-      "required": ["id", "courseId", "moduleNumber", "title", "blocks", "published"]
+      "required": ["id", "courseId", "moduleNumber", "order", "estimatedMinutes", "difficulty", "access", "lifecycle", "publishedLanguages", "publishedCatalog", "createdAt", "updatedAt"]
+    },
+    "ModuleTranslationDescriptor": {
+      "title": "ModuleTranslationDescriptor",
+      "description": "Administrative draft and published revision pointers for one module language",
+      "type": "object",
+      "properties": {
+        "moduleId": { "type": "string", "maxLength": 64 },
+        "language": { "type": "string", "enum": ["en", "de", "es", "fr"] },
+        "draftRevisionId": { "type": ["string", "null"] },
+        "publishedRevisionId": { "type": ["string", "null"] },
+        "nextRevisionNumber": { "type": "number" },
+        "hasUnpublishedChanges": { "type": "boolean" },
+        "updatedAt": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "importBatchId": { "type": ["string", "null"] }
+      },
+      "required": ["moduleId", "language", "draftRevisionId", "publishedRevisionId", "nextRevisionNumber", "hasUnpublishedChanges", "updatedAt", "updatedBy"]
+    },
+    "ModuleRevision": {
+      "title": "ModuleRevision",
+      "description": "Conceptually immutable localized lesson content revision",
+      "type": "object",
+      "properties": {
+        "schemaVersion": { "type": "number", "enum": [1] },
+        "revisionNumber": { "type": "number" },
+        "language": { "type": "string", "enum": ["en", "de", "es", "fr"] },
+        "title": { "type": "string", "maxLength": 500 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "slug": { "type": "string", "maxLength": 160 },
+        "tags": { "type": "array" },
+        "blocks": { "type": "array" },
+        "checksum": { "type": "string", "maxLength": 512 },
+        "createdAt": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "importBatchId": { "type": ["string", "null"] }
+      },
+      "required": ["schemaVersion", "revisionNumber", "language", "title", "description", "slug", "tags", "blocks", "checksum", "createdAt", "createdBy"]
     },
     "ModuleProgress": {
       "title": "ModuleProgress",
@@ -76,7 +136,7 @@
     },
     "CourseProgressionSettings": {
       "title": "CourseProgressionSettings",
-      "description": "Course progression gate rules (beginner & advanced sequential lock)",
+      "description": "Site-wide course progression gate rules (beginner and advanced sequential lock)",
       "type": "object",
       "properties": {
         "beginnerSequential": { "type": "boolean" },
@@ -93,21 +153,33 @@
     },
     "/users/{userId}/progress/{moduleId}": {
       "schema": "ModuleProgress",
-      "description": "Subcollection storing per-module progress for the user"
+      "description": "Per-user, language-independent module progress"
     },
     "/admins/{adminId}": {
       "schema": "AdminRecord",
-      "description": "Admin role membership document"
+      "description": "Legacy admin role membership document; runtime authorization continues to use Firebase custom claims"
     },
     "/courses/{courseId}": {
-      "schema": "Course",
-      "description": "Global course settings and metadata"
+      "schema": "CourseBase",
+      "description": "Language-neutral course identity/navigation metadata"
+    },
+    "/courses/{courseId}/translations/{language}": {
+      "schema": "CourseTranslation",
+      "description": "Localized course presentation"
     },
     "/modules/{moduleId}": {
-      "schema": "Module",
-      "description": "Structured curriculum lessons"
+      "schema": "ModuleBase",
+      "description": "Language-neutral module identity and published catalog"
     },
-    "/settings/{settingId}": {
+    "/modules/{moduleId}/translations/{language}": {
+      "schema": "ModuleTranslationDescriptor",
+      "description": "Administrative language revision descriptor"
+    },
+    "/modules/{moduleId}/translations/{language}/revisions/{revisionId}": {
+      "schema": "ModuleRevision",
+      "description": "Localized immutable lesson revision"
+    },
+    "/settings/courseProgression": {
       "schema": "CourseProgressionSettings",
       "description": "Site-wide course progression settings"
     }

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "batchName": "example-batch",
+  "files": [
+    "../beginner/beginner-01/en.json",
+    "../advanced/advanced-01/en.json"
+  ]
+}

@@ -8,6 +8,11 @@
   "include": [
     "src/content/**/*.ts",
     "src/security/contentSecurity.ts",
-    "tests/contentSchemas.test.ts"
+    "scripts/content-cli.ts",
+    "scripts/content-phase4-cli.ts",
+    "server/content-import/**/*.ts",
+    "tests/contentSchemas.test.ts",
+    "tests/contentImportPhase3.test.ts",
+    "tests/contentImportPhase4.test.ts"
   ]
 }

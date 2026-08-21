@@ -16,7 +16,7 @@ import { useCourse } from '../context/CourseContext';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { CourseCard } from '../components/course/CourseCard';
-import { CourseId, ModuleData } from '../types';
+import { ModuleSummary } from '../types';
 
 interface DashboardPageProps {
   onNavigate: (view: string, params?: Record<string, string>) => void;
@@ -46,7 +46,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onOpen
   const totalPercentage = Math.round((totalCompleted / (totalModules || 1)) * 100);
 
   // Determine continue learning module
-  let continueModule: ModuleData | null = null;
+  let continueModule: ModuleSummary | null = null;
   if (learningState?.lastActiveModuleId) {
     continueModule = getModuleById(learningState.lastActiveModuleId) || null;
   }
@@ -159,16 +159,28 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onOpen
           </h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <CourseCard
-            course={courses.beginner}
-            onSelectCourse={(id) => onNavigate('course', { courseId: id })}
-            onContinueModule={(modId) => onNavigate('module', { moduleId: modId })}
-          />
-          <CourseCard
-            course={courses.advanced}
-            onSelectCourse={(id) => onNavigate('course', { courseId: id })}
-            onContinueModule={(modId) => onNavigate('module', { moduleId: modId })}
-          />
+          {courses.beginner ? (
+            <CourseCard
+              course={courses.beginner}
+              onSelectCourse={(id) => onNavigate('course', { courseId: id })}
+              onContinueModule={(modId) => onNavigate('module', { moduleId: modId })}
+            />
+          ) : (
+            <div className="rounded-2xl border border-slate-800 bg-[#161B22] p-6 text-sm text-slate-400">
+              Beginner course content is unavailable in the selected language.
+            </div>
+          )}
+          {courses.advanced ? (
+            <CourseCard
+              course={courses.advanced}
+              onSelectCourse={(id) => onNavigate('course', { courseId: id })}
+              onContinueModule={(modId) => onNavigate('module', { moduleId: modId })}
+            />
+          ) : (
+            <div className="rounded-2xl border border-slate-800 bg-[#161B22] p-6 text-sm text-slate-400">
+              Advanced course content is unavailable in the selected language.
+            </div>
+          )}
         </div>
       </div>
 
@@ -250,7 +262,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onOpen
               const status = getModuleStatus(m.id);
               const unlocked = isModuleUnlocked(m.id);
               const isCompleted = status === 'completed';
-              const hasInteractive = m.blocks?.some((b) => b.type === 'interactive-example');
+              const hasInteractive = m.hasInteractive === true;
 
               return (
                 <div

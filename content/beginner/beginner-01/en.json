@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "beginner-01",
+  "courseId": "beginner",
+  "moduleNumber": 1,
+  "order": 1,
+  "language": "en",
+  "slug": "beginner-01-placeholder",
+  "title": "Beginner Module 01 Placeholder",
+  "description": "Placeholder content used only to demonstrate the Phase 3 authoring layout.",
+  "estimatedMinutes": 10,
+  "difficulty": "beginner",
+  "access": "authenticated",
+  "published": false,
+  "tags": ["placeholder"],
+  "expectedRevision": null,
+  "blocks": [
+    {
+      "id": "heading-01",
+      "order": 1,
+      "type": "heading",
+      "level": 1,
+      "title": "Placeholder lesson"
+    },
+    {
+      "id": "interactive-01",
+      "order": 2,
+      "type": "interactive-example",
+      "exampleId": "placeholder-hand-rankings",
+      "htmlPath": "/interactive/beginner/module-01/hand-rankings/index.html",
+      "title": "Existing interactive example",
+      "description": "References an existing local exercise without executing it."
+    }
+  ]
+}

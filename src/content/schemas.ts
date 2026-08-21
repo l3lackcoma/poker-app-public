@@ -9,6 +9,7 @@ import {
   parseStableModuleId,
 } from './model';
 import { SUPPORTED_LANGUAGE_CODES } from './languages';
+import type { RefinementCtx } from 'zod';
 
 const requiredText = (label: string, maxLength: number) =>
   z.string().trim().min(1, `${label} must not be empty`).max(maxLength);
@@ -150,6 +151,38 @@ export const contentBlockSchema = z.discriminatedUnion('type', [
   dividerBlockSchema,
 ]);
 
+export function validateContentBlockIdentities(
+  blocks: ReadonlyArray<{ id: string; order: number }>,
+  context: RefinementCtx
+): void {
+  const blockIds = new Map<string, number>();
+  const blockOrders = new Map<number, number>();
+
+  blocks.forEach((block, index) => {
+    const previousIdIndex = blockIds.get(block.id);
+    if (previousIdIndex !== undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: ['blocks', index, 'id'],
+        message: `Duplicate block ID "${block.id}"; first used by block ${previousIdIndex + 1}`,
+      });
+    } else {
+      blockIds.set(block.id, index);
+    }
+
+    const previousOrderIndex = blockOrders.get(block.order);
+    if (previousOrderIndex !== undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: ['blocks', index, 'order'],
+        message: `Duplicate block order ${block.order}; first used by block ${previousOrderIndex + 1}`,
+      });
+    } else {
+      blockOrders.set(block.order, index);
+    }
+  });
+}
+
 export const moduleImportV1Schema = z
   .strictObject({
     schemaVersion: z.literal(CURRICULUM_IMPORT_SCHEMA_VERSION),
@@ -208,32 +241,7 @@ export const moduleImportV1Schema = z
       });
     }
 
-    const blockIds = new Map<string, number>();
-    const blockOrders = new Map<number, number>();
-
-    module.blocks.forEach((block, index) => {
-      const previousIdIndex = blockIds.get(block.id);
-      if (previousIdIndex !== undefined) {
-        context.addIssue({
-          code: 'custom',
-          path: ['blocks', index, 'id'],
-          message: `Duplicate block ID "${block.id}"; first used by block ${previousIdIndex + 1}`,
-        });
-      } else {
-        blockIds.set(block.id, index);
-      }
-
-      const previousOrderIndex = blockOrders.get(block.order);
-      if (previousOrderIndex !== undefined) {
-        context.addIssue({
-          code: 'custom',
-          path: ['blocks', index, 'order'],
-          message: `Duplicate block order ${block.order}; first used by block ${previousOrderIndex + 1}`,
-        });
-      } else {
-        blockOrders.set(block.order, index);
-      }
-    });
+    validateContentBlockIdentities(module.blocks, context);
 
     const normalizedTags = new Set<string>();
     module.tags.forEach((tag, index) => {

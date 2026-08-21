@@ -4,20 +4,27 @@
  * Reads from Firestore when live connection is configured. Seed lesson fallback
  * and local content caching are restricted to explicitly enabled demo builds.
  */
-import { CourseData, CourseId, ModuleData, CourseSettings, ContentBlock } from '../types';
+import { ModuleData, CourseSettings } from '../types';
 import { SEED_COURSES } from '../data/seed/courses';
 import { ALL_SEED_MODULES } from 'curriculum-seed-modules';
 import { db, isLiveFirebase, handleFirestoreError, OperationType } from './firebase';
+import { isDemoModeEnabled } from '../config/env';
+import {
+  createCourseReadRepository,
+  type CourseContentReadSource,
+  type ModuleListQuerySpec,
+  type RawContentDocument,
+} from './courseReadRepository';
 import {
   collection,
   doc,
   getDoc,
   getDocs,
   setDoc,
-  updateDoc,
   query,
   where,
   orderBy,
+  type QueryConstraint,
 } from 'firebase/firestore';
 
 const LOCAL_STORAGE_KEYS = {
@@ -69,126 +76,56 @@ function saveLocalCachedModules(modules: ModuleData[]): void {
   }
 }
 
+const firestoreReadSource: CourseContentReadSource | undefined =
+  isLiveFirebase && db
+    ? {
+        async getDocument(path: string): Promise<RawContentDocument | null> {
+          const snapshot = await getDoc(doc(db, path));
+          return snapshot.exists()
+            ? { id: snapshot.id, data: snapshot.data() }
+            : null;
+        },
+
+        async queryModuleBases(spec: ModuleListQuerySpec): Promise<RawContentDocument[]> {
+          const constraints: QueryConstraint[] = spec.filters.map((filter) =>
+            where(filter.fieldPath, filter.operator, filter.value)
+          );
+          constraints.push(orderBy(spec.orderBy.fieldPath, spec.orderBy.direction));
+
+          const snapshot = await getDocs(
+            query(collection(db, 'modules'), ...constraints)
+          );
+          return snapshot.docs.map((document) => ({
+            id: document.id,
+            data: document.data(),
+          }));
+        },
+      }
+    : undefined;
+
+const readRepository = createCourseReadRepository({
+  mode: firestoreReadSource ? 'live' : isDemoModeEnabled ? 'demo' : 'unavailable',
+  source: firestoreReadSource,
+  demoCourses: SEED_COURSES,
+  loadDemoModules: getLocalCachedModules,
+});
+
 export const courseRepository = {
-  /**
-   * Fetch all courses metadata
-   */
-  async getCourses(includeDrafts: boolean = false): Promise<Record<string, CourseData>> {
-    if (isLiveFirebase && db) {
-      try {
-        const courseCollection = collection(db, 'courses');
-        // Firestore rules are not filters: student lists request published docs only.
-        const courseQuery = includeDrafts
-          ? query(courseCollection)
-          : query(courseCollection, where('published', '==', true));
-        const snap = await getDocs(courseQuery);
-        const result: Record<string, CourseData> = {};
-        snap.forEach((d) => {
-          result[d.id] = d.data() as CourseData;
-        });
-        return result;
-      } catch (e) {
-        console.error('Firestore courses fetch failed:', e);
-        throw e;
-      }
-    }
-    return SEED_COURSES;
-  },
-
-  /**
-   * Fetch a single course by ID
-   */
-  async getCourse(courseId: CourseId, includeDrafts: boolean = false): Promise<CourseData | null> {
-    if (isLiveFirebase && db) {
-      try {
-        const snap = await getDoc(doc(db, 'courses', courseId));
-        if (snap.exists()) {
-          const course = snap.data() as CourseData;
-          return includeDrafts || course.published === true ? course : null;
-        }
-        return null;
-      } catch (e) {
-        console.warn(`Firestore course fetch error for ${courseId}:`, e);
-        throw e;
-      }
-    }
-    const course = SEED_COURSES[courseId] || null;
-    if (!course || (!includeDrafts && course.published !== true)) return null;
-    return course;
-  },
-
-  /**
-   * Fetch modules, optionally filtered by courseId and includeDrafts
-   */
-  async getModules(courseId?: CourseId, includeDrafts: boolean = false): Promise<ModuleData[]> {
-    if (isLiveFirebase && db) {
-      try {
-        const modCol = collection(db, 'modules');
-        // Students/public query ONLY published modules to satisfy Firestore security rules
-        const q = includeDrafts
-          ? query(modCol)
-          : query(modCol, where('published', '==', true));
-
-        const snap = await getDocs(q);
-        const list: ModuleData[] = [];
-        snap.forEach((d) => {
-          const data = d.data() as ModuleData;
-          if (!courseId || data.courseId === courseId) {
-            list.push(data);
-          }
-        });
-        return list.sort((a, b) => a.order - b.order);
-      } catch (e) {
-        console.error('Firestore modules query failed:', e);
-        throw e;
-      }
-    }
-
-    const localList = getLocalCachedModules();
-    const filteredByDraft = includeDrafts
-      ? localList
-      : localList.filter((m) => m.published === true);
-
-    if (courseId) {
-      return filteredByDraft.filter((m) => m.courseId === courseId).sort((a, b) => a.order - b.order);
-    }
-    return filteredByDraft.sort((a, b) => a.order - b.order);
-  },
-
-  /**
-   * Fetch a single module by stable ID
-   */
-  async getModule(moduleId: string, includeDrafts: boolean = false): Promise<ModuleData | null> {
-    if (isLiveFirebase && db) {
-      try {
-        const snap = await getDoc(doc(db, 'modules', moduleId));
-        if (snap.exists()) {
-          const mod = snap.data() as ModuleData;
-          if (!includeDrafts && mod.published !== true) {
-            return null;
-          }
-          return mod;
-        }
-        return null;
-      } catch (e) {
-        console.warn(`Firestore module fetch error for ${moduleId}:`, e);
-        throw e;
-      }
-    }
-
-    const localList = getLocalCachedModules();
-    const found = localList.find((m) => m.id === moduleId);
-    if (!found) return null;
-    if (!includeDrafts && found.published !== true) {
-      return null;
-    }
-    return found;
-  },
+  getCourses: readRepository.getCourses,
+  getCourse: readRepository.getCourse,
+  getModules: readRepository.getModules,
+  getModule: readRepository.getModule,
+  getModuleTranslation: readRepository.getModuleTranslation,
 
   /**
    * Save or update module content blocks and metadata
    */
   async saveModule(module: ModuleData): Promise<void> {
+    if (isLiveFirebase && db && module.revisionId) {
+      throw new Error(
+        'Phase 2 revision documents are read-only in the legacy admin editor. Revision writing belongs to the later importer/editor phase.'
+      );
+    }
     const isPub = module.published ?? module.isPublished ?? true;
     const normalizedModule: ModuleData = {
       ...module,

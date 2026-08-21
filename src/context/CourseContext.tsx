@@ -7,20 +7,23 @@ import {
   UserLearningState,
   CourseSettings,
   ContentBlock,
+  ModuleSummary,
 } from '../types';
 import { courseRepository } from '../services/courseRepository';
 import { SEED_COURSES } from '../data/seed/courses';
 import { progressService } from '../services/progressService';
 import { useAuth } from './AuthContext';
+import { useLanguage } from './LanguageContext';
 
 interface CourseContextType {
-  courses: Record<string, CourseData>;
-  modules: ModuleData[];
+  courses: Partial<Record<CourseId, CourseData>>;
+  modules: ModuleSummary[];
   learningState: UserLearningState | null;
   settings: CourseSettings;
   loading: boolean;
-  getModulesByCourse: (courseId: CourseId) => ModuleData[];
-  getModuleById: (moduleId: string) => ModuleData | undefined;
+  getModulesByCourse: (courseId: CourseId) => ModuleSummary[];
+  getModuleById: (moduleId: string) => ModuleSummary | undefined;
+  loadModule: (moduleId: string) => Promise<ModuleData | null>;
   getModuleStatus: (moduleId: string) => ModuleStatus;
   isModuleUnlocked: (moduleId: string) => boolean;
   markModuleStatus: (moduleId: string, status: ModuleStatus) => Promise<void>;
@@ -29,8 +32,8 @@ interface CourseContextType {
   updateModuleContentBlocks: (moduleId: string, blocks: ContentBlock[]) => Promise<void>;
   addNewModule: (module: ModuleData) => Promise<void>;
   updateModuleMeta: (moduleId: string, updates: Partial<ModuleData>) => Promise<void>;
-  getNextModule: (currentModuleId: string) => ModuleData | null;
-  getPreviousModule: (currentModuleId: string) => ModuleData | null;
+  getNextModule: (currentModuleId: string) => ModuleSummary | null;
+  getPreviousModule: (currentModuleId: string) => ModuleSummary | null;
   getCourseProgressStats: (courseId: CourseId) => { completed: number; total: number; percentage: number };
   refreshData: () => Promise<void>;
 }
@@ -39,10 +42,11 @@ const CourseContext = createContext<CourseContextType | undefined>(undefined);
 
 export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, isAdmin, isAuthenticated, loading: authLoading } = useAuth();
+  const { language } = useLanguage();
   // High-level course cards are marketing data. Lesson documents start empty and
   // are loaded only after Firebase authentication has resolved successfully.
-  const [courses, setCourses] = useState<Record<string, CourseData>>(() => SEED_COURSES);
-  const [modules, setModules] = useState<ModuleData[]>([]);
+  const [courses, setCourses] = useState<Partial<Record<CourseId, CourseData>>>(() => SEED_COURSES);
+  const [modules, setModules] = useState<ModuleSummary[]>([]);
   const [settings, setSettings] = useState<CourseSettings>({
     beginnerSequential: false,
     advancedSequential: false,
@@ -66,20 +70,27 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
 
     try {
-      const [fetchedCourses, fetchedModules, fetchedSettings] = await Promise.all([
-        courseRepository.getCourses(isAdmin),
-        courseRepository.getModules(undefined, isAdmin),
+      setCourses({});
+      setModules([]);
+      const [fetchedCourses, beginnerModules, advancedModules, fetchedSettings] = await Promise.all([
+        courseRepository.getCourses(language, { includeDrafts: isAdmin }),
+        courseRepository.getModules('beginner', language, { includeDrafts: isAdmin }),
+        courseRepository.getModules('advanced', language, { includeDrafts: isAdmin }),
         courseRepository.getCourseSettings(),
       ]);
       // Ignore a response from an earlier identity/claim after logout or role change.
       if (requestId !== curriculumRequestId.current) return;
       setCourses(fetchedCourses);
-      setModules(fetchedModules);
+      setModules([...beginnerModules, ...advancedModules]);
       setSettings(fetchedSettings);
     } catch (err) {
       console.warn('Error loading curriculum from repository:', err);
+      if (requestId !== curriculumRequestId.current) return;
+      // Never replace a failed live Firestore read with demo lesson metadata.
+      setCourses({});
+      setModules([]);
     }
-  }, [authLoading, isAdmin, isAuthenticated]);
+  }, [authLoading, isAdmin, isAuthenticated, language]);
 
   // Load user progress
   const loadUserProgress = useCallback(async () => {
@@ -114,22 +125,25 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     (courseId: CourseId) => {
       return modules
         .filter((m) => m.courseId === courseId)
-        .filter((m) => (isAdmin ? true : m.published === true))
         .sort((a, b) => a.order - b.order);
     },
-    [modules, isAdmin]
+    [modules]
   );
 
   const getModuleById = useCallback(
     (moduleId: string) => {
-      const mod = modules.find((m) => m.id === moduleId);
-      if (!mod) return undefined;
-      if (!isAdmin && mod.published !== true) {
-        return undefined;
-      }
-      return mod;
+      return modules.find((m) => m.id === moduleId);
     },
-    [modules, isAdmin]
+    [modules]
+  );
+
+  const loadModule = useCallback(
+    async (moduleId: string): Promise<ModuleData | null> => {
+      return courseRepository.getModule(moduleId, language, {
+        includeDrafts: isAdmin,
+      });
+    },
+    [isAdmin, language]
   );
 
   const getModuleStatus = useCallback(
@@ -198,7 +212,7 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const updateModuleContentBlocks = async (moduleId: string, blocks: ContentBlock[]) => {
-    const target = modules.find((m) => m.id === moduleId);
+    const target = await loadModule(moduleId);
     if (!target) {
       throw new Error(`Module with ID ${moduleId} not found`);
     }
@@ -211,11 +225,10 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     await courseRepository.saveModule(updatedModule);
 
     // 2. Only after confirmed success, update canonical React state
-    setModules((prev) => prev.map((m) => (m.id === moduleId ? updatedModule : m)));
   };
 
   const updateModuleMeta = async (moduleId: string, updates: Partial<ModuleData>) => {
-    const target = modules.find((m) => m.id === moduleId);
+    const target = await loadModule(moduleId);
     if (!target) {
       throw new Error(`Module with ID ${moduleId} not found`);
     }
@@ -237,7 +250,25 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     await courseRepository.saveModule(updatedModule);
 
     // 2. Only after confirmed success, update canonical React state
-    setModules((prev) => prev.map((m) => (m.id === moduleId ? updatedModule : m)));
+    setModules((current) =>
+      current.map((summary) =>
+        summary.id === moduleId
+          ? {
+              ...summary,
+              title: updatedModule.title,
+              description: updatedModule.description,
+              estimatedMinutes: updatedModule.estimatedMinutes,
+              difficulty:
+                updatedModule.difficulty === 'intermediate' ||
+                updatedModule.difficulty === 'advanced'
+                  ? updatedModule.difficulty
+                  : 'beginner',
+              published: updatedModule.published === true,
+              isPublished: updatedModule.published === true,
+            }
+          : summary
+      )
+    );
   };
 
   const addNewModule = async (newMod: ModuleData) => {
@@ -245,11 +276,34 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     await courseRepository.saveModule(newMod);
 
     // 2. Only after confirmed success, update canonical React state
-    setModules((prev) => [...prev, newMod]);
+    setModules((current) => [
+      ...current,
+      {
+        id: newMod.id,
+        courseId: newMod.courseId,
+        moduleNumber: newMod.moduleNumber,
+        order: newMod.order,
+        estimatedMinutes: newMod.estimatedMinutes,
+        difficulty:
+          newMod.difficulty === 'intermediate' || newMod.difficulty === 'advanced'
+            ? newMod.difficulty
+            : 'beginner',
+        access: newMod.access ?? 'authenticated',
+        language,
+        title: newMod.title,
+        description: newMod.description,
+        slug: newMod.slug ?? newMod.id,
+        publishedRevisionId: null,
+        published: newMod.published === true,
+        isPublished: newMod.published === true,
+        hasInteractive: newMod.blocks.some((block) => block.type === 'interactive-example'),
+        translationStatus: newMod.published === true ? 'published' : 'missing',
+      },
+    ]);
   };
 
   const getNextModule = useCallback(
-    (currentModuleId: string): ModuleData | null => {
+    (currentModuleId: string): ModuleSummary | null => {
       const current = getModuleById(currentModuleId);
       if (!current) return null;
       const courseMods = getModulesByCourse(current.courseId);
@@ -263,7 +317,7 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   );
 
   const getPreviousModule = useCallback(
-    (currentModuleId: string): ModuleData | null => {
+    (currentModuleId: string): ModuleSummary | null => {
       const current = getModuleById(currentModuleId);
       if (!current) return null;
       const courseMods = getModulesByCourse(current.courseId);
@@ -302,6 +356,7 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         loading,
         getModulesByCourse,
         getModuleById,
+        loadModule,
         getModuleStatus,
         isModuleUnlocked,
         markModuleStatus,

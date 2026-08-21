@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Shield,
   Plus,
@@ -51,6 +51,7 @@ interface AdminPageProps {
 export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
   const {
     modules,
+    loadModule,
     settings,
     updateCourseSettings,
     updateModuleContentBlocks,
@@ -70,33 +71,65 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
   const [syncingFirestore, setSyncingFirestore] = useState(false);
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
 
-  const activeModule = modules.find((m) => m.id === selectedModuleId) || modules[0];
-  const [blocksBuffer, setBlocksBuffer] = useState<ContentBlock[]>(activeModule?.blocks || []);
-  const [titleBuffer, setTitleBuffer] = useState<string>(activeModule?.title || '');
-  const [descBuffer, setDescBuffer] = useState<string>(activeModule?.description || '');
+  const activeSummary = modules.find((module) => module.id === selectedModuleId);
+  const [activeModule, setActiveModule] = useState<ModuleData | null>(null);
+  const [blocksBuffer, setBlocksBuffer] = useState<ContentBlock[]>([]);
+  const [titleBuffer, setTitleBuffer] = useState<string>('');
+  const [descBuffer, setDescBuffer] = useState<string>('');
   const [difficultyBuffer, setDifficultyBuffer] = useState<'beginner' | 'intermediate' | 'advanced'>(
-    activeModule?.difficulty || 'beginner'
+    'beginner'
   );
-  const [estMinutesBuffer, setEstMinutesBuffer] = useState<number>(activeModule?.estimatedMinutes || 15);
-  const [publishedBuffer, setPublishedBuffer] = useState<boolean>(
-    activeModule?.isPublished ?? activeModule?.published ?? true
-  );
+  const [estMinutesBuffer, setEstMinutesBuffer] = useState<number>(15);
+  const [publishedBuffer, setPublishedBuffer] = useState<boolean>(true);
+
+  useEffect(() => {
+    if (!modules.some((module) => module.id === selectedModuleId) && modules[0]) {
+      setSelectedModuleId(modules[0].id);
+    }
+  }, [modules, selectedModuleId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!activeSummary) return;
+    setActiveModule(null);
+
+    loadModule(activeSummary.id)
+      .then((module) => {
+        if (cancelled || !module) return;
+        setActiveModule(module);
+        setTitleBuffer(module.title);
+        setDescBuffer(module.description || '');
+        setDifficultyBuffer(
+          module.difficulty === 'intermediate' || module.difficulty === 'advanced'
+            ? module.difficulty
+            : 'beginner'
+        );
+        setEstMinutesBuffer(module.estimatedMinutes || 15);
+        setPublishedBuffer(module.isPublished ?? module.published ?? true);
+        setBlocksBuffer([...module.blocks]);
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          setSaveStatus('error');
+          setSaveError(
+            error instanceof Error ? error.message : 'Unable to load this module revision.'
+          );
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSummary, loadModule]);
 
   // Sync buffer when selecting another module
   const handleSelectModule = (modId: string) => {
     setSelectedModuleId(modId);
+    setActiveModule(null);
     setSaveStatus('idle');
     setSaveError(null);
     setSaveToast(null);
-    const mod = modules.find((m) => m.id === modId);
-    if (mod) {
-      setTitleBuffer(mod.title);
-      setDescBuffer(mod.description || '');
-      setDifficultyBuffer(mod.difficulty || 'beginner');
-      setEstMinutesBuffer(mod.estimatedMinutes || 15);
-      setPublishedBuffer(mod.isPublished ?? mod.published ?? true);
-      setBlocksBuffer([...mod.blocks]);
-    }
+    setBlocksBuffer([]);
   };
 
   const handleSaveBlocks = async () => {
@@ -122,6 +155,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
       await updateModuleMeta(activeModule.id, updatedModuleData);
 
       // 3. Only after Firestore confirms success:
+      setActiveModule(updatedModuleData);
       setSaveStatus('success');
       setSaveToast(`✓ Successfully saved changes to module "${titleBuffer}"!`);
       setTimeout(() => {
@@ -153,6 +187,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
         isPublished: newStatus,
         published: newStatus,
       });
+      setActiveModule((current) =>
+        current
+          ? { ...current, isPublished: newStatus, published: newStatus }
+          : current
+      );
       setPublishedBuffer(newStatus);
       setSaveStatus('success');
       setSaveToast(`✓ Module "${titleBuffer}" is now ${newStatus ? 'Published' : 'Draft'}!`);
@@ -352,6 +391,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
     try {
       await addNewModule(newMod);
       setSelectedModuleId(newMod.id);
+      setActiveModule(newMod);
       setTitleBuffer(newMod.title);
       setDescBuffer(newMod.description || '');
       setDifficultyBuffer(newMod.difficulty || 'beginner');
@@ -585,7 +625,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                     </span>
                   )}
                   <span className="text-[10px] uppercase font-bold text-slate-500">
-                    {m.blocks?.length || 0} blocks
+                    {activeModule?.id === m.id ? activeModule.blocks.length : '—'} blocks
                   </span>
                 </div>
               </button>

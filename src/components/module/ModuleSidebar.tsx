@@ -1,5 +1,5 @@
 import React from 'react';
-import { CourseId, ModuleData } from '../../types';
+import { CourseId } from '../../types';
 import { CheckCircle2, Lock, Play, ArrowLeft, BookOpen, X } from 'lucide-react';
 import { useCourse } from '../../context/CourseContext';
 import { useLanguage } from '../../context/LanguageContext';
@@ -77,7 +77,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
           const status = getModuleStatus(m.id);
           const unlocked = isModuleUnlocked(m.id);
           const isCompleted = status === 'completed';
-          const hasInteractive = m.blocks?.some((b) => b.type === 'interactive-example');
+          const hasInteractive = m.hasInteractive === true;
 
           return (
             <button

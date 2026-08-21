@@ -157,6 +157,8 @@ export const ImageBlock: React.FC<{ block: ImageBlockData }> = ({ block }) => {
 };
 
 export const InfographicBlock: React.FC<{ block: InfographicBlockData }> = ({ block }) => {
+  const safeSource = block.src ? validateImageSource(block.src) : null;
+
   return (
     <div className="my-7 rounded-xl border border-slate-800 bg-[#161B22] p-5 shadow-xl">
       <div className="flex items-center gap-2 mb-4">
@@ -165,6 +167,25 @@ export const InfographicBlock: React.FC<{ block: InfographicBlockData }> = ({ bl
           {block.title}
         </h4>
       </div>
+
+      {block.src &&
+        (safeSource ? (
+          <img
+            src={safeSource}
+            alt={block.alt || block.title}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            className="mb-4 w-full max-h-[520px] rounded-lg border border-slate-800 bg-slate-950 object-contain"
+          />
+        ) : (
+          <div
+            role="img"
+            aria-label={block.alt || block.title}
+            className="mb-4 flex min-h-40 items-center justify-center rounded-lg border border-slate-800 bg-slate-950 px-4 text-center text-xs text-slate-500"
+          >
+            Infographic unavailable: unsafe or invalid source
+          </div>
+        ))}
 
       {block.infographicType === 'hand_ranks' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">

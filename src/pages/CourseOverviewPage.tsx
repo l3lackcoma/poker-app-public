@@ -38,8 +38,10 @@ export const CourseOverviewPage: React.FC<CourseOverviewPageProps> = ({
   if (!course) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-20 text-center">
-        <h2 className="text-xl font-bold text-white">Course Not Found</h2>
-        <p className="mt-2 text-sm text-slate-400">The requested poker curriculum course does not exist.</p>
+        <h2 className="text-xl font-bold text-white">Course Unavailable</h2>
+        <p className="mt-2 text-sm text-slate-400">
+          This course is not available in the selected language.
+        </p>
         <button
           onClick={() => onNavigate('dashboard')}
           className="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500"

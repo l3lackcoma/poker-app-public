@@ -1,11 +1,11 @@
 import React from 'react';
-import { ModuleData } from '../../types';
+import { ModuleSummary } from '../../types';
 import { CheckCircle2, Clock, Play, Lock, ChevronRight, Bookmark } from 'lucide-react';
 import { useCourse } from '../../context/CourseContext';
 import { useLanguage } from '../../context/LanguageContext';
 
 interface ModuleListItemProps {
-  module: ModuleData;
+  module: ModuleSummary;
   onOpenModule: (moduleId: string) => void;
 }
 
@@ -17,7 +17,7 @@ export const ModuleListItem: React.FC<ModuleListItemProps> = ({ module, onOpenMo
   const unlocked = isModuleUnlocked(module.id);
   const isBookmarked = learningState?.bookmarkedModuleIds?.includes(module.id) ?? false;
 
-  const hasInteractive = module.blocks?.some((b) => b.type === 'interactive-example');
+  const hasInteractive = module.hasInteractive === true;
   const isCompleted = status === 'completed';
   const isInProgress = status === 'in_progress';
 

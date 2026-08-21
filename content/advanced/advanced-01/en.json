@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "advanced-01",
+  "courseId": "advanced",
+  "moduleNumber": 1,
+  "order": 1,
+  "language": "en",
+  "slug": "advanced-01-placeholder",
+  "title": "Advanced Module 01 Placeholder",
+  "description": "Placeholder content used only to demonstrate the Phase 3 authoring layout.",
+  "estimatedMinutes": 15,
+  "difficulty": "advanced",
+  "access": "authenticated",
+  "published": false,
+  "tags": ["placeholder"],
+  "expectedRevision": null,
+  "blocks": [
+    {
+      "id": "heading-01",
+      "order": 1,
+      "type": "heading",
+      "level": 1,
+      "title": "Placeholder lesson"
+    },
+    {
+      "id": "interactive-01",
+      "order": 2,
+      "type": "interactive-example",
+      "exampleId": "placeholder-three-bet-defense",
+      "htmlPath": "/interactive/advanced/module-01/three-bet-defense/index.html",
+      "title": "Existing interactive example",
+      "description": "References an existing local exercise without executing it."
+    }
+  ]
+}

@@ -16,6 +16,59 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.admin == true;
     }
 
+    function isActiveAuthenticatedContent(data) {
+      return data.get('access', '') == 'authenticated' &&
+        data.get('lifecycle', '') == 'active';
+    }
+
+    function hasPublishedLanguages(data) {
+      return data.get('publishedLanguages', []) is list &&
+        data.get('publishedLanguages', []).size() > 0;
+    }
+
+    function publishesLanguage(data, language) {
+      return data.get('publishedLanguages', []) is list &&
+        data.get('publishedLanguages', []).hasAny([language]);
+    }
+
+    function isLegacyPublishedContent(data) {
+      return !('lifecycle' in data) &&
+        data.get('access', 'authenticated') == 'authenticated' &&
+        (data.get('published', false) == true ||
+          data.get('isPublished', false) == true);
+    }
+
+    function isPublishedCourseTranslation(courseId, language, translationData) {
+      return translationData.get('language', '') == language &&
+        translationData.get('published', false) == true &&
+        exists(/databases/$(database)/documents/courses/$(courseId)) &&
+        isActiveAuthenticatedContent(
+          get(/databases/$(database)/documents/courses/$(courseId)).data
+        ) &&
+        publishesLanguage(
+          get(/databases/$(database)/documents/courses/$(courseId)).data,
+          language
+        );
+    }
+
+    function isCurrentlyPublishedRevision(moduleId, language, revisionId, revisionData) {
+      return revisionData.get('language', '') == language &&
+        exists(/databases/$(database)/documents/modules/$(moduleId)) &&
+        isActiveAuthenticatedContent(
+          get(/databases/$(database)/documents/modules/$(moduleId)).data
+        ) &&
+        publishesLanguage(
+          get(/databases/$(database)/documents/modules/$(moduleId)).data,
+          language
+        ) &&
+        exists(
+          /databases/$(database)/documents/modules/$(moduleId)/translations/$(language)
+        ) &&
+        get(
+          /databases/$(database)/documents/modules/$(moduleId)/translations/$(language)
+        ).data.get('publishedRevisionId', '') == revisionId;
+    }
+
     function isValidProgressWrite(moduleId) {
       return request.resource.data.moduleId == moduleId &&
         request.resource.data.courseId in ['beginner', 'advanced'] &&
@@ -45,18 +98,52 @@ service cloud.firestore {
       }
     }
 
-    // Courses (published curriculum for signed-in students, drafts for admins)
+    // Language-neutral course navigation plus localized translations.
     match /courses/{courseId} {
       allow read: if isAdmin() ||
-        (isSignedIn() && resource.data.get('published', false) == true);
+        (isSignedIn() &&
+          ((isActiveAuthenticatedContent(resource.data) &&
+              hasPublishedLanguages(resource.data)) ||
+            isLegacyPublishedContent(resource.data)));
       allow write: if isAdmin();
+
+      match /translations/{language} {
+        allow read: if isAdmin() ||
+          (isSignedIn() &&
+            isPublishedCourseTranslation(courseId, language, resource.data));
+        allow write: if isAdmin();
+      }
     }
 
-    // Modules (published lesson content for signed-in students, drafts for admins)
+    // Language-neutral module identity/catalog. New base documents contain no blocks.
     match /modules/{moduleId} {
       allow read: if isAdmin() ||
-        (isSignedIn() && resource.data.get('published', false) == true);
+        (isSignedIn() &&
+          ((isActiveAuthenticatedContent(resource.data) &&
+              hasPublishedLanguages(resource.data)) ||
+            isLegacyPublishedContent(resource.data)));
       allow write: if isAdmin();
+
+      // Draft/published revision pointers are administrative metadata.
+      match /translations/{language} {
+        allow read, write: if isAdmin();
+
+        // Students can read exactly the descriptor-selected published revision.
+        match /revisions/{revisionId} {
+          allow read: if isAdmin() ||
+            (isSignedIn() &&
+              isCurrentlyPublishedRevision(
+                moduleId,
+                language,
+                revisionId,
+                resource.data
+              ));
+          // Revision documents are append-only. Later server-side import tooling
+          // may create them, but existing revisions are never mutated in place.
+          allow create: if isAdmin();
+          allow update, delete: if false;
+        }
+      }
     }
 
     // Settings are part of the signed-in curriculum experience.

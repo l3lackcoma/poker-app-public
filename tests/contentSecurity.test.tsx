@@ -10,6 +10,7 @@ import {
 } from '../src/security/contentSecurity';
 import {
   ImageBlock,
+  InfographicBlock,
   renderInlineMarkdown,
 } from '../src/components/module/blocks/BlockRenderers';
 import { InteractiveExample } from '../src/components/interactive/InteractiveExample';
@@ -179,6 +180,65 @@ test('renders only validated image URLs', () => {
   );
   assert.doesNotMatch(unsafeMarkup, /<img/);
   assert.match(unsafeMarkup, /Image unavailable/);
+});
+
+test('renders a validated asset-backed infographic with alt text and caption', () => {
+  const markup = renderToStaticMarkup(
+    <InfographicBlock
+      block={{
+        id: 'infographic-safe',
+        type: 'infographic',
+        order: 1,
+        infographicType: 'custom',
+        title: 'Placeholder infographic',
+        src: 'https://cdn.example.com/placeholder.webp',
+        alt: 'Placeholder chart alternative text',
+        caption: 'Placeholder caption',
+      }}
+    />
+  );
+
+  assert.match(markup, /<img/);
+  assert.match(markup, /src="https:\/\/cdn\.example\.com\/placeholder\.webp"/);
+  assert.match(markup, /alt="Placeholder chart alternative text"/);
+  assert.match(markup, /Placeholder caption/);
+});
+
+test('keeps existing native infographic variants rendering', () => {
+  const markup = renderToStaticMarkup(
+    <InfographicBlock
+      block={{
+        id: 'infographic-native',
+        type: 'infographic',
+        order: 1,
+        infographicType: 'hand_ranks',
+        title: 'Native hand ranks',
+      }}
+    />
+  );
+
+  assert.match(markup, /Royal Flush/);
+  assert.doesNotMatch(markup, /Infographic unavailable/);
+});
+
+test('does not render a dangerous infographic source', () => {
+  const markup = renderToStaticMarkup(
+    <InfographicBlock
+      block={{
+        id: 'infographic-unsafe',
+        type: 'infographic',
+        order: 1,
+        infographicType: 'custom',
+        title: 'Unsafe infographic',
+        src: 'javascript:alert(1)',
+        alt: 'Unsafe source',
+      }}
+    />
+  );
+
+  assert.doesNotMatch(markup, /<img/);
+  assert.doesNotMatch(markup, /javascript:/);
+  assert.match(markup, /Infographic unavailable/);
 });
 
 test('uses only allow-scripts and renders no iframe for an unsafe path', () => {

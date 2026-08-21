@@ -15,7 +15,8 @@ import { useCourse } from '../context/CourseContext';
 import { useLanguage } from '../context/LanguageContext';
 import { ModuleSidebar } from '../components/module/ModuleSidebar';
 import { ModuleRenderer } from '../components/module/ModuleRenderer';
-import { ModuleStatus } from '../types';
+import { ModuleData, ModuleStatus } from '../types';
+import { ContentRepositoryError } from '../services/courseReadRepository';
 
 interface ModuleViewerPageProps {
   moduleId: string;
@@ -30,6 +31,7 @@ export const ModuleViewerPage: React.FC<ModuleViewerPageProps> = ({
 }) => {
   const {
     getModuleById,
+    loadModule,
     getModuleStatus,
     markModuleStatus,
     toggleModuleBookmark,
@@ -42,26 +44,74 @@ export const ModuleViewerPage: React.FC<ModuleViewerPageProps> = ({
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [moduleData, setModuleData] = useState<ModuleData | null>(null);
+  const [moduleLoading, setModuleLoading] = useState(true);
+  const [moduleError, setModuleError] = useState<string | null>(null);
 
-  const moduleData = getModuleById(moduleId);
+  const moduleSummary = getModuleById(moduleId);
+
+  // Lesson blocks are loaded only for the stable module ID and selected language.
+  useEffect(() => {
+    let cancelled = false;
+    setModuleData(null);
+    setModuleError(null);
+    setModuleLoading(true);
+
+    loadModule(moduleId)
+      .then((loaded) => {
+        if (cancelled) return;
+        setModuleData(loaded);
+        if (!loaded) setModuleError('The requested poker lesson does not exist.');
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        if (error instanceof ContentRepositoryError && error.code === 'missing-language') {
+          setModuleError('This lesson is not available in the selected language.');
+        } else if (
+          error instanceof ContentRepositoryError &&
+          error.code === 'invalid-content'
+        ) {
+          setModuleError('The lesson content failed validation and could not be displayed safely.');
+        } else {
+          setModuleError('The lesson could not be loaded. Please try again.');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setModuleLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [loadModule, moduleId]);
 
   // Auto record module as "in_progress" and update lastVisitedAt upon opening
   useEffect(() => {
     if (moduleData) {
       markModuleStatus(moduleId, 'in_progress');
     }
-  }, [moduleId, Boolean(moduleData)]);
+  }, [moduleId, moduleData?.id, moduleSummary?.id]);
 
   // Scroll to top on module change
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [moduleId]);
 
+  if (moduleLoading) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-20 text-center text-sm text-slate-400">
+        Loading lesson…
+      </div>
+    );
+  }
+
   if (!moduleData) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-20 text-center">
-        <h2 className="text-xl font-bold text-white">Module Not Found</h2>
-        <p className="mt-2 text-sm text-slate-400">The requested poker lesson does not exist.</p>
+        <h2 className="text-xl font-bold text-white">Lesson Unavailable</h2>
+        <p className="mt-2 text-sm text-slate-400">
+          {moduleError ?? 'The requested poker lesson does not exist.'}
+        </p>
         <button
           onClick={() => onNavigate('dashboard')}
           className="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500"
@@ -77,8 +127,8 @@ export const ModuleViewerPage: React.FC<ModuleViewerPageProps> = ({
   const isCompleted = status === 'completed';
   const isBookmarked = learningState?.bookmarkedModuleIds?.includes(moduleId) ?? false;
 
-  const nextMod = getNextModule(moduleId);
-  const prevMod = getPreviousModule(moduleId);
+  const nextMod = getNextModule(moduleSummary?.id ?? moduleId);
+  const prevMod = getPreviousModule(moduleSummary?.id ?? moduleId);
 
   const handleToggleComplete = async () => {
     const newStatus: ModuleStatus = isCompleted ? 'in_progress' : 'completed';
@@ -137,7 +187,7 @@ export const ModuleViewerPage: React.FC<ModuleViewerPageProps> = ({
               <div className="flex items-center gap-2 text-[11px] text-slate-400 font-medium uppercase tracking-wider">
                 <span className="text-emerald-400 font-semibold">{course?.title}</span>
                 <span>•</span>
-                <span>Lesson {String(moduleData.moduleNumber).padStart(2, '0')} of {course?.moduleCount}</span>
+                <span>Lesson {String(moduleData.moduleNumber).padStart(2, '0')} of {course?.totalModules}</span>
               </div>
               <h1 className="text-sm sm:text-base font-bold text-white truncate max-w-xl">
                 {moduleData.title}
