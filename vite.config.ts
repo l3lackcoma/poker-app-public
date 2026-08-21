@@ -1,15 +1,29 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, loadEnv} from 'vite';
 
-export default defineConfig(() => {
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, __dirname);
+  const curriculumSeedModule = env.VITE_ENABLE_DEMO_MODE === 'true'
+    ? path.resolve(__dirname, 'src/data/seed/index.ts')
+    : path.resolve(__dirname, 'src/data/seed/emptyModules.ts');
+
   return {
     plugins: [react(), tailwindcss()],
     resolve: {
-      alias: {
-        '@': path.resolve(__dirname, '.'),
-      },
+      alias: [
+        {
+          // Production bundles must never contain lesson seed blocks. Explicit
+          // demo builds retain the existing local curriculum preview behavior.
+          find: 'curriculum-seed-modules',
+          replacement: curriculumSeedModule,
+        },
+        {
+          find: '@',
+          replacement: path.resolve(__dirname, '.'),
+        },
+      ],
     },
     build: {
       chunkSizeWarningLimit: 1600,

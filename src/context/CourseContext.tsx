@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import {
   CourseId,
   ModuleData,
@@ -9,7 +9,7 @@ import {
   ContentBlock,
 } from '../types';
 import { courseRepository } from '../services/courseRepository';
-import { COURSES, INITIAL_MODULES } from '../data/courses';
+import { SEED_COURSES } from '../data/seed/courses';
 import { progressService } from '../services/progressService';
 import { useAuth } from './AuthContext';
 
@@ -38,31 +38,48 @@ interface CourseContextType {
 const CourseContext = createContext<CourseContextType | undefined>(undefined);
 
 export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, isAdmin } = useAuth();
-  const [courses, setCourses] = useState<Record<string, CourseData>>(() => COURSES);
-  const [modules, setModules] = useState<ModuleData[]>(() => INITIAL_MODULES);
+  const { user, isAdmin, isAuthenticated, loading: authLoading } = useAuth();
+  // High-level course cards are marketing data. Lesson documents start empty and
+  // are loaded only after Firebase authentication has resolved successfully.
+  const [courses, setCourses] = useState<Record<string, CourseData>>(() => SEED_COURSES);
+  const [modules, setModules] = useState<ModuleData[]>([]);
   const [settings, setSettings] = useState<CourseSettings>({
     beginnerSequential: false,
     advancedSequential: false,
   });
   const [learningState, setLearningState] = useState<UserLearningState | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const curriculumRequestId = useRef(0);
 
   // Load course catalog & modules via CourseRepository (admins can view drafts)
   const loadCurriculum = useCallback(async () => {
+    const requestId = ++curriculumRequestId.current;
+    if (authLoading) return;
+    if (!isAuthenticated) {
+      setCourses(SEED_COURSES);
+      setModules([]);
+      setSettings({
+        beginnerSequential: false,
+        advancedSequential: false,
+      });
+      return;
+    }
+
     try {
       const [fetchedCourses, fetchedModules, fetchedSettings] = await Promise.all([
-        courseRepository.getCourses(),
+        courseRepository.getCourses(isAdmin),
         courseRepository.getModules(undefined, isAdmin),
         courseRepository.getCourseSettings(),
       ]);
+      // Ignore a response from an earlier identity/claim after logout or role change.
+      if (requestId !== curriculumRequestId.current) return;
       setCourses(fetchedCourses);
       setModules(fetchedModules);
       setSettings(fetchedSettings);
     } catch (err) {
       console.warn('Error loading curriculum from repository:', err);
     }
-  }, [isAdmin]);
+  }, [authLoading, isAdmin, isAuthenticated]);
 
   // Load user progress
   const loadUserProgress = useCallback(async () => {
@@ -97,7 +114,7 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     (courseId: CourseId) => {
       return modules
         .filter((m) => m.courseId === courseId)
-        .filter((m) => (isAdmin ? true : (m.published !== false && m.isPublished !== false)))
+        .filter((m) => (isAdmin ? true : m.published === true))
         .sort((a, b) => a.order - b.order);
     },
     [modules, isAdmin]
@@ -107,7 +124,7 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     (moduleId: string) => {
       const mod = modules.find((m) => m.id === moduleId);
       if (!mod) return undefined;
-      if (!isAdmin && (mod.published === false || mod.isPublished === false)) {
+      if (!isAdmin && mod.published !== true) {
         return undefined;
       }
       return mod;

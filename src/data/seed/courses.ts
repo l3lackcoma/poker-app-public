@@ -13,6 +13,8 @@ export const SEED_COURSES: Record<string, CourseData> = {
     color: 'emerald',
     prerequisites: ['No prior poker knowledge required'],
     sequentialOnly: false,
+    published: true,
+    access: 'authenticated',
   },
   advanced: {
     id: 'advanced',
@@ -26,5 +28,7 @@ export const SEED_COURSES: Record<string, CourseData> = {
     color: 'indigo',
     prerequisites: ['Proficiency with fundamental rules and pot calculations'],
     sequentialOnly: false,
+    published: true,
+    access: 'authenticated',
   },
 };

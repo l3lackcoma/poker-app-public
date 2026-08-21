@@ -11,6 +11,50 @@ import {
   DividerBlockData,
 } from '../../../types';
 import { Lightbulb, AlertTriangle, KeyRound, CheckSquare, Layers, ShieldCheck } from 'lucide-react';
+import { validateImageSource } from '../../../security/contentSecurity';
+
+export function renderInlineMarkdown(text: string): React.ReactNode[] {
+  const nodes: React.ReactNode[] = [];
+  const tokenPattern = /(\*\*[^*\n]+?\*\*|`[^`\n]+?`|\*[^*\n]+?\*)/g;
+  let cursor = 0;
+
+  for (const match of text.matchAll(tokenPattern)) {
+    const index = match.index ?? 0;
+    if (index > cursor) {
+      nodes.push(text.slice(cursor, index));
+    }
+
+    const token = match[0];
+    if (token.startsWith('**')) {
+      nodes.push(
+        <strong key={`strong-${index}`} className="text-white font-semibold">
+          {token.slice(2, -2)}
+        </strong>
+      );
+    } else if (token.startsWith('`')) {
+      nodes.push(
+        <code
+          key={`code-${index}`}
+          className="bg-slate-800 text-sky-300 px-1.5 py-0.5 rounded text-xs font-mono"
+        >
+          {token.slice(1, -1)}
+        </code>
+      );
+    } else {
+      nodes.push(
+        <em key={`em-${index}`} className="italic text-slate-300">
+          {token.slice(1, -1)}
+        </em>
+      );
+    }
+    cursor = index + token.length;
+  }
+
+  if (cursor < text.length) {
+    nodes.push(text.slice(cursor));
+  }
+  return nodes;
+}
 
 export const TextBlock: React.FC<{ block: TextBlockData }> = ({ block }) => {
   // Simple markdown / paragraph split renderer
@@ -32,14 +76,14 @@ export const TextBlock: React.FC<{ block: TextBlockData }> = ({ block }) => {
             <ul key={idx} className="list-disc list-inside space-y-1.5 pl-2 text-slate-300">
               {items.map((item, i) => (
                 <li key={i} className="leading-relaxed">
-                  <span dangerouslySetInnerHTML={{ __html: formatInlineMarkdown(item.replace(/^[*|-]\s+/, '')) }} />
+                  <span>{renderInlineMarkdown(item.replace(/^[*|-]\s+/, ''))}</span>
                 </li>
               ))}
             </ul>
           );
         }
         return (
-          <p key={idx} dangerouslySetInnerHTML={{ __html: formatInlineMarkdown(p) }} />
+          <p key={idx}>{renderInlineMarkdown(p)}</p>
         );
       })}
     </div>
@@ -82,15 +126,27 @@ export const HeadingBlock: React.FC<{ block: HeadingBlockData }> = ({ block }) =
 };
 
 export const ImageBlock: React.FC<{ block: ImageBlockData }> = ({ block }) => {
+  const safeSource = validateImageSource(block.src);
+
   return (
     <figure className="my-7 overflow-hidden rounded-xl border border-slate-800 bg-[#161B22] shadow-xl">
-      <img
-        src={block.src}
-        alt={block.alt}
-        loading="lazy"
-        referrerPolicy="no-referrer"
-        className="w-full max-h-[420px] object-cover"
-      />
+      {safeSource ? (
+        <img
+          src={safeSource}
+          alt={block.alt}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          className="w-full max-h-[420px] object-cover"
+        />
+      ) : (
+        <div
+          role="img"
+          aria-label={block.alt || 'Unavailable lesson image'}
+          className="flex min-h-40 items-center justify-center bg-slate-950 px-4 text-center text-xs text-slate-500"
+        >
+          Image unavailable: unsafe or invalid source
+        </div>
+      )}
       {block.caption && (
         <figcaption className="border-t border-slate-800 bg-[#0D1117] px-4 py-2.5 text-center text-xs text-slate-400 italic">
           {block.caption}
@@ -271,8 +327,9 @@ export const KeyConceptBlock: React.FC<{ block: KeyConceptBlockData }> = ({ bloc
             {block.concept}
           </h4>
           <p className="mt-1.5 text-sm sm:text-base text-slate-200 leading-relaxed"
-             dangerouslySetInnerHTML={{ __html: formatInlineMarkdown(block.takeaway) }}
-          />
+          >
+            {renderInlineMarkdown(block.takeaway)}
+          </p>
         </div>
       </div>
     </div>
@@ -292,7 +349,7 @@ export const SummaryBlock: React.FC<{ block: SummaryBlockData }> = ({ block }) =
         {block.bullets.map((bullet, idx) => (
           <li key={idx} className="flex items-start gap-2.5 text-sm sm:text-base text-slate-200">
             <CheckSquare className="h-4 w-4 text-indigo-400 shrink-0 mt-1" />
-            <span dangerouslySetInnerHTML={{ __html: formatInlineMarkdown(bullet) }} />
+            <span>{renderInlineMarkdown(bullet)}</span>
           </li>
         ))}
       </ul>
@@ -313,10 +370,3 @@ export const DividerBlock: React.FC<{ block: DividerBlockData }> = ({ block }) =
   }
   return <hr className="my-8 border-slate-800" />;
 };
-
-function formatInlineMarkdown(text: string): string {
-  return text
-    .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>')
-    .replace(/\*(.*?)\*/g, '<em class="italic text-slate-300">$1</em>')
-    .replace(/`(.*?)`/g, '<code class="bg-slate-800 text-sky-300 px-1.5 py-0.5 rounded text-xs font-mono">$1</code>');
-}

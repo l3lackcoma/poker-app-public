@@ -8,6 +8,9 @@ export type ModuleStatus = 'not_started' | 'in_progress' | 'completed';
 
 export type LanguageCode = 'en' | 'de' | 'es' | 'fr';
 
+// Reserved for future authorization tiers. Only authenticated access is used today.
+export type ContentAccess = 'public' | 'authenticated' | 'premium';
+
 export type BlockType =
   | 'text'
   | 'heading'
@@ -134,6 +137,7 @@ export interface ModuleData {
   difficulty?: 'beginner' | 'intermediate' | 'advanced' | string;
   published?: boolean;
   isPublished?: boolean;
+  access?: ContentAccess;
   order: number;
   tags?: string[];
   blocks: ContentBlock[];
@@ -151,6 +155,8 @@ export interface CourseData {
   color: string;
   prerequisites?: string[];
   sequentialOnly?: boolean; // Course setting
+  published?: boolean;
+  access?: ContentAccess;
 }
 
 export interface ModuleProgressRecord {

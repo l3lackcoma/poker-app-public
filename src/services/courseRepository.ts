@@ -1,11 +1,12 @@
 /**
  * Course Content Repository
  * Provides a clean architectural data access layer for courses and modules.
- * Reads from Firestore when live connection is configured, with seamless fallback
- * to seeded curriculum modules and local caching for development/offline.
+ * Reads from Firestore when live connection is configured. Seed lesson fallback
+ * and local content caching are restricted to explicitly enabled demo builds.
  */
 import { CourseData, CourseId, ModuleData, CourseSettings, ContentBlock } from '../types';
-import { SEED_COURSES, ALL_SEED_MODULES } from '../data/seed';
+import { SEED_COURSES } from '../data/seed/courses';
+import { ALL_SEED_MODULES } from 'curriculum-seed-modules';
 import { db, isLiveFirebase, handleFirestoreError, OperationType } from './firebase';
 import {
   collection,
@@ -31,6 +32,13 @@ const DEFAULT_SETTINGS: CourseSettings = {
 
 // Memory & local cache helper
 function getLocalCachedModules(): ModuleData[] {
+  // Seed lesson blocks are demo-only. Production content must come from Firestore
+  // after Firebase authentication and must not be recoverable from localStorage.
+  if (import.meta.env.VITE_ENABLE_DEMO_MODE !== 'true') {
+    localStorage.removeItem(LOCAL_STORAGE_KEYS.MODULES);
+    return [];
+  }
+
   try {
     const raw = localStorage.getItem(LOCAL_STORAGE_KEYS.MODULES);
     if (!raw) {
@@ -65,19 +73,23 @@ export const courseRepository = {
   /**
    * Fetch all courses metadata
    */
-  async getCourses(): Promise<Record<string, CourseData>> {
+  async getCourses(includeDrafts: boolean = false): Promise<Record<string, CourseData>> {
     if (isLiveFirebase && db) {
       try {
-        const snap = await getDocs(collection(db, 'courses'));
-        if (!snap.empty) {
-          const result: Record<string, CourseData> = {};
-          snap.forEach((d) => {
-            result[d.id] = d.data() as CourseData;
-          });
-          return result;
-        }
+        const courseCollection = collection(db, 'courses');
+        // Firestore rules are not filters: student lists request published docs only.
+        const courseQuery = includeDrafts
+          ? query(courseCollection)
+          : query(courseCollection, where('published', '==', true));
+        const snap = await getDocs(courseQuery);
+        const result: Record<string, CourseData> = {};
+        snap.forEach((d) => {
+          result[d.id] = d.data() as CourseData;
+        });
+        return result;
       } catch (e) {
-        console.warn('Firestore courses fetch fallback:', e);
+        console.error('Firestore courses fetch failed:', e);
+        throw e;
       }
     }
     return SEED_COURSES;
@@ -86,18 +98,23 @@ export const courseRepository = {
   /**
    * Fetch a single course by ID
    */
-  async getCourse(courseId: CourseId): Promise<CourseData | null> {
+  async getCourse(courseId: CourseId, includeDrafts: boolean = false): Promise<CourseData | null> {
     if (isLiveFirebase && db) {
       try {
         const snap = await getDoc(doc(db, 'courses', courseId));
         if (snap.exists()) {
-          return snap.data() as CourseData;
+          const course = snap.data() as CourseData;
+          return includeDrafts || course.published === true ? course : null;
         }
+        return null;
       } catch (e) {
         console.warn(`Firestore course fetch error for ${courseId}:`, e);
+        throw e;
       }
     }
-    return SEED_COURSES[courseId] || null;
+    const course = SEED_COURSES[courseId] || null;
+    if (!course || (!includeDrafts && course.published !== true)) return null;
+    return course;
   },
 
   /**
@@ -113,28 +130,24 @@ export const courseRepository = {
           : query(modCol, where('published', '==', true));
 
         const snap = await getDocs(q);
-        if (!snap.empty) {
-          const list: ModuleData[] = [];
-          snap.forEach((d) => {
-            const data = d.data() as ModuleData;
-            if (!includeDrafts && (data.published === false || data.isPublished === false)) {
-              return;
-            }
-            if (!courseId || data.courseId === courseId) {
-              list.push(data);
-            }
-          });
-          return list.sort((a, b) => a.order - b.order);
-        }
+        const list: ModuleData[] = [];
+        snap.forEach((d) => {
+          const data = d.data() as ModuleData;
+          if (!courseId || data.courseId === courseId) {
+            list.push(data);
+          }
+        });
+        return list.sort((a, b) => a.order - b.order);
       } catch (e) {
-        console.warn('Firestore modules query fallback to local/seed:', e);
+        console.error('Firestore modules query failed:', e);
+        throw e;
       }
     }
 
     const localList = getLocalCachedModules();
     const filteredByDraft = includeDrafts
       ? localList
-      : localList.filter((m) => m.published !== false && m.isPublished !== false);
+      : localList.filter((m) => m.published === true);
 
     if (courseId) {
       return filteredByDraft.filter((m) => m.courseId === courseId).sort((a, b) => a.order - b.order);
@@ -151,20 +164,22 @@ export const courseRepository = {
         const snap = await getDoc(doc(db, 'modules', moduleId));
         if (snap.exists()) {
           const mod = snap.data() as ModuleData;
-          if (!includeDrafts && (mod.published === false || mod.isPublished === false)) {
+          if (!includeDrafts && mod.published !== true) {
             return null;
           }
           return mod;
         }
+        return null;
       } catch (e) {
         console.warn(`Firestore module fetch error for ${moduleId}:`, e);
+        throw e;
       }
     }
 
     const localList = getLocalCachedModules();
     const found = localList.find((m) => m.id === moduleId);
     if (!found) return null;
-    if (!includeDrafts && (found.published === false || found.isPublished === false)) {
+    if (!includeDrafts && found.published !== true) {
       return null;
     }
     return found;
@@ -179,6 +194,7 @@ export const courseRepository = {
       ...module,
       published: isPub,
       isPublished: isPub,
+      access: module.access ?? 'authenticated',
     };
 
     // 1. Persist to Firestore first if live
@@ -192,7 +208,10 @@ export const courseRepository = {
       }
     }
 
-    // 2. Update local cache ONLY after Firestore confirms success (or in demo/offline mode)
+    // 2. Production content is never persisted into the local demo cache.
+    if (isLiveFirebase && db) return;
+
+    // 3. Update local cache in demo/offline mode only.
     const current = getLocalCachedModules();
     const idx = current.findIndex((m) => m.id === normalizedModule.id);
     if (idx >= 0) {
@@ -225,7 +244,10 @@ export const courseRepository = {
       }
     }
 
-    // 2. Update local cache ONLY after Firestore confirms write
+    // 2. Production content is never persisted into the local demo cache.
+    if (isLiveFirebase && db) return;
+
+    // 3. Update local cache in demo/offline mode only.
     const current = getLocalCachedModules();
     const mod = current.find((m) => m.id === moduleId);
     if (mod) {
@@ -315,17 +337,30 @@ export const courseRepository = {
    * Admin seed tool: populate Firestore with all 51 curriculum seed modules
    */
   async seedCurriculumToFirestore(): Promise<number> {
+    // Keeping the browser seed tool in a production bundle would expose every
+    // lesson block before authentication. Real curriculum imports must not use it.
+    if (import.meta.env.VITE_ENABLE_DEMO_MODE !== 'true') {
+      throw new Error('Browser curriculum seeding is available only in an explicit demo build.');
+    }
     if (!db) throw new Error('Firestore is not initialized');
 
     let count = 0;
     // 1. Seed courses
     for (const [courseKey, courseData] of Object.entries(SEED_COURSES)) {
-      await setDoc(doc(db, 'courses', courseKey), courseData, { merge: true });
+      await setDoc(
+        doc(db, 'courses', courseKey),
+        { ...courseData, published: true, access: courseData.access ?? 'authenticated' },
+        { merge: true }
+      );
     }
 
     // 2. Seed all 51 modules
     for (const mod of ALL_SEED_MODULES) {
-      await setDoc(doc(db, 'modules', mod.id), mod, { merge: true });
+      await setDoc(
+        doc(db, 'modules', mod.id),
+        { ...mod, published: mod.published === true, access: mod.access ?? 'authenticated' },
+        { merge: true }
+      );
       count++;
     }
 

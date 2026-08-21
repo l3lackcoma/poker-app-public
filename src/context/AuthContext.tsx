@@ -18,6 +18,7 @@ interface AuthContextType {
   user: UserProfile | null;
   firebaseUser: FirebaseUser | null;
   loading: boolean;
+  isAuthenticated: boolean;
   isAdmin: boolean;
   isDemoMode: boolean;
   loginWithEmail: (email: string, pass: string) => Promise<void>;
@@ -246,6 +247,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const isAdmin = isDemoModeEnabled
     ? Boolean(user?.isAdmin)
     : Boolean(user?.isAdmin && firebaseUser && !user.uid.startsWith('demo-'));
+  const isAuthenticated = isDemoModeEnabled
+    ? Boolean(user)
+    : Boolean(user && firebaseUser);
 
   return (
     <AuthContext.Provider
@@ -253,6 +257,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         firebaseUser,
         loading,
+        isAuthenticated,
         isAdmin,
         isDemoMode: isDemoModeEnabled,
         loginWithEmail,

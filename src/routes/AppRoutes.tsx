@@ -5,6 +5,7 @@ import {
   Navigate,
   useParams,
   useOutletContext,
+  useLocation,
 } from 'react-router-dom';
 import { CourseId } from '../types';
 import { useLanguage } from '../context/LanguageContext';
@@ -15,11 +16,50 @@ import { CourseOverviewPage } from '../pages/CourseOverviewPage';
 import { ModuleViewerPage } from '../pages/ModuleViewerPage';
 import { AdminPage } from '../pages/AdminPage';
 import { ProfilePage } from '../pages/ProfilePage';
+import { useAuth } from '../context/AuthContext';
 
 interface OutletContextType {
   onNavigate: (view: string, params?: Record<string, string>) => void;
   onOpenAuth: () => void;
 }
+
+const RouteLoading: React.FC = () => (
+  <div className="flex min-h-[50vh] items-center justify-center text-sm text-slate-400">
+    Checking access…
+  </div>
+);
+
+const RequireAuthenticated: React.FC<{ children: React.ReactElement }> = ({ children }) => {
+  const { isAuthenticated, loading } = useAuth();
+  const { lang } = useParams<{ lang: string }>();
+  const location = useLocation();
+
+  if (loading) return <RouteLoading />;
+  if (!isAuthenticated) {
+    return (
+      <Navigate
+        to={`/${lang || 'en'}`}
+        replace
+        state={{ authRequired: true, from: location.pathname }}
+      />
+    );
+  }
+  return children;
+};
+
+const RequireAdmin: React.FC<{ children: React.ReactElement }> = ({ children }) => {
+  const { isAuthenticated, isAdmin, loading } = useAuth();
+  const { lang } = useParams<{ lang: string }>();
+
+  if (loading) return <RouteLoading />;
+  if (!isAuthenticated) {
+    return <Navigate to={`/${lang || 'en'}`} replace state={{ authRequired: true }} />;
+  }
+  if (!isAdmin) {
+    return <Navigate to={`/${lang || 'en'}/dashboard`} replace />;
+  }
+  return children;
+};
 
 const LandingRoute: React.FC = () => {
   const { onNavigate, onOpenAuth } = useOutletContext<OutletContextType>();
@@ -101,14 +141,14 @@ export const AppRoutes: React.FC = () => {
       {/* Language parameterized tree */}
       <Route path="/:lang" element={<LanguageLayout />}>
         <Route index element={<LandingRoute />} />
-        <Route path="dashboard" element={<DashboardRoute />} />
-        <Route path="course/:courseId" element={<CourseOverviewRoute />} />
+        <Route path="dashboard" element={<RequireAuthenticated><DashboardRoute /></RequireAuthenticated>} />
+        <Route path="course/:courseId" element={<RequireAuthenticated><CourseOverviewRoute /></RequireAuthenticated>} />
         <Route
           path="course/:courseId/module/:moduleId"
-          element={<ModuleViewerRoute />}
+          element={<RequireAuthenticated><ModuleViewerRoute /></RequireAuthenticated>}
         />
-        <Route path="profile" element={<ProfileRoute />} />
-        <Route path="admin" element={<AdminRoute />} />
+        <Route path="profile" element={<RequireAuthenticated><ProfileRoute /></RequireAuthenticated>} />
+        <Route path="admin" element={<RequireAdmin><AdminRoute /></RequireAdmin>} />
       </Route>
 
       {/* Fallback */}

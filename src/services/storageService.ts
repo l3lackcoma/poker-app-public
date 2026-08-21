@@ -6,7 +6,7 @@ import {
   CourseSettings,
   ContentBlock,
 } from '../types';
-import { INITIAL_MODULES } from '../data/courses';
+import { ALL_SEED_MODULES as INITIAL_MODULES } from 'curriculum-seed-modules';
 import { progressService } from './progressService';
 
 const STORAGE_KEYS = {

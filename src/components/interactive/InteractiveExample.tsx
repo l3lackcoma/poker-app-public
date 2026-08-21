@@ -1,53 +1,14 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Play, RotateCw, CheckCircle2, AlertCircle, Maximize2, Minimize2, Sparkles, HelpCircle } from 'lucide-react';
 import { InteractiveExampleBlockData } from '../../types';
+import {
+  parseTrustedInteractiveEvent,
+  validateInteractivePath,
+} from '../../security/contentSecurity';
 
 interface InteractiveExampleProps {
   block: InteractiveExampleBlockData;
   onExampleCompleted?: (score?: number) => void;
-}
-
-// Valid allowed postMessage event types from interactive simulations
-export type AllowedInteractiveEventType =
-  | 'EXAMPLE_STARTED'
-  | 'EXAMPLE_COMPLETED'
-  | 'ANSWER_CORRECT'
-  | 'ANSWER_INCORRECT'
-  | 'SCORE_UPDATED';
-
-const ALLOWED_EVENT_TYPES: Set<string> = new Set([
-  'EXAMPLE_STARTED',
-  'EXAMPLE_COMPLETED',
-  'ANSWER_CORRECT',
-  'ANSWER_INCORRECT',
-  'SCORE_UPDATED',
-]);
-
-interface InteractiveMessagePayload {
-  percentage?: number;
-  totalScore?: number;
-  score?: number;
-  correctCount?: number;
-  totalAttempts?: number;
-  choice?: string;
-  scenarioIndex?: number;
-  [key: string]: unknown;
-}
-
-interface InteractiveMessageData {
-  source: 'poker-interactive-example';
-  type: AllowedInteractiveEventType;
-  payload?: InteractiveMessagePayload;
-}
-
-function isValidMessageData(data: unknown): data is InteractiveMessageData {
-  if (!data || typeof data !== 'object') return false;
-  const obj = data as Record<string, unknown>;
-  return (
-    obj.source === 'poker-interactive-example' &&
-    typeof obj.type === 'string' &&
-    ALLOWED_EVENT_TYPES.has(obj.type)
-  );
 }
 
 export const InteractiveExample: React.FC<InteractiveExampleProps> = ({
@@ -58,43 +19,55 @@ export const InteractiveExample: React.FC<InteractiveExampleProps> = ({
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
-  const [lastEvent, setLastEvent] = useState<{ type: string; payload?: unknown } | null>(null);
   const [score, setScore] = useState<number | null>(null);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
+  const [reloadVersion, setReloadVersion] = useState(0);
+  const scoreRef = useRef<number | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const safeInteractivePath = useMemo(
+    () => validateInteractivePath(block.htmlPath),
+    [block.htmlPath]
+  );
+  const iframeSource = useMemo(() => {
+    if (!safeInteractivePath) return null;
+    if (reloadVersion === 0) return safeInteractivePath;
+
+    const url = new URL(safeInteractivePath, 'https://poker-academy.invalid');
+    url.searchParams.set('_reload', String(reloadVersion));
+    return `${url.pathname}${url.search}${url.hash}`;
+  }, [reloadVersion, safeInteractivePath]);
+
+  useEffect(() => {
+    scoreRef.current = score;
+  }, [score]);
+
+  useEffect(() => {
+    setLoading(Boolean(safeInteractivePath));
+    setError(!safeInteractivePath);
+    setScore(null);
+    setIsCompleted(false);
+    setReloadVersion(0);
+  }, [block.htmlPath, safeInteractivePath]);
 
   // Secure PostMessage Event Listener
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      // 1. Strict Window Source Check: accept ONLY from this specific component's iframe contentWindow
-      if (!iframeRef.current || !iframeRef.current.contentWindow) return;
-      if (event.source !== iframeRef.current.contentWindow) return;
+      const message = parseTrustedInteractiveEvent(
+        event,
+        iframeRef.current?.contentWindow ?? null
+      );
+      if (!message) return;
 
-      // 2. Origin validation (allowing same-origin or sandbox 'null' origin when sandboxed)
-      if (event.origin && event.origin !== 'null' && event.origin !== window.location.origin) {
-        console.warn('Rejected postMessage from unauthorized origin:', event.origin);
-        return;
+      if (message.type === 'SCORE_UPDATED' && message.score !== undefined) {
+        setScore(message.score);
       }
 
-      // 3. Strict Payload and Type Structure Validation
-      if (!isValidMessageData(event.data)) {
-        return; // Ignore unknown message signatures or external noise
-      }
-
-      const { type, payload } = event.data;
-      setLastEvent({ type, payload });
-
-      if (type === 'SCORE_UPDATED') {
-        const pct = typeof payload?.percentage === 'number' ? payload.percentage : null;
-        if (pct !== null) {
-          setScore(pct);
-        }
-      }
-
-      if (type === 'EXAMPLE_COMPLETED') {
+      if (message.type === 'EXAMPLE_COMPLETED') {
         setIsCompleted(true);
-        const finalScore = typeof payload?.totalScore === 'number' ? payload.totalScore : (score ?? 100);
+        // The parent callback remains bound to the currently rendered block.
+        // Message-supplied module/example identifiers never choose what completes.
+        const finalScore = message.score ?? scoreRef.current ?? 100;
         if (onExampleCompleted) {
           onExampleCompleted(finalScore);
         }
@@ -103,14 +76,16 @@ export const InteractiveExample: React.FC<InteractiveExampleProps> = ({
 
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [onExampleCompleted, score]);
+  }, [onExampleCompleted]);
 
   const handleReload = () => {
+    if (!safeInteractivePath) {
+      setError(true);
+      return;
+    }
     setLoading(true);
     setError(false);
-    if (iframeRef.current) {
-      iframeRef.current.src = block.htmlPath + '?t=' + Date.now();
-    }
+    setReloadVersion((current) => current + 1);
   };
 
   const toggleFullscreen = () => {
@@ -201,25 +176,31 @@ export const InteractiveExample: React.FC<InteractiveExampleProps> = ({
           </div>
         )}
 
-        {error ? (
+        {error || !iframeSource ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0B0E14] p-6 text-center text-slate-400">
             <AlertCircle className="h-8 w-8 text-rose-400 mb-2" />
-            <p className="text-sm font-semibold text-slate-200">Unable to load interactive file</p>
+            <p className="text-sm font-semibold text-slate-200">
+              {safeInteractivePath ? 'Unable to load interactive file' : 'Unsafe interactive path rejected'}
+            </p>
             <p className="mt-1 text-xs text-slate-400">Path: {block.htmlPath}</p>
-            <button
-              onClick={handleReload}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700"
-            >
-              <RotateCw className="h-3 w-3" /> Retry Loading
-            </button>
+            {safeInteractivePath && (
+              <button
+                onClick={handleReload}
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+              >
+                <RotateCw className="h-3 w-3" /> Retry Loading
+              </button>
+            )}
           </div>
         ) : (
           <iframe
+            key={`${safeInteractivePath}-${reloadVersion}`}
             ref={iframeRef}
-            src={block.htmlPath}
+            src={iframeSource}
             title={block.title}
             className="w-full h-full border-0"
-            sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+            sandbox="allow-scripts"
+            referrerPolicy="no-referrer"
             onLoad={() => setLoading(false)}
             onError={() => {
               setLoading(false);

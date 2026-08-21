@@ -15,6 +15,14 @@ export const LanguageLayout: React.FC = () => {
   const { language, setLanguage } = useLanguage();
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
+  useEffect(() => {
+    const routeState = location.state as { authRequired?: boolean } | null;
+    if (routeState?.authRequired) {
+      setAuthModalOpen(true);
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.pathname, location.state, navigate]);
+
   // Validate language param
   const isValidLang = lang && VALID_LANGS.has(lang);
 

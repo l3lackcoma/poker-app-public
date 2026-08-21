@@ -67,7 +67,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onOpenAuth
               <ArrowRight className="h-4 w-4" />
             </button>
             <button
-              onClick={() => onNavigate('course', { courseId: 'beginner' })}
+              onClick={() => (user ? onNavigate('course', { courseId: 'beginner' }) : onOpenAuth())}
               className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-6 py-3.5 text-sm font-bold text-slate-200 hover:border-slate-600 hover:bg-slate-700 transition-all"
             >
               <span>{t.hero.viewCurriculum}</span>
@@ -95,13 +95,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onOpenAuth
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
             <CourseCard
               course={courses.beginner}
-              onSelectCourse={(id) => onNavigate('course', { courseId: id })}
-              onContinueModule={(modId) => onNavigate('module', { moduleId: modId })}
+              onSelectCourse={(id) => (user ? onNavigate('course', { courseId: id }) : onOpenAuth())}
+              onContinueModule={(modId) => (user ? onNavigate('module', { moduleId: modId }) : onOpenAuth())}
             />
             <CourseCard
               course={courses.advanced}
-              onSelectCourse={(id) => onNavigate('course', { courseId: id })}
-              onContinueModule={(modId) => onNavigate('module', { moduleId: modId })}
+              onSelectCourse={(id) => (user ? onNavigate('course', { courseId: id }) : onOpenAuth())}
+              onContinueModule={(modId) => (user ? onNavigate('module', { moduleId: modId }) : onOpenAuth())}
             />
           </div>
         </div>

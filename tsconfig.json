@@ -19,6 +19,9 @@
     "paths": {
       "@/*": [
         "./*"
+      ],
+      "curriculum-seed-modules": [
+        "./src/data/seed/emptyModules.ts"
       ]
     },
     "allowImportingTsExtensions": true,
