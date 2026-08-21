@@ -81,7 +81,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
         <div className="flex items-center gap-4 sm:gap-6">
           <button
             onClick={() => onNavigate('landing')}
-            className="flex items-center gap-2.5 text-left group"
+            className="flex items-center gap-2.5 text-start group"
           >
             <div className="w-8 h-8 bg-emerald-500 rounded flex items-center justify-center font-bold text-slate-900 shadow-md shadow-emerald-500/20">
               P
@@ -160,7 +160,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
             </div>
           </div>
 
-          <div className="flex items-center gap-2 border-l border-slate-800 pl-4 sm:pl-6">
+          <div className="flex items-center gap-2 border-s border-slate-800 ps-4 sm:ps-6">
             {/* Language Selector Dropdown */}
             <div className="relative" ref={langRef}>
               <button
@@ -174,7 +174,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
               </button>
 
               {langMenuOpen && (
-                <div className="absolute right-0 mt-2 w-44 rounded-xl border border-slate-700 bg-[#161B22] py-1.5 shadow-2xl z-50">
+                <div className="absolute end-0 mt-2 w-44 rounded-xl border border-slate-700 bg-[#161B22] py-1.5 shadow-2xl z-50">
                   <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-800">
                     Language
                   </div>
@@ -206,7 +206,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
               <div className="relative" ref={userRef}>
                 <button
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="flex items-center gap-2 rounded-full bg-slate-800 border border-slate-700 hover:border-slate-600 transition-colors p-0.5 pr-2"
+                  className="flex items-center gap-2 rounded-full bg-slate-800 border border-slate-700 hover:border-slate-600 transition-colors p-0.5 pe-2"
                 >
                   <div className="w-7 h-7 rounded-full bg-slate-700 border border-slate-600 flex items-center justify-center">
                     <span className="text-xs font-bold text-white">
@@ -220,7 +220,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
                 </button>
 
                 {userMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-56 rounded-xl border border-slate-700 bg-[#161B22] py-2 shadow-2xl z-50">
+                  <div className="absolute end-0 mt-2 w-56 rounded-xl border border-slate-700 bg-[#161B22] py-2 shadow-2xl z-50">
                     <div className="px-4 py-2 border-b border-slate-800">
                       <p className="text-xs font-bold text-white truncate">{user.displayName}</p>
                       <p className="text-[11px] text-slate-400 truncate">{user.email}</p>
@@ -342,13 +342,13 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
 
       {/* Mobile drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed top-16 left-0 right-0 border-b border-slate-800 bg-[#161B22] px-4 py-4 space-y-2 z-50">
+        <div className="md:hidden fixed inset-x-0 top-16 border-b border-slate-800 bg-[#161B22] px-4 py-4 space-y-2 z-50">
           <button
             onClick={() => {
               onNavigate('dashboard');
               setMobileMenuOpen(false);
             }}
-            className="block w-full text-left py-2 text-sm font-medium text-slate-200 hover:text-emerald-400"
+            className="block w-full text-start py-2 text-sm font-medium text-slate-200 hover:text-emerald-400"
           >
             {t.nav.dashboard}
           </button>
@@ -357,7 +357,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
               onNavigate('course', { courseId: 'beginner' });
               setMobileMenuOpen(false);
             }}
-            className="block w-full text-left py-2 text-sm font-medium text-slate-200 hover:text-emerald-400"
+            className="block w-full text-start py-2 text-sm font-medium text-slate-200 hover:text-emerald-400"
           >
             {t.nav.beginner} (18 Modules)
           </button>
@@ -366,7 +366,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
               onNavigate('course', { courseId: 'advanced' });
               setMobileMenuOpen(false);
             }}
-            className="block w-full text-left py-2 text-sm font-medium text-slate-200 hover:text-indigo-400"
+            className="block w-full text-start py-2 text-sm font-medium text-slate-200 hover:text-indigo-400"
           >
             {t.nav.advanced} (33 Modules)
           </button>
@@ -376,7 +376,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
                 onNavigate('admin');
                 setMobileMenuOpen(false);
               }}
-              className="block w-full text-left py-2 text-sm font-medium text-amber-300"
+              className="block w-full text-start py-2 text-sm font-medium text-amber-300"
             >
               {t.nav.admin}
             </button>
@@ -386,7 +386,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
               onNavigate('profile');
               setMobileMenuOpen(false);
             }}
-            className="block w-full text-left py-2 text-sm font-medium text-slate-200"
+            className="block w-full text-start py-2 text-sm font-medium text-slate-200"
           >
             {t.nav.profile}
           </button>

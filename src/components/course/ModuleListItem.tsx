@@ -3,6 +3,7 @@ import { ModuleSummary } from '../../types';
 import { CheckCircle2, Clock, Play, Lock, ChevronRight, Bookmark } from 'lucide-react';
 import { useCourse } from '../../context/CourseContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { renderPokerText } from '../module/PokerText';
 
 interface ModuleListItemProps {
   module: ModuleSummary;
@@ -61,7 +62,7 @@ export const ModuleListItem: React.FC<ModuleListItemProps> = ({ module, onOpenMo
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h4 className="text-sm sm:text-base font-bold text-white group-hover:text-slate-100 transition-colors truncate">
-              {module.title}
+              {renderPokerText(module.title, `${module.id}-title`)}
             </h4>
 
             {hasInteractive && (
@@ -72,7 +73,7 @@ export const ModuleListItem: React.FC<ModuleListItemProps> = ({ module, onOpenMo
           </div>
 
           <p className="mt-0.5 text-xs text-slate-400 line-clamp-1">
-            {module.description}
+            {renderPokerText(module.description, `${module.id}-description`)}
           </p>
         </div>
       </div>

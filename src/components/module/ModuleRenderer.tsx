@@ -31,7 +31,7 @@ export const ModuleRenderer: React.FC<ModuleRendererProps> = ({ module, onExampl
   const sortedBlocks = [...module.blocks].sort((a, b) => a.order - b.order);
 
   return (
-    <div className="module-content space-y-2">
+    <div className="module-content space-y-2 text-start">
       {sortedBlocks.map((block: ContentBlock) => {
         switch (block.type) {
           case 'text':

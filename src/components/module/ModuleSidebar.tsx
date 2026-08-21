@@ -3,6 +3,7 @@ import { CourseId } from '../../types';
 import { CheckCircle2, Lock, Play, ArrowLeft, BookOpen, X } from 'lucide-react';
 import { useCourse } from '../../context/CourseContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { renderPokerText } from './PokerText';
 
 interface ModuleSidebarProps {
   currentModuleId: string;
@@ -30,7 +31,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
   const stats = getCourseProgressStats(courseId);
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-[#0D1117] border-r border-slate-800 w-72 sm:w-80">
+    <div className="flex h-full flex-col bg-[#0D1117] border-e border-slate-800 w-72 sm:w-80">
       {/* Header */}
       <div className="border-b border-slate-800 p-4 bg-[#161B22]/50">
         <div className="flex items-center justify-between">
@@ -38,7 +39,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
             onClick={onBackToCourse}
             className="flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
             {t.moduleViewer.backToCourse}
           </button>
           <button
@@ -49,7 +50,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
           </button>
         </div>
 
-        <h3 className="mt-3 text-sm font-bold text-white truncate">{course?.title}</h3>
+        <h3 className="mt-3 text-sm font-bold text-white truncate">{course?.title ? renderPokerText(course.title, `${courseId}-title`) : null}</h3>
 
         {/* Course Progress */}
         <div className="mt-3 space-y-1.5">
@@ -89,9 +90,9 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
                   onClose();
                 }
               }}
-              className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-xs transition-all ${
+              className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-start text-xs transition-all ${
                 isActive
-                  ? 'bg-[#161B22] border-l-2 border-emerald-500 text-white font-semibold shadow-sm'
+                  ? 'bg-[#161B22] border-s-2 border-emerald-500 text-white font-semibold shadow-sm'
                   : isCompleted
                   ? 'text-slate-300 hover:bg-[#161B22]/60'
                   : !unlocked
@@ -113,7 +114,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
                 >
                   {isCompleted ? '✓' : m.moduleNumber}
                 </div>
-                <span className="truncate">{m.title}</span>
+                <span className="truncate">{renderPokerText(m.title, `${m.id}-title`)}</span>
               </div>
 
               <div className="flex items-center gap-1 shrink-0">
@@ -136,7 +137,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
       {isOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="fixed inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
-          <div className="fixed inset-y-0 left-0 z-50">{sidebarContent}</div>
+          <div className="fixed inset-y-0 start-0 z-50">{sidebarContent}</div>
         </div>
       )}
     </>

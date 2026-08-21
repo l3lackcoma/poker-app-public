@@ -3,6 +3,7 @@ import { CourseId } from '../types';
 import { useCourse } from '../context/CourseContext';
 import { useLanguage } from '../context/LanguageContext';
 import { ModuleListItem } from '../components/course/ModuleListItem';
+import { renderPokerText } from '../components/module/PokerText';
 import {
   Spade,
   Crown,
@@ -101,10 +102,10 @@ export const CourseOverviewPage: React.FC<CourseOverviewPageProps> = ({
             </div>
 
             <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-              {course?.title}
+              {course?.title ? renderPokerText(course.title, `${courseId}-overview-title`) : null}
             </h1>
             <p className="mt-2 max-w-2xl text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
-              {course?.description}
+              {course?.description ? renderPokerText(course.description, `${courseId}-overview-description`) : null}
             </p>
           </div>
 

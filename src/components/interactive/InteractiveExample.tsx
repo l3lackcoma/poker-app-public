@@ -5,6 +5,7 @@ import {
   parseTrustedInteractiveEvent,
   validateInteractivePath,
 } from '../../security/contentSecurity';
+import { pokerTextToPlainText, renderPokerText } from '../module/PokerText';
 
 interface InteractiveExampleProps {
   block: InteractiveExampleBlockData;
@@ -132,7 +133,7 @@ export const InteractiveExample: React.FC<InteractiveExampleProps> = ({
                 </span>
               )}
             </div>
-            <h4 className="text-sm font-bold text-white">{block.title}</h4>
+            <h4 className="text-sm font-bold text-white">{renderPokerText(block.title, `${block.id}-title`)}</h4>
           </div>
         </div>
 
@@ -163,12 +164,12 @@ export const InteractiveExample: React.FC<InteractiveExampleProps> = ({
       {block.description && (
         <div className="border-b border-slate-800 bg-[#161B22]/50 px-6 py-2.5 text-xs text-slate-300 leading-relaxed flex items-start gap-2">
           <Sparkles className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-          <div>{block.description}</div>
+          <div>{renderPokerText(block.description, `${block.id}-description`)}</div>
         </div>
       )}
 
       {/* Iframe stage container */}
-      <div className="relative w-full bg-[#0B0E14]" style={{ height: heightStyle, minHeight: '380px' }}>
+      <div dir="ltr" data-poker-spatial-boundary="interactive-table" className="relative w-full bg-[#0B0E14]" style={{ height: heightStyle, minHeight: '380px' }}>
         {loading && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#0B0E14] text-slate-400 gap-3">
             <div className="h-7 w-7 animate-spin rounded-full border-2 border-slate-700 border-t-emerald-400" />
@@ -197,7 +198,7 @@ export const InteractiveExample: React.FC<InteractiveExampleProps> = ({
             key={`${safeInteractivePath}-${reloadVersion}`}
             ref={iframeRef}
             src={iframeSource}
-            title={block.title}
+            title={pokerTextToPlainText(block.title)}
             className="w-full h-full border-0"
             sandbox="allow-scripts"
             referrerPolicy="no-referrer"
@@ -216,7 +217,7 @@ export const InteractiveExample: React.FC<InteractiveExampleProps> = ({
           <HelpCircle className="h-4 w-4 text-sky-400 shrink-0 mt-0.5" />
           <div>
             <strong className="text-sky-300 font-semibold">Strategic Rationale: </strong>
-            {block.explanation}
+            {renderPokerText(block.explanation, `${block.id}-explanation`)}
           </div>
         </div>
       )}

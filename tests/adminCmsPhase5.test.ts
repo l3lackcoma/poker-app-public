@@ -171,7 +171,7 @@ async function seedPublishedEnglish(store: MemoryAdminStore): Promise<void> {
 }
 
 test('Admin CMS language selection uses the canonical registry and stable module identity', async () => {
-  assert.deepEqual(LANGUAGE_REGISTRY.map(({ code }) => code), ['en', 'de', 'es', 'fr']);
+  assert.deepEqual(LANGUAGE_REGISTRY.map(({ code }) => code), ['en', 'de', 'es', 'fr', 'fa']);
   const store = new MemoryAdminStore();
   await seedPublishedEnglish(store);
   const german = await revision('de', 1, 'Deutsche Lektion');

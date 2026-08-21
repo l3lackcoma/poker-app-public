@@ -12,6 +12,7 @@ import {
 } from '../../../types';
 import { Lightbulb, AlertTriangle, KeyRound, CheckSquare, Layers, ShieldCheck } from 'lucide-react';
 import { validateImageSource } from '../../../security/contentSecurity';
+import { pokerTextToPlainText, renderPokerText } from '../PokerText';
 
 export function renderInlineMarkdown(text: string): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
@@ -21,14 +22,14 @@ export function renderInlineMarkdown(text: string): React.ReactNode[] {
   for (const match of text.matchAll(tokenPattern)) {
     const index = match.index ?? 0;
     if (index > cursor) {
-      nodes.push(text.slice(cursor, index));
+      nodes.push(...renderPokerText(text.slice(cursor, index), `plain-${index}`));
     }
 
     const token = match[0];
     if (token.startsWith('**')) {
       nodes.push(
         <strong key={`strong-${index}`} className="text-white font-semibold">
-          {token.slice(2, -2)}
+          {renderPokerText(token.slice(2, -2), `strong-${index}`)}
         </strong>
       );
     } else if (token.startsWith('`')) {
@@ -37,13 +38,13 @@ export function renderInlineMarkdown(text: string): React.ReactNode[] {
           key={`code-${index}`}
           className="bg-slate-800 text-sky-300 px-1.5 py-0.5 rounded text-xs font-mono"
         >
-          {token.slice(1, -1)}
+          {renderPokerText(token.slice(1, -1), `code-${index}`)}
         </code>
       );
     } else {
       nodes.push(
         <em key={`em-${index}`} className="italic text-slate-300">
-          {token.slice(1, -1)}
+          {renderPokerText(token.slice(1, -1), `em-${index}`)}
         </em>
       );
     }
@@ -51,7 +52,7 @@ export function renderInlineMarkdown(text: string): React.ReactNode[] {
   }
 
   if (cursor < text.length) {
-    nodes.push(text.slice(cursor));
+    nodes.push(...renderPokerText(text.slice(cursor), `tail-${cursor}`));
   }
   return nodes;
 }
@@ -66,14 +67,14 @@ export const TextBlock: React.FC<{ block: TextBlockData }> = ({ block }) => {
         if (p.startsWith('### ')) {
           return (
             <h3 key={idx} className="text-xl font-bold text-slate-100 mt-6 mb-2 tracking-tight">
-              {p.replace('### ', '')}
+              {renderPokerText(p.replace('### ', ''), `${block.id}-subheading-${idx}`)}
             </h3>
           );
         }
         if (p.startsWith('* ') || p.startsWith('- ')) {
           const items = p.split('\n');
           return (
-            <ul key={idx} className="list-disc list-inside space-y-1.5 pl-2 text-slate-300">
+            <ul key={idx} className="list-disc list-inside space-y-1.5 ps-2 text-slate-300">
               {items.map((item, i) => (
                 <li key={i} className="leading-relaxed">
                   <span>{renderInlineMarkdown(item.replace(/^[*|-]\s+/, ''))}</span>
@@ -95,11 +96,11 @@ export const HeadingBlock: React.FC<{ block: HeadingBlockData }> = ({ block }) =
     return (
       <div className="mt-8 mb-4 border-b border-slate-800/80 pb-4">
         <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-          {block.title}
+          {renderPokerText(block.title, `${block.id}-title`)}
         </h1>
         {block.subtitle && (
           <p className="mt-2 text-sm sm:text-base text-slate-400 font-medium">
-            {block.subtitle}
+            {renderPokerText(block.subtitle, `${block.id}-subtitle`)}
           </p>
         )}
       </div>
@@ -109,18 +110,18 @@ export const HeadingBlock: React.FC<{ block: HeadingBlockData }> = ({ block }) =
     return (
       <div className="mt-6 mb-3">
         <h2 className="text-xl sm:text-2xl font-bold text-slate-100 tracking-tight">
-          {block.title}
+          {renderPokerText(block.title, `${block.id}-title`)}
         </h2>
         {block.subtitle && (
-          <p className="mt-1 text-sm text-slate-400">{block.subtitle}</p>
+          <p className="mt-1 text-sm text-slate-400">{renderPokerText(block.subtitle, `${block.id}-subtitle`)}</p>
         )}
       </div>
     );
   }
   return (
     <div className="mt-5 mb-2">
-      <h3 className="text-lg font-bold text-slate-200">{block.title}</h3>
-      {block.subtitle && <p className="text-xs text-slate-400">{block.subtitle}</p>}
+      <h3 className="text-lg font-bold text-slate-200">{renderPokerText(block.title, `${block.id}-title`)}</h3>
+      {block.subtitle && <p className="text-xs text-slate-400">{renderPokerText(block.subtitle, `${block.id}-subtitle`)}</p>}
     </div>
   );
 };
@@ -133,7 +134,7 @@ export const ImageBlock: React.FC<{ block: ImageBlockData }> = ({ block }) => {
       {safeSource ? (
         <img
           src={safeSource}
-          alt={block.alt}
+          alt={pokerTextToPlainText(block.alt)}
           loading="lazy"
           referrerPolicy="no-referrer"
           className="w-full max-h-[420px] object-cover"
@@ -141,7 +142,7 @@ export const ImageBlock: React.FC<{ block: ImageBlockData }> = ({ block }) => {
       ) : (
         <div
           role="img"
-          aria-label={block.alt || 'Unavailable lesson image'}
+          aria-label={pokerTextToPlainText(block.alt) || 'Unavailable lesson image'}
           className="flex min-h-40 items-center justify-center bg-slate-950 px-4 text-center text-xs text-slate-500"
         >
           Image unavailable: unsafe or invalid source
@@ -149,7 +150,7 @@ export const ImageBlock: React.FC<{ block: ImageBlockData }> = ({ block }) => {
       )}
       {block.caption && (
         <figcaption className="border-t border-slate-800 bg-[#0D1117] px-4 py-2.5 text-center text-xs text-slate-400 italic">
-          {block.caption}
+          {renderPokerText(block.caption, `${block.id}-caption`)}
         </figcaption>
       )}
     </figure>
@@ -164,7 +165,7 @@ export const InfographicBlock: React.FC<{ block: InfographicBlockData }> = ({ bl
       <div className="flex items-center gap-2 mb-4">
         <Layers className="h-4 w-4 text-sky-400" />
         <h4 className="text-sm font-bold uppercase tracking-wider text-sky-300">
-          {block.title}
+          {renderPokerText(block.title, `${block.id}-title`)}
         </h4>
       </div>
 
@@ -172,7 +173,7 @@ export const InfographicBlock: React.FC<{ block: InfographicBlockData }> = ({ bl
         (safeSource ? (
           <img
             src={safeSource}
-            alt={block.alt || block.title}
+            alt={pokerTextToPlainText(block.alt || block.title)}
             loading="lazy"
             referrerPolicy="no-referrer"
             className="mb-4 w-full max-h-[520px] rounded-lg border border-slate-800 bg-slate-950 object-contain"
@@ -180,7 +181,7 @@ export const InfographicBlock: React.FC<{ block: InfographicBlockData }> = ({ bl
         ) : (
           <div
             role="img"
-            aria-label={block.alt || block.title}
+            aria-label={pokerTextToPlainText(block.alt || block.title)}
             className="mb-4 flex min-h-40 items-center justify-center rounded-lg border border-slate-800 bg-slate-950 px-4 text-center text-xs text-slate-500"
           >
             Infographic unavailable: unsafe or invalid source
@@ -188,7 +189,7 @@ export const InfographicBlock: React.FC<{ block: InfographicBlockData }> = ({ bl
         ))}
 
       {block.infographicType === 'hand_ranks' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        <div dir="ltr" data-poker-spatial-boundary="hand-ranks" className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
           {[
             { rank: '1. Royal Flush', cards: 'A♥ K♥ Q♥ J♥ 10♥', desc: 'Unbeatable A-high suited run', tag: 'Best Hand' },
             { rank: '2. Straight Flush', cards: '9♠ 8♠ 7♠ 6♠ 5♠', desc: 'Five consecutive cards of same suit', tag: 'Ultra-Rare' },
@@ -215,7 +216,7 @@ export const InfographicBlock: React.FC<{ block: InfographicBlockData }> = ({ bl
       )}
 
       {block.infographicType === 'positions_table' && (
-        <div className="rounded-lg bg-[#0D1117] p-4 border border-slate-800">
+        <div dir="ltr" data-poker-spatial-boundary="positions" className="rounded-lg bg-[#0D1117] p-4 border border-slate-800">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs">
             <div className="rounded-md bg-rose-950/40 border border-rose-900/60 p-3">
               <div className="font-bold text-rose-400">Early (UTG / EP)</div>
@@ -238,7 +239,7 @@ export const InfographicBlock: React.FC<{ block: InfographicBlockData }> = ({ bl
       )}
 
       {block.infographicType === 'range_chart' && (
-        <div className="rounded-lg bg-[#0D1117] p-4 border border-slate-800">
+        <div dir="ltr" data-poker-spatial-boundary="range-chart" className="rounded-lg bg-[#0D1117] p-4 border border-slate-800">
           <div className="grid grid-cols-5 sm:grid-cols-8 gap-1.5 text-center font-mono text-[11px]">
             {['AA', 'AKs', 'AQs', 'AJs', 'ATs', 'A5s', 'A4s', 'KK', 'KQs', 'KJs', 'QQ', 'QJs', 'JJ', 'TT', '99', '88'].map((combo, idx) => (
               <div
@@ -264,8 +265,8 @@ export const InfographicBlock: React.FC<{ block: InfographicBlockData }> = ({ bl
       )}
 
       {block.infographicType === 'pot_odds_matrix' && (
-        <div className="overflow-x-auto rounded-lg border border-slate-800">
-          <table className="w-full text-left text-xs text-slate-300 bg-[#0D1117]">
+        <div dir="ltr" data-poker-spatial-boundary="pot-odds" className="overflow-x-auto rounded-lg border border-slate-800">
+          <table className="w-full text-start text-xs text-slate-300 bg-[#0D1117]">
             <thead className="bg-[#161B22] text-slate-400 uppercase text-[10px] font-bold border-b border-slate-800">
               <tr>
                 <th className="p-2.5">Bet Sizing vs Pot</th>
@@ -287,7 +288,7 @@ export const InfographicBlock: React.FC<{ block: InfographicBlockData }> = ({ bl
       )}
 
       {block.caption && (
-        <div className="mt-2.5 text-center text-xs text-slate-400 italic">{block.caption}</div>
+        <div className="mt-2.5 text-center text-xs text-slate-400 italic">{renderPokerText(block.caption, `${block.id}-caption`)}</div>
       )}
     </div>
   );
@@ -302,13 +303,13 @@ export const PokerTipBlock: React.FC<{ block: PokerTipBlockData }> = ({ block })
         </div>
         <div>
           <h4 className="text-sm font-bold uppercase tracking-wider text-emerald-400">
-            {block.title || 'Pro Strategy Tip'}
+            {block.title ? renderPokerText(block.title, `${block.id}-title`) : 'Pro Strategy Tip'}
           </h4>
           <p className="mt-1.5 text-sm sm:text-base text-slate-200 leading-relaxed font-medium">
-            {block.tip}
+            {renderPokerText(block.tip, `${block.id}-tip`)}
           </p>
           {block.authorNote && (
-            <p className="mt-2 text-xs text-emerald-300/80 italic">— {block.authorNote}</p>
+            <p className="mt-2 text-xs text-emerald-300/80 italic">— {renderPokerText(block.authorNote, `${block.id}-author`)}</p>
           )}
         </div>
       </div>
@@ -325,10 +326,10 @@ export const WarningBlock: React.FC<{ block: WarningBlockData }> = ({ block }) =
         </div>
         <div>
           <h4 className="text-sm font-bold uppercase tracking-wider text-rose-400">
-            {block.title || 'Common Pitfall Warning'}
+            {block.title ? renderPokerText(block.title, `${block.id}-title`) : 'Common Pitfall Warning'}
           </h4>
           <p className="mt-1.5 text-sm sm:text-base text-slate-200 leading-relaxed font-medium">
-            {block.message}
+            {renderPokerText(block.message, `${block.id}-message`)}
           </p>
         </div>
       </div>
@@ -345,7 +346,7 @@ export const KeyConceptBlock: React.FC<{ block: KeyConceptBlockData }> = ({ bloc
         </div>
         <div>
           <h4 className="text-sm font-bold uppercase tracking-wider text-sky-300">
-            {block.concept}
+            {renderPokerText(block.concept, `${block.id}-concept`)}
           </h4>
           <p className="mt-1.5 text-sm sm:text-base text-slate-200 leading-relaxed"
           >
@@ -363,7 +364,7 @@ export const SummaryBlock: React.FC<{ block: SummaryBlockData }> = ({ block }) =
       <div className="flex items-center gap-2 mb-4 border-b border-slate-800 pb-3">
         <ShieldCheck className="h-5 w-5 text-indigo-400" />
         <h4 className="text-base font-bold text-indigo-200">
-          {block.title || 'Module Key Takeaways'}
+          {block.title ? renderPokerText(block.title, `${block.id}-title`) : 'Module Key Takeaways'}
         </h4>
       </div>
       <ul className="space-y-2.5">

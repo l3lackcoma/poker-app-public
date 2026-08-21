@@ -45,8 +45,8 @@ function assertInvalid(value: unknown, expectedPath?: string): void {
   }
 }
 
-test('canonical registry contains the four existing supported languages', () => {
-  assert.deepEqual(SUPPORTED_LANGUAGE_CODES, ['en', 'de', 'es', 'fr']);
+test('canonical registry contains all supported languages', () => {
+  assert.deepEqual(SUPPORTED_LANGUAGE_CODES, ['en', 'de', 'es', 'fr', 'fa']);
   assert.deepEqual(
     LANGUAGE_REGISTRY.map(({ code }) => code),
     SUPPORTED_LANGUAGE_CODES

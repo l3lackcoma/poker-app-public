@@ -378,7 +378,7 @@ function addBatchChecks(items: ValidatedImportItem[], issues: ImportIssue[]): vo
       if (translation === source) continue;
       for (const warning of compareTranslationAlignment(source.module, translation.module)) {
         issues.push(
-          issue('WARNING', `translation-${warning.code}`, translation.file, warning.message, {
+          issue(warning.severity === 'error' ? 'ERROR' : 'WARNING', `translation-${warning.code}`, translation.file, warning.message, {
             moduleId,
             language: translation.module.language,
             blockId: warning.blockId,

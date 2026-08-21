@@ -15,6 +15,7 @@ import { useCourse } from '../context/CourseContext';
 import { useLanguage } from '../context/LanguageContext';
 import { ModuleSidebar } from '../components/module/ModuleSidebar';
 import { ModuleRenderer } from '../components/module/ModuleRenderer';
+import { renderPokerText } from '../components/module/PokerText';
 import { ModuleData, ModuleStatus } from '../types';
 import { ContentRepositoryError } from '../services/courseReadRepository';
 
@@ -185,12 +186,12 @@ export const ModuleViewerPage: React.FC<ModuleViewerPageProps> = ({
 
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-[11px] text-slate-400 font-medium uppercase tracking-wider">
-                <span className="text-emerald-400 font-semibold">{course?.title}</span>
+                <span className="text-emerald-400 font-semibold">{course?.title ? renderPokerText(course.title, `${course?.id ?? 'course'}-breadcrumb`) : null}</span>
                 <span>•</span>
                 <span>Lesson {String(moduleData.moduleNumber).padStart(2, '0')} of {course?.totalModules}</span>
               </div>
               <h1 className="text-sm sm:text-base font-bold text-white truncate max-w-xl">
-                {moduleData.title}
+                {renderPokerText(moduleData.title, `${moduleData.id}-viewer-title`)}
               </h1>
             </div>
           </div>
@@ -259,10 +260,10 @@ export const ModuleViewerPage: React.FC<ModuleViewerPageProps> = ({
             </div>
 
             <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-              {moduleData.title}
+              {renderPokerText(moduleData.title, `${moduleData.id}-mobile-title`)}
             </h1>
             <p className="mt-3 text-base sm:text-lg text-slate-300 font-normal leading-relaxed">
-              {moduleData.description}
+              {renderPokerText(moduleData.description, `${moduleData.id}-viewer-description`)}
             </p>
           </div>
 
@@ -281,7 +282,7 @@ export const ModuleViewerPage: React.FC<ModuleViewerPageProps> = ({
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span>
-                  {t.moduleViewer.previous}: #{prevMod.moduleNumber} {prevMod.title}
+                  {t.moduleViewer.previous}: #{prevMod.moduleNumber} {renderPokerText(prevMod.title, `${prevMod.id}-previous-title`)}
                 </span>
               </button>
             ) : (

@@ -298,6 +298,41 @@ test('translation block alignment differences remain warnings, not errors', (con
   assert.ok([...codes(report)].some((code) => code.startsWith('translation-')));
 });
 
+test('translation batch validation enforces semantic poker-token parity by stable block ID', (context) => {
+  const workspace = createWorkspace(context);
+  const englishModule = moduleFixture({
+    blocks: [
+      { id: 'text-01', order: 1, type: 'text', content: 'Play {POKER:BTN} against {POKER:BB}.' },
+    ],
+  });
+  const frenchModule = moduleFixture({
+    language: 'fr',
+    slug: 'module-fictif',
+    title: 'Titre fictif',
+    description: 'Description fictive',
+    blocks: [
+      { id: 'text-01', order: 1, type: 'text', content: 'Jouez {POKER:BTN} contre {POKER:BB}.' },
+    ],
+  });
+  const english = writeModule(workspace, englishModule);
+  const french = writeModule(workspace, frenchModule);
+  const manifest = path.join(workspace.contentRoot, 'batches', 'token-parity.json');
+  writeJson(manifest, {
+    schemaVersion: 1,
+    batchName: 'token-parity',
+    files: [portableRelative(path.dirname(manifest), english), portableRelative(path.dirname(manifest), french)],
+  });
+
+  assert.equal(validate(workspace, manifest).summary.errors, 0);
+  writeJson(french, {
+    ...frenchModule,
+    blocks: [{ id: 'text-01', order: 1, type: 'text', content: 'Jouez {POKER:BTN}.' }],
+  });
+  const report = validate(workspace, manifest);
+  assert.ok(codes(report).has('translation-poker-token-parity-difference'));
+  assert.ok(report.issues.some(({ severity }) => severity === 'ERROR'));
+});
+
 test('duplicate block IDs and orders are reported with block context', (context) => {
   const workspace = createWorkspace(context);
   const raw = structuredClone(moduleFixture()) as ModuleImportV1;

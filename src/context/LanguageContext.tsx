@@ -1,14 +1,22 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { LanguageCode } from '../types';
 import { TRANSLATIONS, TranslationDictionary } from '../data/translations';
-import { LANGUAGE_REGISTRY } from '../content/languages';
+import {
+  getLanguageDefinition,
+  isSupportedLanguage,
+  LANGUAGE_REGISTRY,
+  type LanguageDefinition,
+  type LanguageDirection,
+} from '../content/languages';
 import { useAuth } from './AuthContext';
 
 interface LanguageContextType {
   language: LanguageCode;
   setLanguage: (lang: LanguageCode) => void;
   t: TranslationDictionary;
-  availableLanguages: ReadonlyArray<{ code: LanguageCode; label: string; flag: string }>;
+  direction: LanguageDirection;
+  languageDefinition: LanguageDefinition;
+  availableLanguages: typeof LANGUAGE_REGISTRY;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -19,13 +27,13 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const { user, updateUserLanguage } = useAuth();
   
   const [language, setLanguageState] = useState<LanguageCode>(() => {
-    const saved = localStorage.getItem('poker_academy_lang_pref') as LanguageCode;
-    return saved && TRANSLATIONS[saved] ? saved : 'en';
+    const saved = localStorage.getItem('poker_academy_lang_pref');
+    return isSupportedLanguage(saved) ? saved : 'en';
   });
 
   // Sync when user changes or loads
   useEffect(() => {
-    if (user?.preferredLanguage && TRANSLATIONS[user.preferredLanguage]) {
+    if (isSupportedLanguage(user?.preferredLanguage)) {
       setLanguageState(user.preferredLanguage);
     }
   }, [user?.preferredLanguage]);
@@ -39,6 +47,12 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const t = TRANSLATIONS[language] || TRANSLATIONS.en;
+  const languageDefinition = getLanguageDefinition(language);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = languageDefinition.direction;
+  }, [language, languageDefinition.direction]);
 
   return (
     <LanguageContext.Provider
@@ -46,6 +60,8 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         language,
         setLanguage,
         t,
+        direction: languageDefinition.direction,
+        languageDefinition,
         availableLanguages: AVAILABLE_LANGUAGES,
       }}
     >

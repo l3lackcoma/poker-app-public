@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, useLocation, Outlet, Navigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { CourseId } from '../types';
-import { isSupportedLanguage } from '../content/languages';
+import { getLanguageDefinition, isSupportedLanguage } from '../content/languages';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
 import { AuthModal } from '../components/auth/AuthModal';
@@ -12,7 +12,7 @@ export const LanguageLayout: React.FC = () => {
   const { lang } = useParams<{ lang: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, direction } = useLanguage();
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
   useEffect(() => {
@@ -25,6 +25,7 @@ export const LanguageLayout: React.FC = () => {
 
   // Validate language param
   const isValidLang = isSupportedLanguage(lang);
+  const routeDirection = isValidLang ? getLanguageDefinition(lang).direction : direction;
 
   // Sync route lang param with LanguageContext
   useEffect(() => {
@@ -78,7 +79,12 @@ export const LanguageLayout: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0B0E14] text-slate-300 font-sans antialiased selection:bg-emerald-500 selection:text-slate-900">
+    <div
+      lang={lang}
+      dir={routeDirection}
+      data-language-direction={routeDirection}
+      className="flex min-h-screen flex-col bg-[#0B0E14] text-start text-slate-300 font-sans antialiased selection:bg-emerald-500 selection:text-slate-900"
+    >
       <Navbar
         currentView={currentView}
         onNavigate={handleNavigate}

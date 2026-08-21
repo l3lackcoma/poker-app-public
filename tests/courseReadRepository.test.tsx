@@ -196,12 +196,12 @@ test('getModule reads only the stable base and selected published language revis
   assert.ok(source.readPaths.every((path) => !/\/translations\/de$/.test(path)));
 });
 
-test('missing language is a controlled repository error', async () => {
+test('missing Persian curriculum is unavailable and never falls back to English', async () => {
   const source = populatedSource();
   const repository = createCourseReadRepository({ mode: 'live', source });
 
   await assert.rejects(
-    repository.getModule('beginner-07', 'fr'),
+    repository.getModule('beginner-07', 'fa'),
     (error: unknown) =>
       error instanceof ContentRepositoryError && error.code === 'missing-language'
   );

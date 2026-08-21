@@ -114,7 +114,11 @@ export interface TranslationDictionary {
   };
 }
 
-export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
+// UI dictionaries may arrive independently from canonical language support.
+// Missing UI strings fall back to English; curriculum retrieval never does.
+export const TRANSLATIONS: Partial<Record<LanguageCode, TranslationDictionary>> & {
+  en: TranslationDictionary;
+} = {
   en: {
     appName: 'Poker Academy',
     tagline: 'Professional Poker Education & Interactive Strategy Training',

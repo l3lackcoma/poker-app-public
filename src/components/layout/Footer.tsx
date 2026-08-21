@@ -40,7 +40,7 @@ export const Footer: React.FC<{ onNavigate: (view: string, params?: Record<strin
               <li>
                 <button
                   onClick={() => onNavigate('course', { courseId: 'beginner' })}
-                  className="hover:text-emerald-400 transition-colors text-left"
+                  className="hover:text-emerald-400 transition-colors text-start"
                 >
                   Beginner Fundamentals (18 Modules)
                 </button>
@@ -48,7 +48,7 @@ export const Footer: React.FC<{ onNavigate: (view: string, params?: Record<strin
               <li>
                 <button
                   onClick={() => onNavigate('course', { courseId: 'advanced' })}
-                  className="hover:text-indigo-400 transition-colors text-left"
+                  className="hover:text-indigo-400 transition-colors text-start"
                 >
                   Advanced GTO & Exploits (33 Modules)
                 </button>
@@ -56,7 +56,7 @@ export const Footer: React.FC<{ onNavigate: (view: string, params?: Record<strin
               <li>
                 <button
                   onClick={() => onNavigate('module', { moduleId: 'beginner-01' })}
-                  className="hover:text-white transition-colors text-left"
+                  className="hover:text-white transition-colors text-start"
                 >
                   Hand Hierarchy & Showdowns
                 </button>
@@ -64,7 +64,7 @@ export const Footer: React.FC<{ onNavigate: (view: string, params?: Record<strin
               <li>
                 <button
                   onClick={() => onNavigate('module', { moduleId: 'beginner-03' })}
-                  className="hover:text-white transition-colors text-left"
+                  className="hover:text-white transition-colors text-start"
                 >
                   Table Position & Button Play
                 </button>

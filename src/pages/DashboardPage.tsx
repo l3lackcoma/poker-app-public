@@ -17,6 +17,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { CourseCard } from '../components/course/CourseCard';
 import { ModuleSummary } from '../types';
+import { renderPokerText } from '../components/module/PokerText';
 
 interface DashboardPageProps {
   onNavigate: (view: string, params?: Record<string, string>) => void;
@@ -134,10 +135,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onOpen
               </span>
             </div>
             <h2 className="text-xl font-bold text-white truncate">
-              {continueModule.title}
+              {renderPokerText(continueModule.title, `${continueModule.id}-continue-title`)}
             </h2>
             <p className="text-xs text-slate-300 line-clamp-1">
-              {continueModule.description}
+              {renderPokerText(continueModule.description, `${continueModule.id}-continue-description`)}
             </p>
           </div>
 
@@ -196,13 +197,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onOpen
 
           {/* Search bar */}
           <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+            <Search className="absolute start-3 top-2.5 h-4 w-4 text-slate-500" />
             <input
               type="text"
               placeholder="Search lessons..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2 ps-9 pe-3 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
             />
           </div>
         </div>
@@ -252,7 +253,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onOpen
         </div>
 
         {/* Module Rows */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[480px] overflow-y-auto pr-1">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[480px] overflow-y-auto pe-1">
           {filteredModules.length === 0 ? (
             <div className="col-span-2 py-8 text-center text-xs text-slate-500">
               No modules match your criteria.
@@ -281,7 +282,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate, onOpen
                       {String(m.moduleNumber).padStart(2, '0')}
                     </span>
                     <div className="min-w-0">
-                      <div className="font-bold text-slate-200 truncate">{m.title}</div>
+                      <div className="font-bold text-slate-200 truncate">{renderPokerText(m.title, `${m.id}-search-title`)}</div>
                       <div className="text-[11px] text-slate-400">
                         {m.courseId === 'beginner' ? 'Beginner' : 'Advanced'} • {m.estimatedMinutes}m
                       </div>

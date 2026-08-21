@@ -1,4 +1,5 @@
 import type { ContentBlock, ModuleImportV1 } from './schemas';
+import { comparePokerTokenParity } from './pokerTerminology';
 
 export const APPROXIMATE_DOCUMENT_WARNING_BYTES = 700 * 1024;
 export const APPROXIMATE_DOCUMENT_ERROR_BYTES = 900 * 1024;
@@ -62,10 +63,11 @@ export type TranslationAlignmentWarningCode =
   | 'missing-block-id'
   | 'extra-block-id'
   | 'block-type-difference'
-  | 'block-order-difference';
+  | 'block-order-difference'
+  | 'poker-token-parity-difference';
 
 export interface TranslationAlignmentWarning {
-  severity: 'warning';
+  severity: 'warning' | 'error';
   code: TranslationAlignmentWarningCode;
   blockId?: string;
   message: string;
@@ -107,6 +109,18 @@ export function compareTranslationAlignment(
         code: 'block-type-difference',
         blockId: sourceBlock.id,
         message: `Block "${sourceBlock.id}" changes type from ${sourceBlock.type} to ${translatedBlock.type}`,
+      });
+      continue;
+    }
+
+    for (const difference of comparePokerTokenParity(sourceBlock, translatedBlock)) {
+      warnings.push({
+        severity: 'error',
+        code: 'poker-token-parity-difference',
+        blockId: sourceBlock.id,
+        message:
+          `Block "${sourceBlock.id}" must preserve {POKER:${difference.termId}} token count ` +
+          `(source ${difference.sourceCount}, translation ${difference.translationCount})`,
       });
     }
   }

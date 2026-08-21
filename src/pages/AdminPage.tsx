@@ -9,6 +9,7 @@ import type { BlockType, ContentBlock, ModuleData } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { useCourse } from '../context/CourseContext';
 import { ModuleRenderer } from '../components/module/ModuleRenderer';
+import { renderPokerText } from '../components/module/PokerText';
 import { adminCourseRepository } from '../services/adminCourseRepository';
 import {
   AdminCmsError,
@@ -41,7 +42,7 @@ interface AdminPageProps {
 }
 
 type SaveStatus = 'idle' | 'loading' | 'saving' | 'success' | 'error';
-const INPUT = 'w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none';
+const INPUT = 'w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-start text-xs text-white focus:border-emerald-500 focus:outline-none';
 const LABEL = 'mb-1 block text-[11px] font-semibold text-slate-400';
 const STATUS_LABELS: Record<AdminTranslationStatus, string> = {
   UNTRANSLATED: 'Untranslated', DRAFT: 'Draft', PUBLISHED: 'Published',
@@ -324,8 +325,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
           </div>
           <div className="max-h-[700px] space-y-1.5 overflow-y-auto rounded-xl border border-slate-800 bg-[#161B22] p-2">
             {filteredModules.map((module) => (
-              <button key={module.id} onClick={() => handleSelectModule(module.id)} className={`w-full rounded-lg p-2.5 text-left text-xs ${selectedModuleId === module.id ? 'border border-emerald-500/40 bg-emerald-500/10 text-emerald-300' : 'text-slate-300 hover:bg-[#0D1117]'}`}>
-                <div className="flex items-center justify-between gap-2"><span className="min-w-0 truncate font-semibold"><span className="mr-2 font-mono text-slate-500">{String(module.moduleNumber).padStart(2, '0')}</span>{module.title}</span><span className={`shrink-0 rounded border px-1.5 py-0.5 text-[9px] font-bold uppercase ${statusClass(module.status)}`}>{STATUS_LABELS[module.status]}</span></div>
+              <button key={module.id} onClick={() => handleSelectModule(module.id)} className={`w-full rounded-lg p-2.5 text-start text-xs ${selectedModuleId === module.id ? 'border border-emerald-500/40 bg-emerald-500/10 text-emerald-300' : 'text-slate-300 hover:bg-[#0D1117]'}`}>
+                <div className="flex items-center justify-between gap-2"><span className="min-w-0 truncate font-semibold"><span className="me-2 font-mono text-slate-500">{String(module.moduleNumber).padStart(2, '0')}</span>{renderPokerText(module.title, `${module.id}-admin-title`)}</span><span className={`shrink-0 rounded border px-1.5 py-0.5 text-[9px] font-bold uppercase ${statusClass(module.status)}`}>{STATUS_LABELS[module.status]}</span></div>
                 <div className="mt-1 font-mono text-[10px] text-slate-500">{module.id}</div>
               </button>
             ))}
@@ -344,8 +345,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
             {validationIssues.length > 0 && <ul className="mt-3 space-y-1 rounded-lg border border-rose-900/60 bg-rose-950/30 p-3 text-[11px] text-rose-300">{validationIssues.map((issue, index) => <li key={`${issue.path}-${index}`}><span className="font-mono text-rose-200">{issue.path || 'module'}{issue.blockId ? ` (${issue.blockId})` : ''}:</span> {issue.message}</li>)}</ul>}
             {saveStatus === 'loading' && <div className="p-10 text-center text-sm text-slate-400">Loading selected translation…</div>}
 
-            {editor && baseBuffer && saveStatus !== 'loading' && <div className="mt-6 space-y-6">
-              <section className="space-y-3 rounded-xl border border-slate-800 bg-[#0D1117] p-4">
+            {editor && baseBuffer && saveStatus !== 'loading' && <div lang={language} dir={selectedLanguage.direction} className="mt-6 space-y-6 text-start">
+              <section dir="ltr" className="space-y-3 rounded-xl border border-slate-800 bg-[#0D1117] p-4 text-start">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">Stable Module Metadata</h3>
                 <div className="grid gap-3 sm:grid-cols-3">
                   <label><span className={LABEL}>Stable ID</span><input value={baseBuffer.id} readOnly className={`${INPUT} text-slate-500`} /></label>
@@ -386,7 +387,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
                 {contentBuffer.blocks.map((block, index) => <article key={block.id} className="space-y-3 rounded-xl border border-slate-800 bg-slate-950 p-4">
                   <div className="flex items-center justify-between border-b border-slate-800 pb-2">
                     <div className="flex items-center gap-2"><span className="font-mono text-xs text-slate-500">#{index + 1}</span><span className="rounded bg-slate-800 px-2 py-0.5 text-[11px] font-bold uppercase text-slate-300">{block.type}</span><span className="font-mono text-[9px] text-slate-600">{block.id}</span></div>
-                    <div className="flex items-center gap-1"><button onClick={() => setContentBuffer({ ...contentBuffer, blocks: moveEditorBlock(contentBuffer.blocks, index, 'up') })} disabled={index === 0} className="p-1 text-slate-400 disabled:opacity-30"><ChevronUp className="h-4 w-4" /></button><button onClick={() => setContentBuffer({ ...contentBuffer, blocks: moveEditorBlock(contentBuffer.blocks, index, 'down') })} disabled={index === contentBuffer.blocks.length - 1} className="p-1 text-slate-400 disabled:opacity-30"><ChevronDown className="h-4 w-4" /></button><button onClick={() => setContentBuffer({ ...contentBuffer, blocks: deleteEditorBlock(contentBuffer.blocks, index) })} className="ml-2 p-1 text-rose-400"><Trash2 className="h-4 w-4" /></button></div>
+                    <div className="flex items-center gap-1"><button onClick={() => setContentBuffer({ ...contentBuffer, blocks: moveEditorBlock(contentBuffer.blocks, index, 'up') })} disabled={index === 0} className="p-1 text-slate-400 disabled:opacity-30"><ChevronUp className="h-4 w-4" /></button><button onClick={() => setContentBuffer({ ...contentBuffer, blocks: moveEditorBlock(contentBuffer.blocks, index, 'down') })} disabled={index === contentBuffer.blocks.length - 1} className="p-1 text-slate-400 disabled:opacity-30"><ChevronDown className="h-4 w-4" /></button><button onClick={() => setContentBuffer({ ...contentBuffer, blocks: deleteEditorBlock(contentBuffer.blocks, index) })} className="ms-2 p-1 text-rose-400"><Trash2 className="h-4 w-4" /></button></div>
                   </div>
                   {block.type === 'heading' && <div className="grid gap-2 sm:grid-cols-3"><label><span className={LABEL}>Level</span><select value={block.level} onChange={(e) => updateBlock(index, { level: Number(e.target.value) })} className={INPUT}><option value={1}>H1</option><option value={2}>H2</option><option value={3}>H3</option></select></label><label><span className={LABEL}>Title</span><input value={block.title} onChange={(e) => updateBlock(index, { title: e.target.value })} className={INPUT} /></label><label><span className={LABEL}>Subtitle</span><input value={block.subtitle ?? ''} onChange={(e) => updateBlock(index, { subtitle: e.target.value || undefined })} className={INPUT} /></label></div>}
                   {block.type === 'text' && <label><span className={LABEL}>Text Content</span><textarea rows={5} value={block.content} onChange={(e) => updateBlock(index, { content: e.target.value })} className={INPUT} /></label>}
@@ -405,7 +406,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
         </main>
       </div>
 
-      {previewModule && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"><div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-700 bg-slate-950 p-6 shadow-2xl sm:p-8"><div className="mb-6 flex items-center justify-between border-b border-slate-800 pb-4"><div><h3 className="text-lg font-bold text-white">Draft Preview: {previewModule.title}</h3><p className="text-[11px] text-amber-300">Admin-only local editor buffer — nothing was written or published.</p></div><button onClick={() => setPreviewModule(null)} className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-200">Close Preview</button></div><ModuleRenderer module={previewModule} /></div></div>}
+      {previewModule && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"><div lang={language} dir={selectedLanguage.direction} className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-700 bg-slate-950 p-6 text-start shadow-2xl sm:p-8"><div className="mb-6 flex items-center justify-between border-b border-slate-800 pb-4"><div><h3 className="text-lg font-bold text-white">Draft Preview: {renderPokerText(previewModule.title, `${previewModule.id}-preview-title`)}</h3><p className="text-[11px] text-amber-300">Admin-only local editor buffer — nothing was written or published.</p></div><button onClick={() => setPreviewModule(null)} className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-200">Close Preview</button></div><ModuleRenderer module={previewModule} /></div></div>}
     </div>
   );
 };

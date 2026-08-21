@@ -5,14 +5,16 @@
  * language can be added without changing module identity.
  */
 export const LANGUAGE_REGISTRY = [
-  { code: 'en', label: 'English', flag: '🇬🇧' },
-  { code: 'de', label: 'Deutsch', flag: '🇩🇪' },
-  { code: 'es', label: 'Español', flag: '🇪🇸' },
-  { code: 'fr', label: 'Français', flag: '🇫🇷' },
+  { code: 'en', label: 'English', flag: '🇬🇧', direction: 'ltr' },
+  { code: 'de', label: 'Deutsch', flag: '🇩🇪', direction: 'ltr' },
+  { code: 'es', label: 'Español', flag: '🇪🇸', direction: 'ltr' },
+  { code: 'fr', label: 'Français', flag: '🇫🇷', direction: 'ltr' },
+  { code: 'fa', label: 'فارسی', flag: '🇮🇷', direction: 'rtl' },
 ] as const;
 
 export type LanguageCode = (typeof LANGUAGE_REGISTRY)[number]['code'];
 export type LanguageDefinition = (typeof LANGUAGE_REGISTRY)[number];
+export type LanguageDirection = LanguageDefinition['direction'];
 
 export const DEFAULT_LANGUAGE: LanguageCode = 'en';
 

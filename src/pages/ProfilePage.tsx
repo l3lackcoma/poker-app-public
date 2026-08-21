@@ -147,7 +147,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
             >
               <span className="text-lg">{lang.flag}</span>
               <span>{lang.label}</span>
-              {language === lang.code && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 ml-auto" />}
+              {language === lang.code && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 ms-auto" />}
             </button>
           ))}
         </div>
@@ -227,7 +227,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
 
           <button
             onClick={handleResetMyProgress}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-900/50 bg-rose-950/30 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-900/40 ml-auto"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-900/50 bg-rose-950/30 px-3 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-900/40 ms-auto"
           >
             <RotateCcw className="h-3.5 w-3.5" /> Reset My Progress
           </button>

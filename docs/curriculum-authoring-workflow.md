@@ -67,7 +67,7 @@ fields are validation errors. Add only the documented fields for each block.
 | `courseId` | `beginner` or `advanced`; it must match `id`. |
 | `moduleNumber` | Integer encoded by `id`, without leading zero in JSON. |
 | `order` | Integer `1`–`18` for Beginner or `1`–`33` for Advanced. Keep it identical across translations. |
-| `language` | `en`, `de`, `es`, or `fr`; it must match the filename. |
+| `language` | `en`, `de`, `es`, `fr`, or `fa`; it must match the filename. Create only translations that actually exist. |
 | `slug` | Lowercase ASCII letters/numbers joined by single hyphens; maximum 160 characters. It may be localized, but must remain URL-safe. |
 | `title` | Localized, non-empty title; maximum 500 characters. |
 | `description` | Localized, non-empty course-list description; maximum 5,000 characters. |
@@ -81,6 +81,12 @@ fields are validation errors. Add only the documented fields for each block.
 
 The Phase 3 batch validator also requires `courseId`, `moduleNumber`, `order`,
 `estimatedMinutes`, `difficulty`, and `access` to match across translations.
+
+Poker terms use exact semantic tokens such as `{POKER:BTN}` and
+`{POKER:THREE_BET}` from `src/content/pokerTerminology.ts`; do not translate a
+token ID or replace it with raw HTML. See
+`docs/localization-and-training-extensibility.md` for terminology policy,
+bidirectional rendering, and source/translation token-parity requirements.
 
 ## Block identity and ordering
 
@@ -395,10 +401,11 @@ inline module content in a batch manifest.
 6. **Validate again.** Run local validation, then manually exercise every added
    interactive through the course UI at its intended dimensions.
 7. **Create translations.** Copy the reviewed source into `de.json`, `es.json`,
-   and/or `fr.json`. Translate localized fields, captions, alternative text,
-   and learner-facing block content. Preserve invariant fields and shared block
-   IDs. Create a batch manifest and validate it to receive cross-language
-   alignment warnings.
+   `fr.json`, and/or `fa.json` only when that translation is real. Translate
+   ordinary prose, captions, alternative text, and learner-facing block
+   content. Preserve invariant fields, shared block IDs, and every semantic
+   poker token exactly. Create a batch manifest and validate it to receive
+   cross-language alignment warnings and token-parity errors.
 8. **Dry-run.** First run the write-capable Phase 4 command without a target or
    `--commit`; this performs local validation only:
 
@@ -444,6 +451,7 @@ guess or reuse a stale revision token.
 - [ ] Every interactive was manually completed through the course UI.
 - [ ] Translation invariant fields match the source module.
 - [ ] Shared translation block IDs/order align, or warnings are explicitly reviewed.
+- [ ] Every semantic poker token is known, well formed, and has source/translation parity.
 - [ ] `expectedRevision` is `null` for new content or matches a fresh plan for updates.
 - [ ] Local file or batch validation reports zero errors.
 - [ ] Approximate revision size is below the error threshold; warnings are reviewed.

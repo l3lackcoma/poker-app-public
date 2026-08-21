@@ -3,6 +3,7 @@ import { CourseData, CourseId } from '../../types';
 import { Spade, Crown, ArrowRight, CheckCircle2, Clock, BookOpen } from 'lucide-react';
 import { useCourse } from '../../context/CourseContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { renderPokerText } from '../module/PokerText';
 
 interface CourseCardProps {
   course: CourseData;
@@ -69,10 +70,10 @@ export const CourseCard: React.FC<CourseCardProps> = ({
 
         {/* Title & Description */}
         <h3 className="text-xl font-bold text-white tracking-tight group-hover:text-slate-100 transition-colors">
-          {course.title}
+          {renderPokerText(course.title, `${course.id}-title`)}
         </h3>
         <p className="mt-2 text-sm text-slate-400 leading-relaxed font-normal">
-          {course.description}
+          {renderPokerText(course.description, `${course.id}-description`)}
         </p>
 
         {/* Progress Bar & Stats */}

@@ -9,10 +9,19 @@ import {
   parseStableModuleId,
 } from './model';
 import { SUPPORTED_LANGUAGE_CODES } from './languages';
+import { pokerTokenValidationMessage } from './pokerTerminology';
 import type { RefinementCtx } from 'zod';
 
 const requiredText = (label: string, maxLength: number) =>
-  z.string().trim().min(1, `${label} must not be empty`).max(maxLength);
+  z
+    .string()
+    .trim()
+    .min(1, `${label} must not be empty`)
+    .max(maxLength)
+    .superRefine((value, context) => {
+      const message = pokerTokenValidationMessage(value);
+      if (message) context.addIssue({ code: 'custom', message });
+    });
 
 const optionalText = (label: string, maxLength: number) =>
   requiredText(label, maxLength).optional();
