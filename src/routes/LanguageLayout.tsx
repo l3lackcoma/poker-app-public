@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, useLocation, Outlet, Navigate } from 'react-router-dom';
-import { useLanguage, AVAILABLE_LANGUAGES } from '../context/LanguageContext';
-import { LanguageCode, CourseId } from '../types';
+import { useLanguage } from '../context/LanguageContext';
+import { CourseId } from '../types';
+import { isSupportedLanguage } from '../content/languages';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
 import { AuthModal } from '../components/auth/AuthModal';
-
-const VALID_LANGS: Set<string> = new Set(['en', 'de', 'es', 'fr']);
 
 export const LanguageLayout: React.FC = () => {
   const { lang } = useParams<{ lang: string }>();
@@ -24,12 +23,12 @@ export const LanguageLayout: React.FC = () => {
   }, [location.pathname, location.state, navigate]);
 
   // Validate language param
-  const isValidLang = lang && VALID_LANGS.has(lang);
+  const isValidLang = isSupportedLanguage(lang);
 
   // Sync route lang param with LanguageContext
   useEffect(() => {
     if (isValidLang && lang !== language) {
-      setLanguage(lang as LanguageCode);
+      setLanguage(lang);
     }
   }, [lang, isValidLang, language, setLanguage]);
 

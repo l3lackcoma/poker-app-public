@@ -18,6 +18,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useCourse } from '../../context/CourseContext';
 import { LanguageCode } from '../../types';
+import { isSupportedLanguage } from '../../content/languages';
 
 interface NavbarProps {
   currentView: string;
@@ -38,7 +39,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
     // Replace the language segment in current pathname
     const segments = location.pathname.split('/');
     // segments[1] is the current lang code e.g. /en/...
-    if (segments.length > 1 && ['en', 'de', 'es', 'fr'].includes(segments[1])) {
+    if (segments.length > 1 && isSupportedLanguage(segments[1])) {
       segments[1] = newLang;
       const newPath = segments.join('/') + location.search + location.hash;
       navigate(newPath);

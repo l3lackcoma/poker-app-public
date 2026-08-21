@@ -17,6 +17,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useCourse } from '../context/CourseContext';
 import { progressService } from '../services/progressService';
 import { LanguageCode } from '../types';
+import { isSupportedLanguage } from '../content/languages';
 
 interface ProfilePageProps {
   onNavigate: (view: string, params?: Record<string, string>) => void;
@@ -34,7 +35,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
   const handleLanguageChange = (newLang: LanguageCode) => {
     setLanguage(newLang);
     const segments = location.pathname.split('/');
-    if (segments.length > 1 && ['en', 'de', 'es', 'fr'].includes(segments[1])) {
+    if (segments.length > 1 && isSupportedLanguage(segments[1])) {
       segments[1] = newLang;
       navigate(segments.join('/') + location.search + location.hash);
     } else {

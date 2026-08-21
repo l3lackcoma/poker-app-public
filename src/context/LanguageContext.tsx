@@ -1,23 +1,19 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { LanguageCode } from '../types';
 import { TRANSLATIONS, TranslationDictionary } from '../data/translations';
+import { LANGUAGE_REGISTRY } from '../content/languages';
 import { useAuth } from './AuthContext';
 
 interface LanguageContextType {
   language: LanguageCode;
   setLanguage: (lang: LanguageCode) => void;
   t: TranslationDictionary;
-  availableLanguages: Array<{ code: LanguageCode; label: string; flag: string }>;
+  availableLanguages: ReadonlyArray<{ code: LanguageCode; label: string; flag: string }>;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-export const AVAILABLE_LANGUAGES: Array<{ code: LanguageCode; label: string; flag: string }> = [
-  { code: 'en', label: 'English', flag: '🇬🇧' },
-  { code: 'de', label: 'Deutsch', flag: '🇩🇪' },
-  { code: 'es', label: 'Español', flag: '🇪🇸' },
-  { code: 'fr', label: 'Français', flag: '🇫🇷' },
-];
+export const AVAILABLE_LANGUAGES = LANGUAGE_REGISTRY;
 
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, updateUserLanguage } = useAuth();

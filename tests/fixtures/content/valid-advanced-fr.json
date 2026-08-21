@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "advanced-33",
+  "courseId": "advanced",
+  "moduleNumber": 33,
+  "order": 33,
+  "language": "fr",
+  "slug": "representative-advanced-module",
+  "title": "Module avancé représentatif",
+  "description": "Contenu fictif utilisé uniquement pour valider le schéma.",
+  "estimatedMinutes": 35,
+  "difficulty": "advanced",
+  "access": "authenticated",
+  "published": false,
+  "tags": ["placeholder"],
+  "expectedRevision": "r_previous-1",
+  "blocks": [
+    {
+      "id": "advanced-heading",
+      "type": "heading",
+      "order": 1,
+      "level": 1,
+      "title": "Titre fictif"
+    },
+    {
+      "id": "advanced-summary",
+      "type": "summary",
+      "order": 2,
+      "bullets": ["Résumé fictif."]
+    }
+  ]
+}

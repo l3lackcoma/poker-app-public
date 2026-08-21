@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "beginner-07",
+  "courseId": "beginner",
+  "moduleNumber": 7,
+  "order": 7,
+  "language": "en",
+  "slug": "representative-module",
+  "title": "Representative Module",
+  "description": "Placeholder content used only to exercise the import schema.",
+  "estimatedMinutes": 20,
+  "difficulty": "beginner",
+  "access": "authenticated",
+  "published": false,
+  "tags": ["placeholder", "schema-test"],
+  "expectedRevision": null,
+  "blocks": [
+    {
+      "id": "heading-one",
+      "type": "heading",
+      "order": 1,
+      "level": 1,
+      "title": "Representative Heading",
+      "subtitle": "Optional placeholder subtitle"
+    },
+    {
+      "id": "text-one",
+      "type": "text",
+      "order": 2,
+      "content": "Representative **formatted** placeholder text."
+    },
+    {
+      "id": "image-one",
+      "type": "image",
+      "order": 3,
+      "src": "/images/beginner/module-07/example.webp",
+      "alt": "Representative placeholder image",
+      "caption": "Optional placeholder caption"
+    },
+    {
+      "id": "infographic-one",
+      "type": "infographic",
+      "order": 4,
+      "infographicType": "custom",
+      "title": "Representative Infographic",
+      "src": "https://cdn.example.com/placeholder-infographic.webp",
+      "alt": "Representative placeholder infographic",
+      "caption": "Optional placeholder caption"
+    },
+    {
+      "id": "interactive-one",
+      "type": "interactive-example",
+      "order": 5,
+      "exampleId": "representative-example",
+      "htmlPath": "/interactive/beginner/module-07/example-name/exercise.html",
+      "title": "Representative Exercise",
+      "description": "Placeholder exercise prompt.",
+      "height": 520,
+      "question": "Representative question?",
+      "scenarioCards": ["As", "Ks"],
+      "tablePosition": "BTN",
+      "explanation": "Representative explanation."
+    },
+    {
+      "id": "tip-one",
+      "type": "poker-tip",
+      "order": 6,
+      "title": "Representative Tip",
+      "tip": "Placeholder tip.",
+      "authorNote": "Placeholder author note"
+    },
+    {
+      "id": "warning-one",
+      "type": "warning",
+      "order": 7,
+      "title": "Representative Warning",
+      "message": "Placeholder warning."
+    },
+    {
+      "id": "concept-one",
+      "type": "key-concept",
+      "order": 8,
+      "concept": "Representative Concept",
+      "takeaway": "Placeholder takeaway."
+    },
+    {
+      "id": "summary-one",
+      "type": "summary",
+      "order": 9,
+      "title": "Representative Summary",
+      "bullets": ["First placeholder takeaway.", "Second placeholder takeaway."]
+    },
+    {
+      "id": "divider-one",
+      "type": "divider",
+      "order": 10,
+      "style": "subtle"
+    }
+  ]
+}

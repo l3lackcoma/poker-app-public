@@ -1,4 +1,4 @@
-import { CourseData, ModuleData } from '../../types';
+import { CourseData, CourseId, ModuleData } from '../../types';
 import { SEED_COURSES } from './courses';
 import { BEGINNER_SEED_MODULES } from './beginnerModules';
 import { ADVANCED_SEED_MODULES } from './advancedModules';
@@ -12,7 +12,7 @@ export const ALL_SEED_MODULES: ModuleData[] = [
   ...ADVANCED_SEED_MODULES,
 ];
 
-export function getSeedModulesByCourse(courseId: 'beginner' | 'advanced'): ModuleData[] {
+export function getSeedModulesByCourse(courseId: CourseId): ModuleData[] {
   return courseId === 'beginner' ? BEGINNER_SEED_MODULES : ADVANCED_SEED_MODULES;
 }
 
