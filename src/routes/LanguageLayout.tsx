@@ -6,6 +6,7 @@ import { isSupportedLanguage } from '../content/languages';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
 import { AuthModal } from '../components/auth/AuthModal';
+import { requestAppNavigation } from '../admin/curriculumEditorState';
 
 export const LanguageLayout: React.FC = () => {
   const { lang } = useParams<{ lang: string }>();
@@ -53,6 +54,7 @@ export const LanguageLayout: React.FC = () => {
 
   // Standardized router-backed navigation handler
   const handleNavigate = (view: string, params?: Record<string, string>) => {
+    if (!requestAppNavigation()) return;
     const activeLang = lang || language || 'en';
     if (view === 'landing' || view === 'home') {
       navigate(`/${activeLang}`);

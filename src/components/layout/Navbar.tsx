@@ -19,6 +19,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useCourse } from '../../context/CourseContext';
 import { LanguageCode } from '../../types';
 import { isSupportedLanguage } from '../../content/languages';
+import { requestAppNavigation } from '../../admin/curriculumEditorState';
 
 interface NavbarProps {
   currentView: string;
@@ -272,6 +273,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
                         </div>
                         <button
                           onClick={() => {
+                            if (!requestAppNavigation()) return;
                             loginAsDemoStudent();
                             setUserMenuOpen(false);
                           }}
@@ -282,6 +284,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
                         </button>
                         <button
                           onClick={() => {
+                            if (!requestAppNavigation()) return;
                             loginAsDemoAdmin();
                             setUserMenuOpen(false);
                           }}
@@ -296,6 +299,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
                     <div className="border-t border-slate-800 mt-2 pt-1">
                       <button
                         onClick={() => {
+                          if (!requestAppNavigation()) return;
                           setUserMenuOpen(false);
                           logout();
                         }}

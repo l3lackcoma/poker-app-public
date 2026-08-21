@@ -6,7 +6,6 @@ import {
   ModuleStatus,
   UserLearningState,
   CourseSettings,
-  ContentBlock,
   ModuleSummary,
 } from '../types';
 import { courseRepository } from '../services/courseRepository';
@@ -29,9 +28,6 @@ interface CourseContextType {
   markModuleStatus: (moduleId: string, status: ModuleStatus) => Promise<void>;
   toggleModuleBookmark: (moduleId: string) => Promise<void>;
   updateCourseSettings: (newSettings: CourseSettings) => Promise<void>;
-  updateModuleContentBlocks: (moduleId: string, blocks: ContentBlock[]) => Promise<void>;
-  addNewModule: (module: ModuleData) => Promise<void>;
-  updateModuleMeta: (moduleId: string, updates: Partial<ModuleData>) => Promise<void>;
   getNextModule: (currentModuleId: string) => ModuleSummary | null;
   getPreviousModule: (currentModuleId: string) => ModuleSummary | null;
   getCourseProgressStats: (courseId: CourseId) => { completed: number; total: number; percentage: number };
@@ -211,97 +207,6 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setSettings(newSettings);
   };
 
-  const updateModuleContentBlocks = async (moduleId: string, blocks: ContentBlock[]) => {
-    const target = await loadModule(moduleId);
-    if (!target) {
-      throw new Error(`Module with ID ${moduleId} not found`);
-    }
-    const updatedModule: ModuleData = {
-      ...target,
-      blocks: blocks.map((b, idx) => ({ ...b, order: idx + 1 })),
-    };
-
-    // 1. Await persistence first (Firestore is source of truth)
-    await courseRepository.saveModule(updatedModule);
-
-    // 2. Only after confirmed success, update canonical React state
-  };
-
-  const updateModuleMeta = async (moduleId: string, updates: Partial<ModuleData>) => {
-    const target = await loadModule(moduleId);
-    if (!target) {
-      throw new Error(`Module with ID ${moduleId} not found`);
-    }
-    const isPub =
-      updates.published !== undefined
-        ? updates.published
-        : updates.isPublished !== undefined
-        ? updates.isPublished
-        : target.published ?? target.isPublished ?? true;
-
-    const updatedModule: ModuleData = {
-      ...target,
-      ...updates,
-      published: isPub,
-      isPublished: isPub,
-    };
-
-    // 1. Await persistence first (Firestore is source of truth)
-    await courseRepository.saveModule(updatedModule);
-
-    // 2. Only after confirmed success, update canonical React state
-    setModules((current) =>
-      current.map((summary) =>
-        summary.id === moduleId
-          ? {
-              ...summary,
-              title: updatedModule.title,
-              description: updatedModule.description,
-              estimatedMinutes: updatedModule.estimatedMinutes,
-              difficulty:
-                updatedModule.difficulty === 'intermediate' ||
-                updatedModule.difficulty === 'advanced'
-                  ? updatedModule.difficulty
-                  : 'beginner',
-              published: updatedModule.published === true,
-              isPublished: updatedModule.published === true,
-            }
-          : summary
-      )
-    );
-  };
-
-  const addNewModule = async (newMod: ModuleData) => {
-    // 1. Await persistence first (Firestore is source of truth)
-    await courseRepository.saveModule(newMod);
-
-    // 2. Only after confirmed success, update canonical React state
-    setModules((current) => [
-      ...current,
-      {
-        id: newMod.id,
-        courseId: newMod.courseId,
-        moduleNumber: newMod.moduleNumber,
-        order: newMod.order,
-        estimatedMinutes: newMod.estimatedMinutes,
-        difficulty:
-          newMod.difficulty === 'intermediate' || newMod.difficulty === 'advanced'
-            ? newMod.difficulty
-            : 'beginner',
-        access: newMod.access ?? 'authenticated',
-        language,
-        title: newMod.title,
-        description: newMod.description,
-        slug: newMod.slug ?? newMod.id,
-        publishedRevisionId: null,
-        published: newMod.published === true,
-        isPublished: newMod.published === true,
-        hasInteractive: newMod.blocks.some((block) => block.type === 'interactive-example'),
-        translationStatus: newMod.published === true ? 'published' : 'missing',
-      },
-    ]);
-  };
-
   const getNextModule = useCallback(
     (currentModuleId: string): ModuleSummary | null => {
       const current = getModuleById(currentModuleId);
@@ -362,9 +267,6 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         markModuleStatus,
         toggleModuleBookmark,
         updateCourseSettings,
-        updateModuleContentBlocks,
-        addNewModule,
-        updateModuleMeta,
         getNextModule,
         getPreviousModule,
         getCourseProgressStats,

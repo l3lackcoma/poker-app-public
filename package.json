@@ -7,7 +7,7 @@
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "tsx --test tests/contentSecurity.test.tsx tests/contentSchemas.test.ts tests/courseReadRepository.test.tsx tests/contentImportPhase3.test.ts tests/contentImportPhase4.test.ts",
+    "test": "tsx --test tests/contentSecurity.test.tsx tests/contentSchemas.test.ts tests/courseReadRepository.test.tsx tests/contentImportPhase3.test.ts tests/contentImportPhase4.test.ts tests/adminCmsPhase5.test.ts",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "lint:content": "tsc -p tsconfig.content.json",
