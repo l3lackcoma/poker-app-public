@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "beginner-02",
+  "courseId": "beginner",
+  "moduleNumber": 2,
+  "order": 2,
+  "language": "en",
+  "slug": "poker-hand-rankings-reading-hands",
+  "title": "Poker Hand Rankings & Reading Hands",
+  "description": "Covers Five-card rule, High card, One pair, Two pair, Three of a kind, Straight, and related applications.",
+  "estimatedMinutes": 20,
+  "difficulty": "beginner",
+  "access": "authenticated",
+  "published": false,
+  "tags": [
+    "Learn the Game",
+    "Five-card rule",
+    "High card",
+    "One pair"
+  ],
+  "expectedRevision": null,
+  "blocks": [
+    {
+      "id": "heading-01",
+      "order": 1,
+      "type": "heading",
+      "level": 1,
+      "title": "Poker Hand Rankings & Reading Hands",
+      "subtitle": "Module 02 of 95 • Phase 1 — Learn the Game"
+    },
+    {
+      "id": "text-02-approved-scope",
+      "order": 2,
+      "type": "text",
+      "content": "### Approved curriculum scope\n- Five-card rule\n- High card\n- One pair\n- Two pair\n- Three of a kind\n- Straight\n- Flush\n- Full house\n- Four of a kind\n- Straight flush\n- Royal flush\n- Kickers\n- Ties\n- Split pots\n- Playing the board\n- Counterfeiting\n- Best five-card hand\n- Who-wins exercises\n\nThis is an authoring outline, not the final production lesson."
+    },
+    {
+      "id": "interactive-03-hand-rankings",
+      "order": 3,
+      "type": "interactive-example",
+      "exampleId": "ex-hand-ranks-01",
+      "htmlPath": "/interactive/beginner/module-02/hand-rankings/index.html",
+      "title": "Interactive Hand Evaluation Exercise",
+      "description": "Practice identifying the winning five-card showdown after learning the ranking hierarchy and best-five-card rule.",
+      "height": 620
+    },
+    {
+      "id": "summary-99-production",
+      "order": 99,
+      "type": "summary",
+      "title": "Production target",
+      "bullets": [
+        "Explain the strategic reason behind decisions.",
+        "Use practical examples and visuals only when they materially improve understanding.",
+        "Build only on prerequisites already introduced in earlier modules."
+      ]
+    }
+  ]
+}

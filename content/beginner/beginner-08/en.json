@@ -5,14 +5,19 @@
   "moduleNumber": 8,
   "order": 8,
   "language": "en",
-  "slug": "playing-the-flop-dry-vs-wet-textures",
-  "title": "Playing the Flop: Dry vs. Wet Textures",
-  "description": "Board texture analysis: rainbow paired boards vs connected monotone boards.",
-  "estimatedMinutes": 25,
+  "slug": "introduction-to-3-betting",
+  "title": "Introduction to 3-Betting",
+  "description": "Covers Definition of 3-bet, Value 3-bets, Bluff 3-bets, 3-bet sizing, Position, Facing a 3-bet, and related applications.",
+  "estimatedMinutes": 20,
   "difficulty": "beginner",
   "access": "authenticated",
   "published": false,
-  "tags": ["Fundamentals", "Beginner Strategy", "Flop", "Board Texture"],
+  "tags": [
+    "Preflop Foundations",
+    "Definition of 3-bet",
+    "Value 3-bets",
+    "Bluff 3-bets"
+  ],
   "expectedRevision": null,
   "blocks": [
     {
@@ -20,23 +25,25 @@
       "order": 1,
       "type": "heading",
       "level": 1,
-      "title": "Playing the Flop: Dry vs. Wet Textures"
+      "title": "Introduction to 3-Betting",
+      "subtitle": "Module 08 of 95 • Phase 2 — Preflop Foundations"
     },
     {
-      "id": "text-02-overview",
+      "id": "text-02-approved-scope",
       "order": 2,
       "type": "text",
-      "content": "This draft module is the Phase E integration target because students have already learned hand rankings, action flow, position, starting hands, pot odds, implied odds, and bet sizing before reaching Module 8."
+      "content": "### Approved curriculum scope\n- Definition of 3-bet\n- Value 3-bets\n- Bluff 3-bets\n- 3-bet sizing\n- Position\n- Facing a 3-bet\n- Introduction to 4-betting\n- Common beginner mistakes\n\nThis is an authoring outline, not the final production lesson."
     },
     {
-      "id": "interactive-06-decision-pilot",
-      "order": 6,
-      "type": "interactive-example",
-      "exampleId": "beginner-08-decision-pilot",
-      "htmlPath": "/interactive/beginner/module-08/decision-pilot/en/index.html",
-      "title": "Flop Decision Practice",
-      "description": "Replay the hand, reach Hero's decision, and choose the best action.",
-      "height": 900
+      "id": "summary-99-production",
+      "order": 99,
+      "type": "summary",
+      "title": "Production target",
+      "bullets": [
+        "Explain the strategic reason behind decisions.",
+        "Use practical examples and visuals only when they materially improve understanding.",
+        "Build only on prerequisites already introduced in earlier modules."
+      ]
     }
   ]
 }

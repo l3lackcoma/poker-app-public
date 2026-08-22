@@ -54,7 +54,12 @@ export const CourseOverviewPage: React.FC<CourseOverviewPageProps> = ({
   }
 
   const isBeginner = courseId === 'beginner';
-  const isSequential = isBeginner ? settings.beginnerSequential : settings.advancedSequential;
+  const isAdvanced = courseId === 'advanced';
+  const isSequential = isBeginner
+    ? settings.beginnerSequential
+    : isAdvanced
+      ? settings.advancedSequential
+      : false;
 
   const filteredModules = modules.filter((m) => {
     const isCompleted = learningState?.completedModuleIds.includes(m.id);

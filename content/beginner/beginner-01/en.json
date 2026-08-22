@@ -5,14 +5,19 @@
   "moduleNumber": 1,
   "order": 1,
   "language": "en",
-  "slug": "beginner-01-placeholder",
-  "title": "Beginner Module 01 Placeholder",
-  "description": "Placeholder content used only to demonstrate the Phase 3 authoring layout.",
-  "estimatedMinutes": 10,
+  "slug": "texas-hold-em-fundamentals",
+  "title": "Texas Hold'em Fundamentals",
+  "description": "Covers Objective of poker, Poker table, Hole cards, Community cards, Dealer button, Small blind, and related applications.",
+  "estimatedMinutes": 20,
   "difficulty": "beginner",
   "access": "authenticated",
   "published": false,
-  "tags": ["placeholder"],
+  "tags": [
+    "Learn the Game",
+    "Objective of poker",
+    "Poker table",
+    "Hole cards"
+  ],
   "expectedRevision": null,
   "blocks": [
     {
@@ -20,16 +25,25 @@
       "order": 1,
       "type": "heading",
       "level": 1,
-      "title": "Placeholder lesson"
+      "title": "Texas Hold'em Fundamentals",
+      "subtitle": "Module 01 of 95 • Phase 1 — Learn the Game"
     },
     {
-      "id": "interactive-01",
+      "id": "text-02-approved-scope",
       "order": 2,
-      "type": "interactive-example",
-      "exampleId": "placeholder-hand-rankings",
-      "htmlPath": "/interactive/beginner/module-01/hand-rankings/index.html",
-      "title": "Existing interactive example",
-      "description": "References an existing local exercise without executing it."
+      "type": "text",
+      "content": "### Approved curriculum scope\n- Objective of poker\n- Poker table\n- Hole cards\n- Community cards\n- Dealer button\n- Small blind\n- Big blind\n- Antes\n- Preflop\n- Flop\n- Turn\n- River\n- Showdown\n- Fold\n- Check\n- Call\n- Bet\n- Raise\n- All-in\n- Side pots\n- Cash games vs tournaments\n\nThis is an authoring outline, not the final production lesson."
+    },
+    {
+      "id": "summary-99-production",
+      "order": 99,
+      "type": "summary",
+      "title": "Production target",
+      "bullets": [
+        "Explain the strategic reason behind decisions.",
+        "Use practical examples and visuals only when they materially improve understanding.",
+        "Build only on prerequisites already introduced in earlier modules."
+      ]
     }
   ]
 }

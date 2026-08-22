@@ -3,7 +3,7 @@ window.PokerAcademyExerciseData = {
     "mode": "all-required",
     "requiredHands": 1
   },
-  "exampleId": "beginner-08-decision-pilot",
+  "exampleId": "beginner-12-decision-pilot",
   "hands": [
     {
       "board": [
@@ -35,7 +35,7 @@ window.PokerAcademyExerciseData = {
           "BTN"
         ]
       },
-      "handId": "beginner-08-decision-pilot-hand-1",
+      "handId": "beginner-12-decision-pilot-hand-1",
       "heroCards": [
         "Qs",
         "Qh"

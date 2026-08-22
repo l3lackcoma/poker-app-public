@@ -4,8 +4,9 @@ import {
   FileText, Image as ImageIcon, KeyRound, Layers, Lightbulb, Play,
   Save, Settings, Shield, Sparkles, Trash2,
 } from 'lucide-react';
+import { getCurriculumGlobalModuleNumber } from '../content/model';
 import { LANGUAGE_REGISTRY, type LanguageCode } from '../content/languages';
-import type { BlockType, ContentBlock, ModuleData } from '../types';
+import type { BlockType, ContentBlock, CourseId, ModuleData } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { useCourse } from '../context/CourseContext';
 import { ModuleRenderer } from '../components/module/ModuleRenderer';
@@ -64,7 +65,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
   const { isAdmin, isDemoMode } = useAuth();
   const { settings, updateCourseSettings } = useCourse();
   const [language, setLanguage] = useState<LanguageCode>('en');
-  const [courseFilter, setCourseFilter] = useState<'all' | 'beginner' | 'advanced'>('all');
+  const [courseFilter, setCourseFilter] = useState<'all' | CourseId>('all');
   const [modules, setModules] = useState<AdminModuleListItem[]>([]);
   const [selectedModuleId, setSelectedModuleId] = useState('beginner-01');
   const [editor, setEditor] = useState<AdminModuleEditor | null>(null);
@@ -308,7 +309,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
       <section className="space-y-4 rounded-2xl border border-slate-800 bg-[#161B22] p-6">
         <h2 className="flex items-center gap-2 text-base font-bold text-white"><Settings className="h-4 w-4 text-emerald-400" /> Course Progression Settings</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          {([['beginnerSequential', 'Beginner Sequential Unlock', '18'], ['advancedSequential', 'Advanced Sequential Unlock', '33']] as const).map(([key, label, count]) => (
+          {([['beginnerSequential', 'Beginner Sequential Unlock', '30'], ['advancedSequential', 'Advanced Sequential Unlock', '40']] as const).map(([key, label, count]) => (
             <div key={key} className="flex items-center justify-between rounded-xl border border-slate-800 bg-[#0D1117] p-4">
               <div><div className="text-sm font-bold text-slate-200">{label}</div><div className="text-xs text-slate-400">{settings[key] ? 'Sequential completion required' : `All ${count} modules open`}</div></div>
               <button onClick={() => handleToggleProgression(key)} className={`rounded-lg px-3 py-1.5 text-xs font-bold ${settings[key] ? 'border border-amber-500/40 bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-400'}`}>{settings[key] ? 'Enabled' : 'Disabled'}</button>
@@ -321,12 +322,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigate }) => {
         <aside className="space-y-4 lg:col-span-4">
           <div className="flex items-center justify-between"><h3 className="text-sm font-bold text-white">Stable Modules ({modules.length})</h3><span className="text-[10px] text-slate-500">No lesson blocks loaded</span></div>
           <div className="flex gap-1 rounded-lg border border-slate-800 bg-[#161B22] p-1 text-xs">
-            {(['all', 'beginner', 'advanced'] as const).map((filter) => <button key={filter} onClick={() => setCourseFilter(filter)} className={`flex-1 rounded py-1 font-semibold capitalize ${courseFilter === filter ? 'border border-slate-700 bg-[#0D1117] text-white' : 'text-slate-400'}`}>{filter}</button>)}
+            {(['all', 'beginner', 'advanced', 'tournament', 'cash', 'live'] as const).map((filter) => <button key={filter} onClick={() => setCourseFilter(filter)} className={`flex-1 rounded py-1 font-semibold capitalize ${courseFilter === filter ? 'border border-slate-700 bg-[#0D1117] text-white' : 'text-slate-400'}`}>{filter}</button>)}
           </div>
           <div className="max-h-[700px] space-y-1.5 overflow-y-auto rounded-xl border border-slate-800 bg-[#161B22] p-2">
             {filteredModules.map((module) => (
               <button key={module.id} onClick={() => handleSelectModule(module.id)} className={`w-full rounded-lg p-2.5 text-start text-xs ${selectedModuleId === module.id ? 'border border-emerald-500/40 bg-emerald-500/10 text-emerald-300' : 'text-slate-300 hover:bg-[#0D1117]'}`}>
-                <div className="flex items-center justify-between gap-2"><span className="min-w-0 truncate font-semibold"><span className="me-2 font-mono text-slate-500">{String(module.moduleNumber).padStart(2, '0')}</span>{renderPokerText(module.title, `${module.id}-admin-title`)}</span><span className={`shrink-0 rounded border px-1.5 py-0.5 text-[9px] font-bold uppercase ${statusClass(module.status)}`}>{STATUS_LABELS[module.status]}</span></div>
+                <div className="flex items-center justify-between gap-2"><span className="min-w-0 truncate font-semibold"><span className="me-2 font-mono text-slate-500">{String(getCurriculumGlobalModuleNumber(module.courseId, module.moduleNumber)).padStart(2, '0')}</span>{renderPokerText(module.title, `${module.id}-admin-title`)}</span><span className={`shrink-0 rounded border px-1.5 py-0.5 text-[9px] font-bold uppercase ${statusClass(module.status)}`}>{STATUS_LABELS[module.status]}</span></div>
                 <div className="mt-1 font-mono text-[10px] text-slate-500">{module.id}</div>
               </button>
             ))}

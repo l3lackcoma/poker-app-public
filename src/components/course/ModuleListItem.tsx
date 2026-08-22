@@ -4,6 +4,7 @@ import { CheckCircle2, Clock, Play, Lock, ChevronRight, Bookmark } from 'lucide-
 import { useCourse } from '../../context/CourseContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { renderPokerText } from '../module/PokerText';
+import { getCurriculumGlobalModuleNumber } from '../../content/model';
 
 interface ModuleListItemProps {
   module: ModuleSummary;
@@ -55,7 +56,7 @@ export const ModuleListItem: React.FC<ModuleListItemProps> = ({ module, onOpenMo
           ) : !unlocked ? (
             <Lock className="h-4 w-4 text-slate-600" />
           ) : (
-            String(module.moduleNumber).padStart(2, '0')
+            String(getCurriculumGlobalModuleNumber(module.courseId, module.moduleNumber)).padStart(2, '0')
           )}
         </div>
 

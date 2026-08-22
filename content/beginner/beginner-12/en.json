@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "beginner-12",
+  "courseId": "beginner",
+  "moduleNumber": 12,
+  "order": 12,
+  "language": "en",
+  "slug": "board-texture",
+  "title": "Board Texture",
+  "description": "Covers Dry boards, Wet boards, Static boards, Dynamic boards, Paired boards, Monotone boards, and related applications.",
+  "estimatedMinutes": 20,
+  "difficulty": "beginner",
+  "access": "authenticated",
+  "published": false,
+  "tags": [
+    "Understanding Postflop Poker",
+    "Dry boards",
+    "Wet boards",
+    "Static boards"
+  ],
+  "expectedRevision": null,
+  "blocks": [
+    {
+      "id": "heading-01",
+      "order": 1,
+      "type": "heading",
+      "level": 1,
+      "title": "Board Texture",
+      "subtitle": "Module 12 of 95 • Phase 3 — Understanding Postflop Poker"
+    },
+    {
+      "id": "text-02-approved-scope",
+      "order": 2,
+      "type": "text",
+      "content": "### Approved curriculum scope\n- Dry boards\n- Wet boards\n- Static boards\n- Dynamic boards\n- Paired boards\n- Monotone boards\n- Two-tone boards\n- Connected boards\n- High-card boards\n- Low-card boards\n\nThis is an authoring outline, not the final production lesson."
+    },
+    {
+      "id": "interactive-03-board-texture-pilot",
+      "order": 3,
+      "type": "interactive-example",
+      "exampleId": "beginner-12-decision-pilot",
+      "htmlPath": "/interactive/beginner/module-12/decision-pilot/en/index.html",
+      "title": "Board Texture Decision Practice",
+      "description": "Replay a monotone flop, reach Hero’s decision, and connect hand strength, draws, and board texture to the action.",
+      "height": 900
+    },
+    {
+      "id": "summary-99-production",
+      "order": 99,
+      "type": "summary",
+      "title": "Production target",
+      "bullets": [
+        "Explain the strategic reason behind decisions.",
+        "Use practical examples and visuals only when they materially improve understanding.",
+        "Build only on prerequisites already introduced in earlier modules."
+      ]
+    }
+  ]
+}

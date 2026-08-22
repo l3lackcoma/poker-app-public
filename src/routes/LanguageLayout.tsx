@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, useLocation, Outlet, Navigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
-import { CourseId } from '../types';
 import { getLanguageDefinition, isSupportedLanguage } from '../content/languages';
+import { parseStableModuleId } from '../content/model';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
 import { AuthModal } from '../components/auth/AuthModal';
@@ -43,11 +43,10 @@ export const LanguageLayout: React.FC = () => {
   // Derive current view for Navbar active state
   const pathname = location.pathname;
   let currentView = 'landing';
+  const courseMatch = pathname.match(/\/course\/([^/]+)/);
   if (pathname.includes('/dashboard')) currentView = 'dashboard';
-  else if (pathname.includes('/course/beginner/module/')) currentView = 'module';
-  else if (pathname.includes('/course/advanced/module/')) currentView = 'module';
-  else if (pathname.includes('/course/beginner')) currentView = 'course-beginner';
-  else if (pathname.includes('/course/advanced')) currentView = 'course-advanced';
+  else if (pathname.includes('/module/')) currentView = 'module';
+  else if (courseMatch) currentView = `course-${courseMatch[1]}`;
   else if (pathname.includes('/profile')) currentView = 'profile';
   else if (pathname.includes('/admin')) currentView = 'admin';
 
@@ -66,7 +65,7 @@ export const LanguageLayout: React.FC = () => {
       navigate(`/${activeLang}/course/${cId}`);
     } else if (view === 'module') {
       const mId = params?.moduleId || 'beginner-01';
-      const cId = params?.courseId || (mId.startsWith('advanced') ? 'advanced' : 'beginner');
+      const cId = params?.courseId || parseStableModuleId(mId)?.courseId || 'beginner';
       navigate(`/${activeLang}/course/${cId}/module/${mId}`);
     } else if (view === 'profile') {
       navigate(`/${activeLang}/profile`);

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "beginner-18",
+  "id": "beginner-30",
   "courseId": "beginner",
-  "moduleNumber": 18,
-  "order": 18,
+  "moduleNumber": 30,
+  "order": 30,
   "language": "en",
   "slug": "replace-with-module-slug",
   "title": "[Replace with module title]",
@@ -12,7 +12,9 @@
   "difficulty": "beginner",
   "access": "authenticated",
   "published": false,
-  "tags": ["authoring-placeholder"],
+  "tags": [
+    "authoring-placeholder"
+  ],
   "expectedRevision": null,
   "blocks": [
     {

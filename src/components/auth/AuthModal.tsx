@@ -141,7 +141,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose }) => {
               : 'Reset Password'}
           </h3>
           <p className="mt-1 text-xs text-slate-400">
-            Access 51 modules and track your GTO progress.
+            Access the 95-module poker curriculum and track your progress.
           </p>
         </div>
 

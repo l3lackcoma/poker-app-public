@@ -8,6 +8,7 @@ import {
   useLocation,
 } from 'react-router-dom';
 import { CourseId } from '../types';
+import { isCourseId, parseStableModuleId } from '../content/model';
 import { useLanguage } from '../context/LanguageContext';
 import { LanguageLayout } from './LanguageLayout';
 import { LandingPage } from '../pages/LandingPage';
@@ -75,10 +76,9 @@ const CourseOverviewRoute: React.FC = () => {
   const { courseId } = useParams<{ courseId: string }>();
   const { onNavigate } = useOutletContext<OutletContextType>();
 
-  const validCourseId: CourseId =
-    courseId === 'advanced' || courseId === 'beginner'
-      ? (courseId as CourseId)
-      : ('invalid' as CourseId);
+  const validCourseId: CourseId = isCourseId(courseId)
+    ? courseId
+    : 'beginner';
 
   return (
     <CourseOverviewPage
@@ -99,10 +99,8 @@ const ModuleViewerRoute: React.FC = () => {
   const { onNavigate } = useOutletContext<OutletContextType>();
 
   const targetModuleId = moduleId || '';
-  const validCourseId: CourseId =
-    courseId === 'advanced' || targetModuleId.startsWith('advanced')
-      ? 'advanced'
-      : 'beginner';
+  const parsedModule = parseStableModuleId(targetModuleId);
+  const validCourseId: CourseId = parsedModule?.courseId ?? (isCourseId(courseId) ? courseId : 'beginner');
 
   return (
     <ModuleViewerPage

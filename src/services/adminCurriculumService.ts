@@ -8,7 +8,7 @@ import {
   type ModuleTranslationDocument,
 } from '../content/firestoreSchemas';
 import type { LanguageCode } from '../content/languages';
-import { COURSE_MODULE_RANGES, parseStableModuleId } from '../content/model';
+import { COURSE_IDS, COURSE_MODULE_RANGES, parseStableModuleId, type CourseId } from '../content/model';
 import {
   moduleImportV1Schema,
   type ContentBlock,
@@ -134,7 +134,7 @@ export interface AdminCurriculumTransaction {
 }
 
 export interface AdminCurriculumStore {
-  listModuleBases(courseId: 'beginner' | 'advanced'): Promise<AdminStoredDocument[]>;
+  listModuleBases(courseId: CourseId): Promise<AdminStoredDocument[]>;
   getDocument(path: string): Promise<AdminStoredDocument>;
   runTransaction<T>(
     callback: (transaction: AdminCurriculumTransaction) => Promise<T>
@@ -465,10 +465,7 @@ export function createAdminCurriculumService(
     async listModules(language: LanguageCode): Promise<AdminModuleListItem[]> {
       await authorize('read');
       const bases = (
-        await Promise.all([
-          store.listModuleBases('beginner'),
-          store.listModuleBases('advanced'),
-        ])
+        await Promise.all(COURSE_IDS.map((courseId) => store.listModuleBases(courseId)))
       ).flat();
 
       return Promise.all(
@@ -491,13 +488,10 @@ export function createAdminCurriculumService(
           };
         })
       ).then((items) =>
-        items.sort((left, right) =>
-          left.courseId === right.courseId
-            ? left.order - right.order
-            : left.courseId === 'beginner'
-              ? -1
-              : 1
-        )
+        items.sort((left, right) => {
+          if (left.courseId === right.courseId) return left.order - right.order;
+          return COURSE_IDS.indexOf(left.courseId) - COURSE_IDS.indexOf(right.courseId);
+        })
       );
     },
 

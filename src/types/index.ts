@@ -87,7 +87,7 @@ export interface CourseData {
   title: string;
   description: string;
   totalModules: number;
-  level: 'Beginner' | 'Advanced';
+  level: 'Beginner' | 'Advanced' | 'Specialization';
   estimatedHours: number;
   badge: string;
   iconName: string;

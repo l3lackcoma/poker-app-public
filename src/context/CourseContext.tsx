@@ -11,6 +11,7 @@ import {
 import { courseRepository } from '../services/courseRepository';
 import { SEED_COURSES } from '../data/seed/courses';
 import { progressService } from '../services/progressService';
+import { COURSE_IDS, COURSE_MODULE_RANGES } from '../content/model';
 import { useAuth } from './AuthContext';
 import { useLanguage } from './LanguageContext';
 
@@ -68,16 +69,19 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     try {
       setCourses({});
       setModules([]);
-      const [fetchedCourses, beginnerModules, advancedModules, fetchedSettings] = await Promise.all([
+      const [fetchedCourses, fetchedModuleGroups, fetchedSettings] = await Promise.all([
         courseRepository.getCourses(language, { includeDrafts: isAdmin }),
-        courseRepository.getModules('beginner', language, { includeDrafts: isAdmin }),
-        courseRepository.getModules('advanced', language, { includeDrafts: isAdmin }),
+        Promise.all(
+          COURSE_IDS.map((courseId) =>
+            courseRepository.getModules(courseId, language, { includeDrafts: isAdmin })
+          )
+        ),
         courseRepository.getCourseSettings(),
       ]);
       // Ignore a response from an earlier identity/claim after logout or role change.
       if (requestId !== curriculumRequestId.current) return;
       setCourses(fetchedCourses);
-      setModules([...beginnerModules, ...advancedModules]);
+      setModules(fetchedModuleGroups.flat());
       setSettings(fetchedSettings);
     } catch (err) {
       console.warn('Error loading curriculum from repository:', err);
@@ -160,7 +164,9 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const isSequential =
         mod.courseId === 'beginner'
           ? settings.beginnerSequential
-          : settings.advancedSequential;
+          : mod.courseId === 'advanced'
+            ? settings.advancedSequential
+            : false;
 
       if (!isSequential) return true; // Free access
       if (mod.order === 1) return true; // First module always open
@@ -238,7 +244,8 @@ export const CourseProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const getCourseProgressStats = useCallback(
     (courseId: CourseId) => {
       const courseMods = getModulesByCourse(courseId);
-      const expectedTotal = courseId === 'beginner' ? 18 : 33;
+      const range = COURSE_MODULE_RANGES[courseId];
+      const expectedTotal = range.max - range.min + 1;
       const total = courseMods.length > 0 ? courseMods.length : expectedTotal;
 
       const completedCount = courseMods.filter((m) =>

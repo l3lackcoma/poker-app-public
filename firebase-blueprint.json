@@ -8,7 +8,7 @@
         "uid": { "type": "string", "maxLength": 128 },
         "email": { "type": "string", "format": "email", "maxLength": 256 },
         "displayName": { "type": "string", "maxLength": 100 },
-        "preferredLanguage": { "type": "string", "enum": ["en", "de", "es", "fr"] },
+        "preferredLanguage": { "type": "string", "enum": ["en", "de", "es", "fr", "fa"] },
         "isAdmin": { "type": "boolean" },
         "createdAt": { "type": "string" }
       },
@@ -19,12 +19,12 @@
       "description": "Language-neutral course identity and navigation metadata",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "enum": ["beginner", "advanced"] },
+        "id": { "type": "string", "enum": ["beginner", "advanced", "tournament", "cash", "live"] },
         "access": { "type": "string", "enum": ["authenticated"] },
         "lifecycle": { "type": "string", "enum": ["draft", "active", "archived"] },
         "publishedLanguages": { "type": "array", "items": { "type": "string" } },
         "totalModules": { "type": "number" },
-        "level": { "type": "string", "enum": ["Beginner", "Advanced"] },
+        "level": { "type": "string", "enum": ["Beginner", "Advanced", "Specialization"] },
         "estimatedHours": { "type": "number" },
         "iconName": { "type": "string" },
         "color": { "type": "string" },
@@ -38,7 +38,7 @@
       "description": "Localized course presentation for one language",
       "type": "object",
       "properties": {
-        "language": { "type": "string", "enum": ["en", "de", "es", "fr"] },
+        "language": { "type": "string", "enum": ["en", "de", "es", "fr", "fa"] },
         "title": { "type": "string", "maxLength": 500 },
         "description": { "type": "string", "maxLength": 5000 },
         "badge": { "type": "string", "maxLength": 500 },
@@ -56,7 +56,7 @@
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 64 },
-        "courseId": { "type": "string", "enum": ["beginner", "advanced"] },
+        "courseId": { "type": "string", "enum": ["beginner", "advanced", "tournament", "cash", "live"] },
         "moduleNumber": { "type": "number" },
         "order": { "type": "number" },
         "estimatedMinutes": { "type": "number" },
@@ -76,7 +76,7 @@
       "type": "object",
       "properties": {
         "moduleId": { "type": "string", "maxLength": 64 },
-        "language": { "type": "string", "enum": ["en", "de", "es", "fr"] },
+        "language": { "type": "string", "enum": ["en", "de", "es", "fr", "fa"] },
         "draftRevisionId": { "type": ["string", "null"] },
         "publishedRevisionId": { "type": ["string", "null"] },
         "nextRevisionNumber": { "type": "number" },
@@ -94,7 +94,7 @@
       "properties": {
         "schemaVersion": { "type": "number", "enum": [1] },
         "revisionNumber": { "type": "number" },
-        "language": { "type": "string", "enum": ["en", "de", "es", "fr"] },
+        "language": { "type": "string", "enum": ["en", "de", "es", "fr", "fa"] },
         "title": { "type": "string", "maxLength": 500 },
         "description": { "type": "string", "maxLength": 5000 },
         "slug": { "type": "string", "maxLength": 160 },
@@ -113,7 +113,7 @@
       "type": "object",
       "properties": {
         "moduleId": { "type": "string", "maxLength": 64 },
-        "courseId": { "type": "string", "enum": ["beginner", "advanced"] },
+        "courseId": { "type": "string", "enum": ["beginner", "advanced", "tournament", "cash", "live"] },
         "status": { "type": "string", "enum": ["not_started", "in_progress", "completed"] },
         "percentage": { "type": "number", "minimum": 0, "maximum": 100 },
         "startedAt": { "type": "string" },

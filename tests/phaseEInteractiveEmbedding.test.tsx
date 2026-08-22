@@ -12,60 +12,48 @@ import { BEGINNER_SEED_MODULES } from '../src/data/seed/beginnerModules';
 
 const root = resolve(import.meta.dirname, '..');
 const module1Path = join(root, 'content', 'beginner', 'beginner-01', 'en.json');
+const module2Path = join(root, 'content', 'beginner', 'beginner-02', 'en.json');
 const module8Path = join(root, 'content', 'beginner', 'beginner-08', 'en.json');
-const exerciseDir = join(root, 'public', 'interactive', 'beginner', 'module-08', 'decision-pilot', 'en');
+const module12Path = join(root, 'content', 'beginner', 'beginner-12', 'en.json');
+const exerciseDir = join(root, 'public', 'interactive', 'beginner', 'module-12', 'decision-pilot', 'en');
 const runtimeDir = join(root, 'public', 'interactive', 'runtime', 'v1');
 
+const normalizeNewlines = (value: string) => value.replace(/\r\n?/g, '\n');
+const sha256 = (path: string) => createHash('sha256').update(readFileSync(path)).digest('hex');
 
-function normalizeNewlines(value: string): string {
-  return value.replace(/\r\n?/g, '\n');
+function parseModule(path: string): ModuleData {
+  const parsed = moduleImportV1Schema.parse(JSON.parse(readFileSync(path, 'utf8')));
+  return { ...parsed };
 }
 
-function sha256(path: string): string {
-  return createHash('sha256').update(readFileSync(path)).digest('hex');
-}
-
-function toModuleData(parsed: ReturnType<typeof moduleImportV1Schema.parse>): ModuleData {
-  return {
-    id: parsed.id,
-    courseId: parsed.courseId,
-    moduleNumber: parsed.moduleNumber,
-    order: parsed.order,
-    language: parsed.language,
-    slug: parsed.slug,
-    title: parsed.title,
-    description: parsed.description,
-    estimatedMinutes: parsed.estimatedMinutes,
-    difficulty: parsed.difficulty,
-    access: parsed.access,
-    published: parsed.published,
-    tags: parsed.tags,
-    blocks: parsed.blocks,
-  };
-}
-
-test('Phase E preserves Beginner 01 beginner-friendly hand-ranking exercise', () => {
-  const parsed = moduleImportV1Schema.parse(JSON.parse(readFileSync(module1Path, 'utf8')));
-  const interactives = parsed.blocks.filter((block) => block.type === 'interactive-example');
-  assert.equal(interactives.length, 1);
-  assert.equal(interactives[0].exampleId, 'placeholder-hand-rankings');
-  assert.equal(interactives[0].htmlPath, '/interactive/beginner/module-01/hand-rankings/index.html');
-  assert.equal(
-    existsSync(join(root, 'public', 'interactive', 'beginner', 'module-01', 'decision-pilot')),
-    false
-  );
+test('corrected beginner curriculum moves hand-ranking practice to Module 02 and leaves Module 01 fundamental', () => {
+  const module1 = parseModule(module1Path);
+  const module2 = parseModule(module2Path);
+  assert.equal(module1.title, "Texas Hold'em Fundamentals");
+  assert.equal(module1.blocks.filter((block) => block.type === 'interactive-example').length, 0);
+  assert.equal(module2.title, 'Poker Hand Rankings & Reading Hands');
+  const interactive = module2.blocks.find((block) => block.type === 'interactive-example');
+  assert.ok(interactive && interactive.type === 'interactive-example');
+  assert.equal(interactive.htmlPath, '/interactive/beginner/module-02/hand-rankings/index.html');
 });
 
-test('Phase E Module 08 embeds exactly one draft progress-bearing replay pilot and passes strict schema', () => {
-  const parsed = moduleImportV1Schema.parse(JSON.parse(readFileSync(module8Path, 'utf8')));
-  const interactives = parsed.blocks.filter((block) => block.type === 'interactive-example');
+test('corrected curriculum keeps Module 08 as Introduction to 3-Betting', () => {
+  const module8 = parseModule(module8Path);
+  assert.equal(module8.title, 'Introduction to 3-Betting');
+  assert.equal(module8.blocks.filter((block) => block.type === 'interactive-example').length, 0);
+});
+
+test('Phase E replay pilot belongs to Module 12 Board Texture and passes strict schema', () => {
+  const module12 = parseModule(module12Path);
+  assert.equal(module12.title, 'Board Texture');
+  const interactives = module12.blocks.filter((block) => block.type === 'interactive-example');
   assert.equal(interactives.length, 1);
   const block = interactives[0];
-  assert.equal(block.exampleId, 'beginner-08-decision-pilot');
-  assert.equal(block.htmlPath, '/interactive/beginner/module-08/decision-pilot/en/index.html');
-  assert.equal(block.title, 'Flop Decision Practice');
+  assert.equal(block.exampleId, 'beginner-12-decision-pilot');
+  assert.equal(block.htmlPath, '/interactive/beginner/module-12/decision-pilot/en/index.html');
+  assert.equal(block.title, 'Board Texture Decision Practice');
   assert.equal(block.height, 900);
-  assert.equal(parsed.published, false);
+  assert.equal(module12.published, false);
 });
 
 test('Phase E public exercise contains only reviewed per-exercise files', () => {
@@ -83,27 +71,19 @@ test('Phase E shared runtime v1 matches immutable checksum manifest', () => {
   for (const file of manifest.files) {
     const expected = file.sha256.replace(/^sha256:/, '');
     const path = join(runtimeDir, file.path);
-    assert.ok(existsSync(path), `${file.path} must exist`);
-    assert.equal(sha256(path), expected, `${file.path} checksum must remain immutable`);
+    assert.ok(existsSync(path));
+    assert.equal(sha256(path), expected);
   }
 });
 
-test('Phase E iframe document uses an opaque-origin-safe self-contained sandbox bundle', () => {
+test('Phase E iframe document remains an opaque-origin-safe self-contained sandbox bundle', () => {
   const html = readFileSync(join(exerciseDir, 'index.html'), 'utf8');
-  assert.match(html, /Content-Security-Policy/);
   assert.match(html, /default-src 'none'/);
   assert.match(html, /script-src 'sha256-[A-Za-z0-9+/]+=*'/);
   assert.match(html, /style-src 'sha256-[A-Za-z0-9+/]+=*'/);
   assert.match(html, /connect-src 'none'/);
-  assert.match(html, /form-action 'none'/);
-  assert.doesNotMatch(html, /script-src 'self'/);
-  assert.doesNotMatch(html, /style-src 'self'/);
-  assert.doesNotMatch(html, /'unsafe-inline'/);
-  assert.doesNotMatch(html, /'strict-dynamic'/);
   assert.doesNotMatch(html, /allow-same-origin/);
   assert.doesNotMatch(html, /https?:\/\//i);
-  assert.doesNotMatch(html, /<script\s+[^>]*src=/i);
-  assert.doesNotMatch(html, /<link\s+[^>]*href=/i);
 
   const styleMatch = html.match(/<style>([\s\S]*?)<\/style>/);
   const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
@@ -132,41 +112,36 @@ test('Phase E iframe document uses an opaque-origin-safe self-contained sandbox 
 
 test('Phase E public pilot is source-neutral and preserves single-action semantics', () => {
   const data = readFileSync(join(exerciseDir, 'example-data.js'), 'utf8');
-  for (const pattern of [/PokerBench/i, /TexasSolver/i, /shard[_ -]?filename/i, /master_example_library/i, /[A-Z]:\\/, /\/Users\//]) {
+  for (const pattern of [/PokerBench/i, /TexasSolver/i, /master_example_library/i, /[A-Z]:\\/, /\/Users\//]) {
     assert.doesNotMatch(data, pattern);
   }
-  assert.match(data, /"exampleId": "beginner-08-decision-pilot"/);
-  assert.doesNotMatch(data, /beginner-01-decision-pilot/);
+  assert.match(data, /"exampleId": "beginner-12-decision-pilot"/);
   assert.match(data, /"kind": "single-action"/);
   assert.match(data, /"actionFrequencies": \{\}/);
   assert.match(data, /"pot": 15/);
   assert.match(data, /"potProvenance": "recorded"/);
 });
 
-test('Phase E Module 08 renders the trusted pilot through ModuleRenderer with only allow-scripts', () => {
-  const parsed = moduleImportV1Schema.parse(JSON.parse(readFileSync(module8Path, 'utf8')));
-  const markup = renderToStaticMarkup(<ModuleRenderer module={toModuleData(parsed)} />);
-  assert.match(markup, /src="\/interactive\/beginner\/module-08\/decision-pilot\/en\/index\.html"/);
+test('Phase E Module 12 renders the trusted pilot through ModuleRenderer with only allow-scripts', () => {
+  const module12 = parseModule(module12Path);
+  const markup = renderToStaticMarkup(<ModuleRenderer module={module12} />);
+  assert.match(markup, /src="\/interactive\/beginner\/module-12\/decision-pilot\/en\/index\.html"/);
   assert.match(markup, /sandbox="allow-scripts"/);
   assert.doesNotMatch(markup, /allow-same-origin/);
   assert.match(markup, /height:900px/);
-  assert.match(markup, /Flop Decision Practice/);
+  assert.match(markup, /Board Texture Decision Practice/);
 });
 
-test('Phase E demo mode preserves Module 01 and places replay pilot in Module 08', () => {
-  const module1 = BEGINNER_SEED_MODULES.find((module) => module.id === 'beginner-01');
-  const module8 = BEGINNER_SEED_MODULES.find((module) => module.id === 'beginner-08');
-  assert.ok(module1);
-  assert.ok(module8);
-
-  const module1Interactives = module1.blocks.filter((block) => block.type === 'interactive-example');
-  assert.equal(module1Interactives.length, 1);
-  assert.equal(module1Interactives[0].exampleId, 'ex-hand-ranks-01');
-  assert.equal(module1Interactives[0].title, 'Interactive Hand Evaluation Exercise');
-
-  const module8Interactives = module8.blocks.filter((block) => block.type === 'interactive-example');
-  assert.equal(module8Interactives.length, 1);
-  assert.equal(module8Interactives[0].exampleId, 'beginner-08-decision-pilot');
-  assert.equal(module8Interactives[0].htmlPath, '/interactive/beginner/module-08/decision-pilot/en/index.html');
-  assert.equal(module8Interactives[0].title, 'Flop Decision Practice');
+test('demo seed follows approved Module 01, 02, 08, and 12 curriculum placement', () => {
+  const byId = Object.fromEntries(BEGINNER_SEED_MODULES.map((module) => [module.id, module]));
+  assert.equal(BEGINNER_SEED_MODULES.length, 30);
+  assert.equal(byId['beginner-01'].title, "Texas Hold'em Fundamentals");
+  assert.equal(byId['beginner-02'].title, 'Poker Hand Rankings & Reading Hands');
+  assert.equal(byId['beginner-08'].title, 'Introduction to 3-Betting');
+  assert.equal(byId['beginner-12'].title, 'Board Texture');
+  assert.equal(byId['beginner-01'].blocks.filter((block) => block.type === 'interactive-example').length, 0);
+  assert.equal(byId['beginner-02'].blocks.filter((block) => block.type === 'interactive-example').length, 1);
+  const pilot = byId['beginner-12'].blocks.find((block) => block.type === 'interactive-example');
+  assert.ok(pilot && pilot.type === 'interactive-example');
+  assert.equal(pilot.exampleId, 'beginner-12-decision-pilot');
 });

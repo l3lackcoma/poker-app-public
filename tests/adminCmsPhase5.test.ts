@@ -15,6 +15,7 @@ import {
   updateEditorBlock,
 } from '../src/admin/curriculumEditorState';
 import { LANGUAGE_REGISTRY } from '../src/content/languages';
+import type { CourseId } from '../src/types';
 import { computeLocalizedRevisionChecksum } from '../src/content/import/checksum';
 import type { ContentBlock, ModuleImportV1 } from '../src/content/schemas';
 import {
@@ -61,7 +62,7 @@ class MemoryAdminStore implements AdminCurriculumStore {
     };
   }
 
-  async listModuleBases(courseId: 'beginner' | 'advanced') {
+  async listModuleBases(courseId: CourseId) {
     return [...this.documents.entries()]
       .filter(([documentPath, data]) =>
         /^modules\/[^/]+$/.test(documentPath) &&

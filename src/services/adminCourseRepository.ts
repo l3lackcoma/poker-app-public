@@ -14,7 +14,7 @@ import {
 } from 'firebase/firestore';
 import { isDemoModeEnabled } from '../config/env';
 import type { LanguageCode } from '../content/languages';
-import type { ModuleData } from '../types';
+import type { CourseId, ModuleData } from '../types';
 import { ALL_SEED_MODULES } from 'curriculum-seed-modules';
 import {
   AdminCmsError,
@@ -142,7 +142,7 @@ class DemoRevisionStore implements AdminCurriculumStore {
     );
   }
 
-  async listModuleBases(courseId: 'beginner' | 'advanced') {
+  async listModuleBases(courseId: CourseId) {
     return [...this.documents.entries()]
       .filter(([path, data]) => {
         if (!/^modules\/[^/]+$/.test(path)) return false;

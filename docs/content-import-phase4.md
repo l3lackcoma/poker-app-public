@@ -1,6 +1,6 @@
 # Storage / Curriculum Import Architecture — Phase 4
 
-Phase 4 adds trusted server-side draft writes, verification, language-specific publication, unpublish, and pointer-based rollback. It does not import the real 51-module curriculum and it does not add a CMS.
+Phase 4 adds trusted server-side draft writes, verification, language-specific publication, unpublish, and pointer-based rollback. It does not import the final authored 95-module curriculum and it does not add a CMS.
 
 The default behavior of every Phase 4 command is read-only. A write requires `--commit`, an explicit project, an explicit database, and—when live Firestore is selected—`--allow-live`.
 

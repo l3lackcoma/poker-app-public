@@ -140,8 +140,8 @@ export const TRANSLATIONS: Partial<Record<LanguageCode, TranslationDictionary>> 
       titleHighlight: 'From Fundamentals to GTO',
       subtitle: 'Progress from table positions and hand rankings to high-stakes Game Theory Optimal strategy through structured, block-based curriculum and interactive table exercises.',
       startLearning: 'Start Learning Free',
-      viewCurriculum: 'Explore 51 Modules',
-      modulesCount: '51 Structured Modules',
+      viewCurriculum: 'Explore 95 Modules',
+      modulesCount: '95 Structured Modules',
       noCardRequired: 'No credit card required • Instant access',
     },
     dashboard: {
@@ -254,7 +254,7 @@ export const TRANSLATIONS: Partial<Record<LanguageCode, TranslationDictionary>> 
       subtitle: 'Entwickeln Sie sich von Tischpositionen und Blattrangfolgen bis hin zu modernen Game Theory Optimal Strategien mit interaktiven Beispielen.',
       startLearning: 'Jetzt lernen',
       viewCurriculum: 'Lehrplan ansehen',
-      modulesCount: '51 Strukturierte Module',
+      modulesCount: '95 Strukturierte Module',
       noCardRequired: 'Keine Kreditkarte erforderlich',
     },
     dashboard: {
@@ -367,7 +367,7 @@ export const TRANSLATIONS: Partial<Record<LanguageCode, TranslationDictionary>> 
       subtitle: 'Aprende posiciones en la mesa, jerarquía de manos y teoría de juegos óptima (GTO) mediante lecciones estructuradas y ejercicios interactivos.',
       startLearning: 'Empezar a Aprender',
       viewCurriculum: 'Ver Plan de Estudios',
-      modulesCount: '51 Módulos Estructurados',
+      modulesCount: '95 Módulos Estructurados',
       noCardRequired: 'Sin tarjeta de crédito',
     },
     dashboard: {
@@ -480,7 +480,7 @@ export const TRANSLATIONS: Partial<Record<LanguageCode, TranslationDictionary>> 
       subtitle: 'Progressez des bases et positions à la table jusqu’aux stratégies GTO avancées avec des cours structurés et des exercices interactifs.',
       startLearning: 'Commencer à Apprendre',
       viewCurriculum: 'Voir le Programme',
-      modulesCount: '51 Modules Structurés',
+      modulesCount: '95 Modules Structurés',
       noCardRequired: 'Sans carte bancaire',
     },
     dashboard: {

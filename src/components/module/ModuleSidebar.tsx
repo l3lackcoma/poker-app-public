@@ -4,6 +4,7 @@ import { CheckCircle2, Lock, Play, ArrowLeft, BookOpen, X } from 'lucide-react';
 import { useCourse } from '../../context/CourseContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { renderPokerText } from './PokerText';
+import { getCurriculumGlobalModuleNumber } from '../../content/model';
 
 interface ModuleSidebarProps {
   currentModuleId: string;
@@ -112,7 +113,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
                       : 'bg-slate-800 text-slate-400'
                   }`}
                 >
-                  {isCompleted ? '✓' : m.moduleNumber}
+                  {isCompleted ? '✓' : getCurriculumGlobalModuleNumber(m.courseId, m.moduleNumber)}
                 </div>
                 <span className="truncate">{renderPokerText(m.title, `${m.id}-title`)}</span>
               </div>

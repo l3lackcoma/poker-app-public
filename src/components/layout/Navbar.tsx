@@ -115,7 +115,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              {t.nav.beginner} (18)
+              {t.nav.beginner} (30)
             </button>
             <button
               onClick={() => onNavigate('course', { courseId: 'advanced' })}
@@ -125,7 +125,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
                   : 'text-slate-400 hover:text-white'
               }`}
             >
-              {t.nav.advanced} (33)
+              {t.nav.advanced} (40)
             </button>
             {isAdmin && (
               <button
@@ -359,7 +359,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
             }}
             className="block w-full text-start py-2 text-sm font-medium text-slate-200 hover:text-emerald-400"
           >
-            {t.nav.beginner} (18 Modules)
+            {t.nav.beginner} (30 Modules)
           </button>
           <button
             onClick={() => {
@@ -368,7 +368,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
             }}
             className="block w-full text-start py-2 text-sm font-medium text-slate-200 hover:text-indigo-400"
           >
-            {t.nav.advanced} (33 Modules)
+            {t.nav.advanced} (40 Modules)
           </button>
           {isAdmin && (
             <button

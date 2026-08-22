@@ -5,14 +5,19 @@
   "moduleNumber": 1,
   "order": 1,
   "language": "en",
-  "slug": "advanced-01-placeholder",
-  "title": "Advanced Module 01 Placeholder",
-  "description": "Placeholder content used only to demonstrate the Phase 3 authoring layout.",
-  "estimatedMinutes": 15,
+  "slug": "range-vs-range-thinking",
+  "title": "Range vs Range Thinking",
+  "description": "Covers Range construction, Range width, Range strength, Range interaction, Capped ranges, Uncapped ranges.",
+  "estimatedMinutes": 20,
   "difficulty": "advanced",
   "access": "authenticated",
   "published": false,
-  "tags": ["placeholder"],
+  "tags": [
+    "Range-Based Poker",
+    "Range construction",
+    "Range width",
+    "Range strength"
+  ],
   "expectedRevision": null,
   "blocks": [
     {
@@ -20,16 +25,25 @@
       "order": 1,
       "type": "heading",
       "level": 1,
-      "title": "Placeholder lesson"
+      "title": "Range vs Range Thinking",
+      "subtitle": "Module 31 of 95 • Phase 7 — Range-Based Poker"
     },
     {
-      "id": "interactive-01",
+      "id": "text-02-approved-scope",
       "order": 2,
-      "type": "interactive-example",
-      "exampleId": "placeholder-three-bet-defense",
-      "htmlPath": "/interactive/advanced/module-01/three-bet-defense/index.html",
-      "title": "Existing interactive example",
-      "description": "References an existing local exercise without executing it."
+      "type": "text",
+      "content": "### Approved curriculum scope\n- Range construction\n- Range width\n- Range strength\n- Range interaction\n- Capped ranges\n- Uncapped ranges\n\nThis is an authoring outline, not the final production lesson."
+    },
+    {
+      "id": "summary-99-production",
+      "order": 99,
+      "type": "summary",
+      "title": "Production target",
+      "bullets": [
+        "Explain the strategic reason behind decisions.",
+        "Use practical examples and visuals only when they materially improve understanding.",
+        "Build only on prerequisites already introduced in earlier modules."
+      ]
     }
   ]
 }

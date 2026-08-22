@@ -61,5 +61,5 @@ unused full-seed data exporter were removed. Live module reads reject old base
 documents containing `blocks`; only the explicitly enabled demo repository may
 read the seed module shape. Module creation and destructive deletion were
 intentionally not added:
-the curriculum has fixed stable identities (18 Beginner and 33 Advanced), and
+the curriculum has 95 fixed stable identities across Beginner, Advanced, Tournament, Cash, and Live tracks, and
 revision history must not be deleted from the browser.

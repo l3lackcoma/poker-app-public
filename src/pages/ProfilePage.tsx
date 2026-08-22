@@ -18,6 +18,8 @@ import { useCourse } from '../context/CourseContext';
 import { progressService } from '../services/progressService';
 import { LanguageCode } from '../types';
 import { isSupportedLanguage } from '../content/languages';
+import { COURSE_IDS } from '../content/model';
+import type { CourseId } from '../types';
 
 interface ProfilePageProps {
   onNavigate: (view: string, params?: Record<string, string>) => void;
@@ -43,9 +45,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
     }
   };
 
-  const beginnerStats = getCourseProgressStats('beginner');
-  const advancedStats = getCourseProgressStats('advanced');
-  const totalCompleted = beginnerStats.completed + advancedStats.completed;
+  const courseStats = Object.fromEntries(
+    COURSE_IDS.map((courseId) => [courseId, getCourseProgressStats(courseId)])
+  ) as Record<CourseId, ReturnType<typeof getCourseProgressStats>>;
+  const beginnerStats = courseStats.beginner;
+  const advancedStats = courseStats.advanced;
+  const totalCompleted = COURSE_IDS.reduce((sum, courseId) => sum + courseStats[courseId].completed, 0);
 
   const handleResetMyProgress = async () => {
     if (confirm('Reset your study completion progress? (This will clear your completed module checkboxes).')) {
@@ -111,7 +116,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
               <div className="text-[10px] text-slate-400 uppercase font-semibold">Streak Days</div>
             </div>
             <div className="rounded-xl border border-slate-800 bg-[#0D1117] px-4 py-3 text-center">
-              <div className="text-xl font-bold text-emerald-400 font-mono">{totalCompleted}/51</div>
+              <div className="text-xl font-bold text-emerald-400 font-mono">{totalCompleted}/95</div>
               <div className="text-[10px] text-slate-400 uppercase font-semibold">Modules Done</div>
             </div>
           </div>
@@ -167,7 +172,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
             />
           </div>
           <div className="flex justify-between text-xs text-slate-400">
-            <span>{beginnerStats.completed} of 18 Modules Completed</span>
+            <span>{beginnerStats.completed} of 30 Modules Completed</span>
             <button
               onClick={() => onNavigate('course', { courseId: 'beginner' })}
               className="text-emerald-400 hover:underline font-semibold"
@@ -189,7 +194,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
             />
           </div>
           <div className="flex justify-between text-xs text-slate-400">
-            <span>{advancedStats.completed} of 33 Modules Completed</span>
+            <span>{advancedStats.completed} of 40 Modules Completed</span>
             <button
               onClick={() => onNavigate('course', { courseId: 'advanced' })}
               className="text-indigo-400 hover:underline font-semibold"
@@ -198,6 +203,26 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
             </button>
           </div>
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {([
+          ['tournament', 'Tournament', 10],
+          ['cash', 'Cash', 8],
+          ['live', 'Live', 7],
+        ] as const).map(([courseId, label, count]) => (
+          <button
+            key={courseId}
+            onClick={() => onNavigate('course', { courseId })}
+            className="rounded-xl border border-slate-800 bg-[#161B22] p-4 text-start hover:border-slate-700"
+          >
+            <div className="text-sm font-bold text-white">{label} Specialization</div>
+            <div className="mt-1 text-xs text-slate-400">{courseStats[courseId].completed} of {count} modules completed</div>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-800">
+              <div className="h-full rounded-full bg-slate-500" style={{ width: `${courseStats[courseId].percentage}%` }} />
+            </div>
+          </button>
+        ))}
       </div>
 
       {/* Account Mode & Reset Options */}

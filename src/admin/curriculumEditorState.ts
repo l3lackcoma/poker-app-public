@@ -89,7 +89,7 @@ export function createEditorBlock(
         type,
         order,
         exampleId: `example-${id}`,
-        htmlPath: '/interactive/beginner/module-03/position-decision/index.html',
+        htmlPath: '/interactive/beginner/module-04/position-decision/index.html',
         title: 'Interactive Example',
         description: 'Practice this decision.',
         height: 520,

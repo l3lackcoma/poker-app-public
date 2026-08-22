@@ -42,7 +42,7 @@ export const Footer: React.FC<{ onNavigate: (view: string, params?: Record<strin
                   onClick={() => onNavigate('course', { courseId: 'beginner' })}
                   className="hover:text-emerald-400 transition-colors text-start"
                 >
-                  Beginner Fundamentals (18 Modules)
+                  Beginner Fundamentals (30 Modules)
                 </button>
               </li>
               <li>
@@ -50,23 +50,23 @@ export const Footer: React.FC<{ onNavigate: (view: string, params?: Record<strin
                   onClick={() => onNavigate('course', { courseId: 'advanced' })}
                   className="hover:text-indigo-400 transition-colors text-start"
                 >
-                  Advanced GTO & Exploits (33 Modules)
+                  Advanced Strategy (40 Modules)
                 </button>
               </li>
               <li>
                 <button
-                  onClick={() => onNavigate('module', { moduleId: 'beginner-01' })}
+                  onClick={() => onNavigate('module', { moduleId: 'beginner-02' })}
                   className="hover:text-white transition-colors text-start"
                 >
-                  Hand Hierarchy & Showdowns
+                  Hand Rankings & Reading Hands
                 </button>
               </li>
               <li>
                 <button
-                  onClick={() => onNavigate('module', { moduleId: 'beginner-03' })}
+                  onClick={() => onNavigate('module', { moduleId: 'beginner-04' })}
                   className="hover:text-white transition-colors text-start"
                 >
-                  Table Position & Button Play
+                  Position & Positional Advantage
                 </button>
               </li>
             </ul>
@@ -116,7 +116,7 @@ export const Footer: React.FC<{ onNavigate: (view: string, params?: Record<strin
           <div className="flex items-center gap-4">
             <span className="text-slate-600">No-Limit Texas Hold’em Curriculum</span>
             <span className="text-slate-600">•</span>
-            <span className="text-emerald-500/80 font-mono">51 Total Lessons</span>
+            <span className="text-emerald-500/80 font-mono">95 Total Lessons</span>
           </div>
         </div>
       </div>

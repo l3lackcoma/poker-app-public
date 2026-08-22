@@ -17,6 +17,7 @@ import { ModuleSidebar } from '../components/module/ModuleSidebar';
 import { ModuleRenderer } from '../components/module/ModuleRenderer';
 import { renderPokerText } from '../components/module/PokerText';
 import { ModuleData, ModuleStatus } from '../types';
+import { getCurriculumGlobalModuleNumber } from '../content/model';
 import { ContentRepositoryError } from '../services/courseReadRepository';
 
 interface ModuleViewerPageProps {
@@ -188,7 +189,7 @@ export const ModuleViewerPage: React.FC<ModuleViewerPageProps> = ({
               <div className="flex items-center gap-2 text-[11px] text-slate-400 font-medium uppercase tracking-wider">
                 <span className="text-emerald-400 font-semibold">{course?.title ? renderPokerText(course.title, `${course?.id ?? 'course'}-breadcrumb`) : null}</span>
                 <span>•</span>
-                <span>Lesson {String(moduleData.moduleNumber).padStart(2, '0')} of {course?.totalModules}</span>
+                <span>Lesson {String(getCurriculumGlobalModuleNumber(moduleData.courseId, moduleData.moduleNumber)).padStart(2, '0')} of 95</span>
               </div>
               <h1 className="text-sm sm:text-base font-bold text-white truncate max-w-xl">
                 {renderPokerText(moduleData.title, `${moduleData.id}-viewer-title`)}
@@ -250,7 +251,7 @@ export const ModuleViewerPage: React.FC<ModuleViewerPageProps> = ({
           <div className="mb-8 border-b border-slate-800 pb-6">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-2">
               <span className="rounded bg-slate-800/80 px-2 py-0.5 text-slate-300 font-mono text-[11px]">
-                Lesson #{moduleData.moduleNumber}
+                Lesson #{getCurriculumGlobalModuleNumber(moduleData.courseId, moduleData.moduleNumber)}
               </span>
               <span className="flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5" /> {moduleData.estimatedMinutes} {t.courseOverview.minutes}
@@ -282,7 +283,7 @@ export const ModuleViewerPage: React.FC<ModuleViewerPageProps> = ({
               >
                 <ArrowLeft className="h-4 w-4" />
                 <span>
-                  {t.moduleViewer.previous}: #{prevMod.moduleNumber} {renderPokerText(prevMod.title, `${prevMod.id}-previous-title`)}
+                  {t.moduleViewer.previous}: #{getCurriculumGlobalModuleNumber(prevMod.courseId, prevMod.moduleNumber)} {renderPokerText(prevMod.title, `${prevMod.id}-previous-title`)}
                 </span>
               </button>
             ) : (
@@ -308,7 +309,7 @@ export const ModuleViewerPage: React.FC<ModuleViewerPageProps> = ({
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-slate-800 border border-slate-700 px-5 py-3 text-xs font-bold text-white hover:bg-slate-700 transition-colors"
                 >
                   <span>
-                    {t.moduleViewer.next}: #{nextMod.moduleNumber}
+                    {t.moduleViewer.next}: #{getCurriculumGlobalModuleNumber(nextMod.courseId, nextMod.moduleNumber)}
                   </span>
                   <ArrowRight className="h-4 w-4" />
                 </button>

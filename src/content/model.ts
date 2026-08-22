@@ -1,23 +1,39 @@
 /**
  * Language-neutral curriculum identity and access constants.
  *
- * Module identity is deliberately independent of translation language so that
- * progress can continue to use stable IDs such as `beginner-07`.
+ * Stable module IDs remain course-local (for example `advanced-01`) so existing
+ * progress/bookmark identities stay valid. The approved curriculum's global
+ * numbering (Advanced 31-70, Tournament 71-80, etc.) is derived separately.
  */
 
-export const COURSE_IDS = ['beginner', 'advanced'] as const;
+export const COURSE_IDS = ['beginner', 'advanced', 'tournament', 'cash', 'live'] as const;
 
 export type CourseId = (typeof COURSE_IDS)[number];
 
 export const COURSE_MODULE_RANGES: Record<CourseId, Readonly<{ min: number; max: number }>> = {
-  beginner: { min: 1, max: 18 },
-  advanced: { min: 1, max: 33 },
+  beginner: { min: 1, max: 30 },
+  advanced: { min: 1, max: 40 },
+  tournament: { min: 1, max: 10 },
+  cash: { min: 1, max: 8 },
+  live: { min: 1, max: 7 },
 };
+
+export const COURSE_GLOBAL_OFFSETS: Record<CourseId, number> = {
+  beginner: 0,
+  advanced: 30,
+  tournament: 70,
+  cash: 80,
+  live: 88,
+};
+
+export function getCurriculumGlobalModuleNumber(courseId: CourseId, moduleNumber: number): number {
+  return COURSE_GLOBAL_OFFSETS[courseId] + moduleNumber;
+}
 
 export const CONTENT_ACCESS_VALUES = ['public', 'authenticated', 'premium'] as const;
 export type ContentAccess = (typeof CONTENT_ACCESS_VALUES)[number];
 
-// Phase 1 enables only the existing authenticated curriculum behavior.
+// Current production curriculum access remains authenticated for every track.
 export const ENABLED_CONTENT_ACCESS_VALUES = ['authenticated'] as const;
 export type EnabledContentAccess = (typeof ENABLED_CONTENT_ACCESS_VALUES)[number];
 
@@ -52,18 +68,16 @@ export function formatStableModuleId(courseId: CourseId, moduleNumber: number): 
   return `${courseId}-${String(moduleNumber).padStart(2, '0')}`;
 }
 
-/**
- * Parses only the 51 existing stable curriculum IDs.
- */
+/** Parses only stable IDs that belong to the approved 95-module curriculum. */
 export function parseStableModuleId(
   value: unknown
 ): Pick<StableModuleIdentity, 'courseId' | 'moduleNumber'> | null {
   if (typeof value !== 'string') return null;
 
-  const match = /^(beginner|advanced)-(\d{2})$/.exec(value);
-  if (!match) return null;
+  const match = /^([a-z]+)-(\d{2})$/.exec(value);
+  if (!match || !isCourseId(match[1])) return null;
 
-  const courseId = match[1] as CourseId;
+  const courseId = match[1];
   const moduleNumber = Number(match[2]);
   const range = COURSE_MODULE_RANGES[courseId];
   if (moduleNumber < range.min || moduleNumber > range.max) return null;

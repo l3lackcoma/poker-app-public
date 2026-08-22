@@ -85,10 +85,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onOpenAuth
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Two Comprehensive Learning Pathways
+              Two Core Pathways + Three Specializations
             </h2>
             <p className="mt-2 text-sm text-slate-400">
-              51 modular lessons engineered to take you from foundational rules to elite Game Theory Optimal play.
+              95 modules: a 70-module Beginner + Advanced core followed by optional Tournament, Cash-Game, and Live-Poker specializations.
             </p>
           </div>
 
@@ -103,6 +103,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onOpenAuth
               onSelectCourse={(id) => (user ? onNavigate('course', { courseId: id }) : onOpenAuth())}
               onContinueModule={(modId) => (user ? onNavigate('module', { moduleId: modId }) : onOpenAuth())}
             />
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-5 max-w-7xl mx-auto">
+            {(['tournament', 'cash', 'live'] as const).map((courseId) =>
+              courses[courseId] ? (
+                <CourseCard
+                  key={courseId}
+                  course={courses[courseId]!}
+                  onSelectCourse={(id) => (user ? onNavigate('course', { courseId: id }) : onOpenAuth())}
+                  onContinueModule={(modId) => (user ? onNavigate('module', { moduleId: modId }) : onOpenAuth())}
+                />
+              ) : null
+            )}
           </div>
         </div>
       </section>
@@ -145,7 +158,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onOpenAuth
               {
                 step: '04',
                 title: 'Track Progress',
-                desc: 'Language-decoupled completion tracking with instant progress syncing across all 51 modules.',
+                desc: 'Language-decoupled completion tracking with instant progress syncing across all 95 modules.',
                 icon: TrendingUp,
                 color: 'text-indigo-400',
               },
@@ -185,7 +198,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigate, onOpenAuth
               </div>
               <h3 className="text-base font-bold text-white">Structured Curriculum</h3>
               <p className="mt-2 text-xs text-slate-400 leading-relaxed">
-                Clean progression from Beginner fundamentals to Advanced GTO theory across 51 numbered modules.
+                Clean progression from Beginner fundamentals to Advanced GTO theory across the 70-module core, then specialize through Modules 71–95.
               </p>
             </div>
 

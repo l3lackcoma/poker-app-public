@@ -9,6 +9,7 @@
  */
 
 import { CourseId, ModuleStatus, ModuleProgressRecord, UserLearningState } from '../types';
+import { parseStableModuleId } from '../content/model';
 import { db, isLiveFirebase, handleFirestoreError, OperationType } from './firebase';
 import {
   collection,
@@ -210,7 +211,11 @@ export const progressService = {
       moduleId = arg2 as string;
       percentage = arg3;
       status = arg4 as ModuleStatus | undefined;
-      courseId = moduleId.startsWith('advanced') ? 'advanced' : 'beginner';
+      const parsedIdentity = parseStableModuleId(moduleId);
+      if (!parsedIdentity) {
+        throw new Error(`Invalid stable module ID: ${moduleId}`);
+      }
+      courseId = parsedIdentity.courseId;
     } else {
       // Form: (uid, courseId, moduleId, percentage, status?)
       courseId = arg2 as CourseId;

@@ -8,10 +8,10 @@ publishing, authentication, progress, or access architecture.
 The minimal template is stored outside the production `content/` root at:
 
 ```text
-examples/curriculum-authoring/content/beginner/beginner-18/en.json
+examples/curriculum-authoring/content/beginner/beginner-30/en.json
 ```
 
-The nested `content/beginner/beginner-18/en.json` portion deliberately mirrors a
+The nested `content/beginner/beginner-30/en.json` portion deliberately mirrors a
 valid Phase 3 content root so the unchanged validator can check it. The example
 directory is not an import source. Copy the object into the production
 `content/<courseId>/<moduleId>/<language>.json` path before authoring.
@@ -29,10 +29,10 @@ The minimal file is also the canonical starting shape:
 ```json
 {
   "schemaVersion": 1,
-  "id": "beginner-18",
+  "id": "beginner-30",
   "courseId": "beginner",
-  "moduleNumber": 18,
-  "order": 18,
+  "moduleNumber": 30,
+  "order": 30,
   "language": "en",
   "slug": "replace-with-module-slug",
   "title": "[Replace with module title]",
@@ -63,10 +63,10 @@ fields are validation errors. Add only the documented fields for each block.
 | Field | Required authoring rule |
 | --- | --- |
 | `schemaVersion` | Must be the number `1`. |
-| `id` | One existing stable ID: `beginner-01`–`beginner-18` or `advanced-01`–`advanced-33`. Never translate or change it. |
-| `courseId` | `beginner` or `advanced`; it must match `id`. |
+| `id` | One existing course-local stable ID from the approved catalog: `beginner-01`–`beginner-30`, `advanced-01`–`advanced-40`, `tournament-01`–`tournament-10`, `cash-01`–`cash-08`, or `live-01`–`live-07`. Never translate or renumber it. Global curriculum numbers 1–95 are derived by course and are not stored in the stable ID. |
+| `courseId` | `beginner`, `advanced`, `tournament`, `cash`, or `live`; it must match `id`. |
 | `moduleNumber` | Integer encoded by `id`, without leading zero in JSON. |
-| `order` | Integer `1`–`18` for Beginner or `1`–`33` for Advanced. Keep it identical across translations. |
+| `order` | Course-local integer in the approved range: Beginner 1–30, Advanced 1–40, Tournament 1–10, Cash 1–8, or Live 1–7. Keep it identical across translations. |
 | `language` | `en`, `de`, `es`, `fr`, or `fa`; it must match the filename. Create only translations that actually exist. |
 | `slug` | Lowercase ASCII letters/numbers joined by single hyphens; maximum 160 characters. It may be localized, but must remain URL-safe. |
 | `title` | Localized, non-empty title; maximum 500 characters. |
@@ -150,7 +150,7 @@ Every image needs meaningful localized alternative text.
   "id": "image-04-topic-diagram",
   "type": "image",
   "order": 4,
-  "src": "/images/beginner/module-18/img-01-topic-diagram.webp",
+  "src": "/images/beginner/module-30/img-01-topic-diagram.webp",
   "alt": "[Describe the information conveyed by the image]",
   "caption": "[Optional localized caption]"
 }
@@ -172,7 +172,7 @@ information-dense visual. Use `custom` with `src` for an authored asset.
   "order": 5,
   "infographicType": "custom",
   "title": "[Infographic title]",
-  "src": "/images/beginner/module-18/infographic-01-topic-map.webp",
+  "src": "/images/beginner/module-30/infographic-01-topic-map.webp",
   "alt": "[Describe the relationships shown]",
   "caption": "[Optional localized caption]"
 }
@@ -195,8 +195,8 @@ lesson. The HTML exercise is authored and tested separately.
   "id": "interactive-06-example-slug",
   "type": "interactive-example",
   "order": 6,
-  "exampleId": "beginner-18-example-slug",
-  "htmlPath": "/interactive/beginner/module-18/example-slug/exercise.html",
+  "exampleId": "beginner-30-example-slug",
+  "htmlPath": "/interactive/beginner/module-30/example-slug/exercise.html",
   "title": "[Exercise title]",
   "description": "[What the learner should do]",
   "height": 520,

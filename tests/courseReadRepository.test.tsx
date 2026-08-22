@@ -13,14 +13,14 @@ import {
   type ModuleListQuerySpec,
   type RawContentDocument,
 } from '../src/services/courseReadRepository';
-import type { CourseData, ModuleData, ModuleProgressRecord } from '../src/types';
+import type { CourseData, CourseId, ModuleData, ModuleProgressRecord } from '../src/types';
 
 const timestamp = '2026-08-21T00:00:00.000Z';
 
 function baseModule(
   id: 'beginner-07' | 'beginner-08' | 'advanced-01',
   options: {
-    courseId?: 'beginner' | 'advanced';
+    courseId?: CourseId;
     languages?: Array<'en' | 'de'>;
     lifecycle?: 'draft' | 'active';
   } = {}

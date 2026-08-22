@@ -7,7 +7,7 @@
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "tsx --test tests/contentSecurity.test.tsx tests/localizationExtensibility.test.tsx tests/contentSchemas.test.ts tests/courseReadRepository.test.tsx tests/contentImportPhase3.test.ts tests/contentImportPhase4.test.ts tests/adminCmsPhase5.test.ts tests/phaseEInteractiveEmbedding.test.tsx",
+    "test": "tsx --test tests/curriculum95.test.ts tests/contentSecurity.test.tsx tests/localizationExtensibility.test.tsx tests/contentSchemas.test.ts tests/courseReadRepository.test.tsx tests/contentImportPhase3.test.ts tests/contentImportPhase4.test.ts tests/adminCmsPhase5.test.ts tests/phaseEInteractiveEmbedding.test.tsx",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "lint:content": "tsc -p tsconfig.content.json",
@@ -17,7 +17,8 @@
     "content:verify": "tsx scripts/content-phase4-cli.ts verify",
     "content:publish": "tsx scripts/content-phase4-cli.ts publish",
     "content:rollback": "tsx scripts/content-phase4-cli.ts rollback",
-    "admin:claim": "tsx server/admin/manageAdminClaim.ts"
+    "admin:claim": "tsx server/admin/manageAdminClaim.ts",
+    "verify:curriculum": "node scripts/verify-curriculum95.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

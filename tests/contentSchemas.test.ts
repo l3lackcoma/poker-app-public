@@ -61,7 +61,7 @@ test('accepts a valid Beginner module-language fixture', () => {
   assert.equal(parsed.language, 'en');
 });
 
-test('accepts the upper valid Advanced module boundary', () => {
+test('accepts an Advanced module within the expanded 40-module range', () => {
   const parsed = parseFixture('valid-advanced-fr.json');
   assert.equal(parsed.id, 'advanced-33');
   assert.equal(parsed.moduleNumber, 33);
@@ -70,7 +70,7 @@ test('accepts the upper valid Advanced module boundary', () => {
 
 test('rejects an invalid or out-of-range stable module ID', () => {
   const fixture = clone(readFixture('valid-beginner-en.json')) as Record<string, unknown>;
-  fixture.id = 'beginner-19';
+  fixture.id = 'beginner-31';
   assertInvalid(fixture, 'id');
 });
 
@@ -130,7 +130,7 @@ test('rejects duplicate block order values with an issue on the offending block'
 
 test('rejects invalid module and block order values and unreasonable duration', () => {
   const moduleOrder = clone(readFixture('valid-beginner-en.json')) as Record<string, unknown>;
-  moduleOrder.order = 19;
+  moduleOrder.order = 31;
   assertInvalid(moduleOrder, 'order');
 
   const blockOrder = clone(readFixture('valid-beginner-en.json')) as {

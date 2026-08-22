@@ -24,7 +24,7 @@ The path is part of the identity. A module file must be exactly:
 content/<courseId>/<stableModuleId>/<language>.json
 ```
 
-The path course, module ID, and language must match the JSON body. Supported stable IDs remain `beginner-01` through `beginner-18` and `advanced-01` through `advanced-33`. Supported language codes come from the existing canonical language registry.
+The path course, module ID, and language must match the JSON body. Supported stable IDs are course-local and follow the approved 95-module catalog: `beginner-01`–`beginner-30`, `advanced-01`–`advanced-40`, `tournament-01`–`tournament-10`, `cash-01`–`cash-08`, and `live-01`–`live-07`. The UI maps these stable IDs to global curriculum numbers 1–95 without changing progress identity. Supported language codes come from the existing canonical language registry.
 
 Batch manifests are strict and contain file references only:
 

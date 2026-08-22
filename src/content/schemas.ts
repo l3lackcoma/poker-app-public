@@ -35,7 +35,7 @@ export const stableModuleIdSchema = z
   .string()
   .refine((value) => parseStableModuleId(value) !== null, {
     message:
-      'Module ID must be beginner-01 through beginner-18 or advanced-01 through advanced-33',
+      'Module ID must belong to the approved 95-module curriculum',
   });
 
 export const interactivePathSchema = z
@@ -197,8 +197,8 @@ export const moduleImportV1Schema = z
     schemaVersion: z.literal(CURRICULUM_IMPORT_SCHEMA_VERSION),
     id: stableModuleIdSchema,
     courseId: courseIdSchema,
-    moduleNumber: z.number().int().min(1).max(33),
-    order: z.number().int('Module order must be an integer').min(1).max(33),
+    moduleNumber: z.number().int().min(1).max(100),
+    order: z.number().int('Module order must be an integer').min(1).max(100),
     language: languageCodeSchema,
     slug: z
       .string()
