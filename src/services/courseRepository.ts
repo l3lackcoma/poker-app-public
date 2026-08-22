@@ -53,16 +53,21 @@ function getLocalCachedModules(): ModuleData[] {
       return ALL_SEED_MODULES;
     }
     const parsed = JSON.parse(raw) as ModuleData[];
-    // Auto-heal if seed has new modules
-    if (parsed.length < ALL_SEED_MODULES.length) {
-      const mergedMap = new Map<string, ModuleData>();
-      ALL_SEED_MODULES.forEach((m) => mergedMap.set(m.id, m));
-      parsed.forEach((m) => mergedMap.set(m.id, m));
-      const fullList = Array.from(mergedMap.values()).sort((a, b) => a.order - b.order);
-      localStorage.setItem(LOCAL_STORAGE_KEYS.MODULES, JSON.stringify(fullList));
-      return fullList;
+
+    // Demo curriculum is a checked-in fixture, so the current seed must win over
+    // stale cached copies after a code update. Preserve any cache-only modules,
+    // then overlay every current seed module by id. This keeps local demo mode
+    // deterministic without requiring users to manually clear localStorage.
+    const mergedMap = new Map<string, ModuleData>();
+    parsed.forEach((m) => mergedMap.set(m.id, m));
+    ALL_SEED_MODULES.forEach((m) => mergedMap.set(m.id, m));
+    const fullList = Array.from(mergedMap.values()).sort((a, b) => a.order - b.order);
+
+    const serialized = JSON.stringify(fullList);
+    if (serialized !== raw) {
+      localStorage.setItem(LOCAL_STORAGE_KEYS.MODULES, serialized);
     }
-    return parsed;
+    return fullList;
   } catch {
     return ALL_SEED_MODULES;
   }

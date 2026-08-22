@@ -296,6 +296,20 @@ Positions are categorized into four major zones:
         ],
         order: 5,
       },
+      ...(item.num === 8
+        ? [
+            {
+              id: 'interactive-06-decision-pilot',
+              type: 'interactive-example' as const,
+              exampleId: 'beginner-08-decision-pilot',
+              htmlPath: '/interactive/beginner/module-08/decision-pilot/en/index.html',
+              title: 'Flop Decision Practice',
+              description: "Replay the hand, reach Hero's decision, and choose the best action.",
+              height: 900,
+              order: 6,
+            },
+          ]
+        : []),
     ],
   })),
 ];

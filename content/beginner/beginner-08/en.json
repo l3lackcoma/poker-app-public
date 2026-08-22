@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "beginner-08",
+  "courseId": "beginner",
+  "moduleNumber": 8,
+  "order": 8,
+  "language": "en",
+  "slug": "playing-the-flop-dry-vs-wet-textures",
+  "title": "Playing the Flop: Dry vs. Wet Textures",
+  "description": "Board texture analysis: rainbow paired boards vs connected monotone boards.",
+  "estimatedMinutes": 25,
+  "difficulty": "beginner",
+  "access": "authenticated",
+  "published": false,
+  "tags": ["Fundamentals", "Beginner Strategy", "Flop", "Board Texture"],
+  "expectedRevision": null,
+  "blocks": [
+    {
+      "id": "heading-01",
+      "order": 1,
+      "type": "heading",
+      "level": 1,
+      "title": "Playing the Flop: Dry vs. Wet Textures"
+    },
+    {
+      "id": "text-02-overview",
+      "order": 2,
+      "type": "text",
+      "content": "This draft module is the Phase E integration target because students have already learned hand rankings, action flow, position, starting hands, pot odds, implied odds, and bet sizing before reaching Module 8."
+    },
+    {
+      "id": "interactive-06-decision-pilot",
+      "order": 6,
+      "type": "interactive-example",
+      "exampleId": "beginner-08-decision-pilot",
+      "htmlPath": "/interactive/beginner/module-08/decision-pilot/en/index.html",
+      "title": "Flop Decision Practice",
+      "description": "Replay the hand, reach Hero's decision, and choose the best action.",
+      "height": 900
+    }
+  ]
+}
