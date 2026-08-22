@@ -72,7 +72,7 @@ test('appearance messages are bound to the exact opaque-origin iframe and reject
 
 test('runtime v2 preserves poker-size card ratio and theme hooks', () => {
   const css = read(join(runtimeDir, 'styles.css'));
-  assert.match(css, /aspect-ratio:5\/7/);
+  assert.match(css, /aspect-ratio:2\.5\/3\.5/);
   assert.match(css, /data-card-face="jumbo"|data-card-face="classic"/);
   assert.match(css, /data-card-back="diamond"/);
   assert.match(css, /data-felt-theme="midnight"/);
@@ -122,4 +122,43 @@ test('opaque-origin self-contained v2 bundle matches canonical runtime bytes and
   assert.ok(html.includes(`script-src 'sha256-${scriptHash}'`));
   assert.match(html, /connect-src 'none'/);
   assert.doesNotMatch(html, /https?:\/\//i);
+});
+
+
+test('appearance toggles merge against current state so four-color and reduced-motion can stay enabled together', () => {
+  const runtime = read(join(runtimeDir, 'exercise-runtime.js'));
+  assert.match(runtime, /onChange\(\{\[key\]:input\.checked\}\)/);
+  assert.match(runtime, /sanitizeAppearance\(\{\.\.\.preferences,\.\.\.patch\}\)/);
+  assert.doesNotMatch(runtime, /onChange\(\{\.\.\.preferences,\[key\]:input\.checked\}\)/);
+});
+
+test('player actions are called out at the acting seat and committed chips stay on the felt', () => {
+  const runtime = read(join(runtimeDir, 'exercise-runtime.js'));
+  const css = read(join(runtimeDir, 'styles.css'));
+  assert.match(runtime, /player-action-bubble/);
+  assert.match(runtime, /actionBubbleText/);
+  assert.match(runtime, /actionContribution/);
+  assert.match(runtime, /chip-stack-visual/);
+  assert.match(runtime, /chip-move-label/);
+  assert.match(css, /bet-slot-0/);
+  assert.match(css, /bet-slot-8/);
+  assert.match(css, /@keyframes chip-arrive/);
+});
+
+test('once Hero decision has been reached the question remains available during replay review', () => {
+  const runtime = read(join(runtimeDir, 'exercise-runtime.js'));
+  assert.match(runtime, /decisionSeen=new Set/);
+  assert.match(runtime, /decisionSeen\.add\(hand\.handId\)/);
+  assert.match(runtime, /questionAvailable=reached\|\|decisionSeen\.has\(hand\.handId\)\|\|answered\.has\(hand\.handId\)/);
+});
+
+
+test('chip movement animates exactly once per forward replay transition, including the final raise', () => {
+  const runtime = read(join(runtimeDir, 'exercise-runtime.js'));
+  assert.match(runtime, /shouldAnimateCurrentAction=false/);
+  assert.match(runtime, /shouldAnimateCurrentAction=nextIndex>replayIndex/);
+  assert.match(runtime, /animateChips=animateCurrentAction&&justActed/);
+  assert.match(runtime, /shouldAnimateCurrentAction=false;/);
+  assert.match(runtime, /if\(atDecision\(\)\)\{stopPlayback\(\);return\}setReplayIndex\(replayIndex\+1\)/);
+  assert.doesNotMatch(runtime, /if\(atDecision\(\)\)\{stopPlayback\(\);render\(\);return\}/);
 });

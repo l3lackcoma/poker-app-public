@@ -106,6 +106,18 @@ function normalizeActionText(event){
  if(event.type==="fold")return `${actor} folds`;
  return String(event.actionText||"").replaceAll("MP (HJ)","HJ").replaceAll("MP (LJ)","LJ").replace(/ \((?:IP|OOP)\)/g,"").replace(/(\d)bb\b/g,"$1 bb");
 }
+function actionBubbleText(event){
+ if(!event?.actorSeat)return "";const unit=event.unit||"bb",delta=Number(event.accounting?.contributionDelta);
+ if(event.type==="raise"&&Number.isFinite(event.targetCommitment))return `Raise to ${numeric(event.targetCommitment)} ${unit}`;
+ if(event.type==="bet"&&Number.isFinite(event.targetCommitment))return `Bet ${numeric(event.targetCommitment)} ${unit}`;
+ if(event.type==="call")return Number.isFinite(delta)&&delta>0?`Call ${numeric(delta)} ${unit}`:"Call";
+ if(event.type==="check")return "Check";
+ if(event.type==="fold")return "Fold";
+ const normalized=normalizeActionText(event),actor=shortSeatLabel(event.actorSeat);return normalized.startsWith(`${actor} `)?normalized.slice(actor.length+1):normalized;
+}
+function actionContribution(event){
+ if(!event?.actorSeat||!["bet","call","raise"].includes(event.type))return null;const delta=Number(event.accounting?.contributionDelta);return Number.isFinite(delta)&&delta>0?delta:null;
+}
 function renderActionHistory(container,hand,replayIndex){
  container.replaceChildren();const title=element("div","history-title","Action history"),list=element("div","history-list");container.append(title,list);
  if(replayIndex===0){list.append(element("span","history-empty","Hand begins"));return}
@@ -115,25 +127,35 @@ function renderActionHistory(container,hand,replayIndex){
   const item=element("span",`history-action${index===replayIndex-1?" current":""}`,normalizeActionText(event));list.append(item);
  });
 }
-function renderTable(container,hand,snapshot,isDecision,preferences){
+function renderTable(container,hand,snapshot,isDecision,preferences,currentEvent,animateCurrentAction){
  container.replaceChildren();container.dir="ltr";
  const table=element("section","poker-table");table.setAttribute("aria-label","Poker table");
  const active=new Set(hand.participants||[]),villains=new Set(hand.display?.villainSeats||hand.villainSeats||[]),heroSeat=hand.display?.heroSeat||hand.heroSeat;
+ const lastActor=currentEvent?.actorSeat||null,chipContribution=actionContribution(currentEvent);
  for(const seat of SEATS){
   const slot=visualSlotForSeat(seat,heroSeat,preferences.orientation),node=element("div",`seat seat-slot-${slot}`);node.dataset.seat=seat;
   if(active.has(seat))node.classList.add("in-hand");else node.classList.add("inactive");
-  if(snapshot.folded?.[seat])node.classList.add("folded");if(snapshot.actingSeat===seat)node.classList.add("acting");
-  const isHero=heroSeat===seat,isVillain=villains.has(seat);if(isHero)node.classList.add("hero");if(isVillain)node.classList.add("villain");
+  if(snapshot.folded?.[seat])node.classList.add("folded");
+  const isHero=heroSeat===seat,isVillain=villains.has(seat),justActed=lastActor===seat;if(justActed)node.classList.add("just-acted");if(isDecision&&isHero)node.classList.add("to-act");
+  if(isHero)node.classList.add("hero");if(isVillain)node.classList.add("villain");
   const shortSeat=shortSeatLabel(seat),pod=element("div","seat-pod");
   const avatar=element("span","seat-avatar",shortSeat),info=element("span","seat-info");
   info.append(element("strong","seat-name",isHero?"Hero":isVillain?"Villain":"Player"),element("span","seat-position",shortSeat));
   const stackValue=snapshot.stacks?.[seat]??hand.stack?.startingValue;const stackApprox=hand.stack?.provenance==="assumed-for-display";
   if(stackValue!==undefined)info.append(element("span","seat-stack",formatAmount(stackValue,hand.stack?.unit||"bb",stackApprox)));
   pod.append(avatar,info);node.append(pod);
+  if(justActed){const bubble=element("div","player-action-bubble",actionBubbleText(currentEvent));bubble.setAttribute("role","status");bubble.setAttribute("aria-label",`${shortSeat} ${actionBubbleText(currentEvent)}`);node.append(bubble)}
   if(isHero){const cards=renderCards(hand.heroCards);cards.classList.add("hole-cards","hero-cards");node.append(cards)}
   else if(isVillain){const cards=renderCards(["?","?"],true);cards.classList.add("hole-cards","villain-cards");node.append(cards)}
-  const commitment=Number(snapshot.commitments?.[seat]||0);if(active.has(seat)&&commitment>0)node.append(element("span","bet-marker",formatAmount(commitment,hand.stack?.unit||"bb")));
   table.append(node);
+ }
+ for(const seat of SEATS){
+  const commitment=Number(snapshot.commitments?.[seat]||0);if(!active.has(seat)||commitment<=0)continue;
+  const slot=visualSlotForSeat(seat,heroSeat,preferences.orientation),justActed=lastActor===seat&&chipContribution!==null,animateChips=animateCurrentAction&&justActed,marker=element("div",`bet-marker bet-slot-${slot}${animateChips?" just-acted":""}`);marker.dataset.seat=seat;
+  const chips=element("span","chip-stack-visual");for(let i=0;i<3;i++)chips.append(element("span",`chip-disc chip-disc-${i+1}`));
+  const amount=element("span","bet-amount",formatAmount(commitment,hand.stack?.unit||"bb"));marker.append(chips,amount);
+  if(justActed){const moved=element("span","chip-move-label",`+${formatAmount(chipContribution,hand.stack?.unit||"bb")}`);marker.append(moved);marker.title=`${shortSeatLabel(seat)} moved ${formatAmount(chipContribution,hand.stack?.unit||"bb")} into the pot`;}
+  table.append(marker);
  }
  if(hand.buttonSeat){const slot=visualSlotForSeat(hand.buttonSeat,heroSeat,preferences.orientation),button=element("span",`dealer-button dealer-slot-${slot}`,"D");button.dataset.seat=hand.buttonSeat;button.title=`Dealer button — ${shortSeatLabel(hand.buttonSeat)}`;table.append(button)}
  const brand=element("div","table-brand","POKER ACADEMY");brand.setAttribute("aria-hidden","true");table.append(brand);
@@ -142,6 +164,7 @@ function renderTable(container,hand,snapshot,isDecision,preferences){
  container.append(table);
  if(isDecision){const turn=element("div","hero-turn-banner");turn.append(element("span","turn-dot"),global.document.createTextNode(`Hero to act • ${shortSeatLabel(heroSeat)}`));container.append(turn)}
 }
+
 function classificationFor(hand,action){if(action.toLowerCase()===hand.decision.recommendedAction.toLowerCase())return "correct";if(hand.decision.strategy.kind==="mixed"&&(hand.decision.strategy.actionFrequencies[action]||0)>0)return "reasonable-alternative";return "incorrect"}
 function makeDetail(title,text,terms,open=false){const details=element("details","coach-detail");if(open)details.open=true;const summary=element("summary","coach-detail-title",title);const body=textNode("p","coach-detail-body",text,terms);details.append(summary,body);return details}
 function provenanceSummary(hand){
@@ -175,9 +198,9 @@ function renderFeedback(feedback,exercise,hand,result,terms){
 }
 function buildAppearancePanel(preferences,onChange){
  const details=element("details","appearance-settings"),summary=element("summary","appearance-summary","Display"),panel=element("div","appearance-panel");details.append(summary,panel);
- function addSelect(labelText,key,options,labels){const label=element("label","appearance-field"),caption=element("span","appearance-label",labelText),select=element("select","appearance-select");for(const option of options){const node=element("option","",labels?.[option]||option.replace(/-/g," "));node.value=option;if(preferences[key]===option)node.selected=true;select.append(node)}select.addEventListener("change",()=>onChange({...preferences,[key]:select.value}));label.append(caption,select);panel.append(label);return select}
+ function addSelect(labelText,key,options,labels){const label=element("label","appearance-field"),caption=element("span","appearance-label",labelText),select=element("select","appearance-select");for(const option of options){const node=element("option","",labels?.[option]||option.replace(/-/g," "));node.value=option;if(preferences[key]===option)node.selected=true;select.append(node)}select.addEventListener("change",()=>onChange({[key]:select.value}));label.append(caption,select);panel.append(label);return select}
  const controls={};controls.cardFace=addSelect("Card face","cardFace",APPEARANCE_OPTIONS.cardFace,{jumbo:"Jumbo index",classic:"Classic",minimal:"Minimal"});controls.cardBack=addSelect("Card back","cardBack",APPEARANCE_OPTIONS.cardBack,{academy:"Academy",diamond:"Diamond",royal:"Royal",minimal:"Minimal"});controls.cardScale=addSelect("Card size","cardScale",APPEARANCE_OPTIONS.cardScale,{compact:"Compact",standard:"Standard",large:"Large"});controls.feltTheme=addSelect("Felt","feltTheme",APPEARANCE_OPTIONS.feltTheme,{emerald:"Emerald",midnight:"Midnight",charcoal:"Charcoal",burgundy:"Burgundy",royal:"Royal blue"});controls.orientation=addSelect("Table orientation","orientation",APPEARANCE_OPTIONS.orientation,{"hero-bottom":"Hero at bottom",fixed:"Fixed seats"});
- for(const [key,labelText] of [["fourColorDeck","Four-color deck"],["reducedMotion","Reduce motion"]]){const label=element("label","appearance-toggle"),input=element("input");input.type="checkbox";input.checked=preferences[key];input.addEventListener("change",()=>onChange({...preferences,[key]:input.checked}));label.append(input,global.document.createTextNode(labelText));panel.append(label);controls[key]=input}
+ for(const [key,labelText] of [["fourColorDeck","Four-color deck"],["reducedMotion","Reduce motion"]]){const label=element("label","appearance-toggle"),input=element("input");input.type="checkbox";input.checked=preferences[key];input.addEventListener("change",()=>onChange({[key]:input.checked}));label.append(input,global.document.createTextNode(labelText));panel.append(label);controls[key]=input}
  return {details,controls};
 }
 function syncAppearanceControls(controls,preferences){for(const key of ["cardFace","cardBack","cardScale","feltTheme","orientation"])if(controls[key])controls[key].value=preferences[key];for(const key of ["fourColorDeck","reducedMotion"])if(controls[key])controls[key].checked=preferences[key]}
@@ -187,12 +210,12 @@ function initialize(){
  try{
   const contract=global.PokerAcademyExportContract,bridgeApi=global.PokerAcademyEventBridge;if(!root||!contract||!bridgeApi)throw new Error(LOAD_ERROR);
   const exercise=contract.loadPublicExercise(global.PokerAcademyExerciseData),terms=termMap(),session=bridgeApi.createActionChoiceSession(exercise);
-  let handIndex=0,replayIndex=0,questionRevealed=false,playTimer=null,playbackSpeed=1,preferences={...DEFAULT_APPEARANCE};const answered=new Map();applyAppearance(preferences);
+  let handIndex=0,replayIndex=0,questionRevealed=false,playTimer=null,playbackSpeed=1,preferences={...DEFAULT_APPEARANCE},shouldAnimateCurrentAction=false;const answered=new Map(),decisionSeen=new Set();applyAppearance(preferences);
   root.replaceChildren();root.dir=exercise.localization?.direction||"ltr";
   const shell=element("article","exercise-shell"),toolbar=element("header","trainer-toolbar"),counter=element("p","hand-counter"),tableContainer=element("div","table-container"),history=element("section","action-history");
   const titleWrap=element("div","trainer-title-wrap");titleWrap.append(element("span","trainer-kicker","Decision Trainer"),counter);toolbar.append(titleWrap);
   let appearanceControls=null;
-  const appearanceUi=buildAppearancePanel(preferences,next=>{preferences=sanitizeAppearance(next);applyAppearance(preferences);syncAppearanceControls(appearanceControls,preferences);emitAppearance(preferences);render()});appearanceControls=appearanceUi.controls;toolbar.append(appearanceUi.details);
+  const appearanceUi=buildAppearancePanel(preferences,patch=>{preferences=sanitizeAppearance({...preferences,...patch});applyAppearance(preferences);syncAppearanceControls(appearanceControls,preferences);emitAppearance(preferences);render()});appearanceControls=appearanceUi.controls;toolbar.append(appearanceUi.details);
   const replayPanel=element("section","replay-panel"),previousStep=element("button","replay-step","←");previousStep.type="button";previousStep.title="Previous action";previousStep.setAttribute("aria-label","Previous action");
   const play=element("button","replay-play","Play");play.type="button";const nextStep=element("button","replay-step","→");nextStep.type="button";nextStep.title="Next action";nextStep.setAttribute("aria-label","Next action");
   const replay=element("input","replay-control");replay.type="range";replay.min="0";replay.step="1";replay.setAttribute("aria-label","Replay timeline");const replayPosition=element("span","replay-position");
@@ -213,14 +236,14 @@ function initialize(){
   function render(){
    const hand=currentHand();replayIndex=Math.max(0,Math.min(replayIndex,hand.decision.index));counter.textContent=exercise.hands.length>1?`${ui(exercise,"hand","Hand")} ${handIndex+1} ${ui(exercise,"of","of")} ${exercise.hands.length}`:"Replay the hand, then decide";
    replay.max=String(hand.decision.index);replay.value=String(replayIndex);replayPosition.textContent=`${replayIndex} / ${hand.decision.index}`;previousStep.disabled=replayIndex<=0;nextStep.disabled=replayIndex>=hand.decision.index;
-   renderActionHistory(history,hand,replayIndex);renderTable(tableContainer,hand,hand.replaySnapshots[replayIndex],replayIndex===hand.decision.index,preferences);
-   const reached=atDecision();showQuestion.disabled=!reached;gateText.textContent=reached?"Hero's decision reached. Reveal the question when you are ready.":"Replay the hand to Hero's decision before revealing the question.";gate.hidden=questionRevealed;question.hidden=!questionRevealed;if(questionRevealed)renderQuestion(hand);previous.disabled=handIndex===0;next.disabled=handIndex===exercise.hands.length-1;
+   const currentEvent=replayIndex>0?hand.replayEvents[replayIndex-1]:null;renderActionHistory(history,hand,replayIndex);renderTable(tableContainer,hand,hand.replaySnapshots[replayIndex],replayIndex===hand.decision.index,preferences,currentEvent,shouldAnimateCurrentAction);shouldAnimateCurrentAction=false;
+   const reached=atDecision();if(reached)decisionSeen.add(hand.handId);const questionAvailable=reached||decisionSeen.has(hand.handId)||answered.has(hand.handId);showQuestion.disabled=!questionAvailable;gateText.textContent=reached?"Hero's decision reached. Reveal the question when you are ready.":questionAvailable?"You have already replayed this hand. The question remains available while you review earlier actions.":"Replay the hand to Hero's decision before revealing the question.";gate.hidden=questionRevealed;question.hidden=!questionRevealed;if(questionRevealed)renderQuestion(hand);previous.disabled=handIndex===0;next.disabled=handIndex===exercise.hands.length-1;
   }
-  function setReplayIndex(index){replayIndex=Math.max(0,Math.min(index,currentHand().decision.index));render()}
+  function setReplayIndex(index){const nextIndex=Math.max(0,Math.min(index,currentHand().decision.index));shouldAnimateCurrentAction=nextIndex>replayIndex;replayIndex=nextIndex;render()}
   replay.addEventListener("input",()=>{stopPlayback();setReplayIndex(Number(replay.value)||0)});previousStep.addEventListener("click",()=>{stopPlayback();setReplayIndex(replayIndex-1)});nextStep.addEventListener("click",()=>{stopPlayback();setReplayIndex(replayIndex+1)});
   speed.addEventListener("change",()=>{playbackSpeed=Number(speed.value)||1;if(playTimer){stopPlayback();startPlayback()}});
-  function startPlayback(){if(atDecision())replayIndex=0;play.textContent="Pause";render();const interval=Math.max(220,Math.round(850/playbackSpeed));playTimer=global.setInterval(()=>{if(atDecision()){stopPlayback();render();return}setReplayIndex(replayIndex+1)},interval)}
-  play.addEventListener("click",()=>{if(playTimer){stopPlayback();return}startPlayback()});showQuestion.addEventListener("click",()=>{if(!atDecision())return;stopPlayback();questionRevealed=true;render()});
+  function startPlayback(){if(atDecision())replayIndex=0;play.textContent="Pause";render();const interval=Math.max(220,Math.round(850/playbackSpeed));playTimer=global.setInterval(()=>{if(atDecision()){stopPlayback();return}setReplayIndex(replayIndex+1)},interval)}
+  play.addEventListener("click",()=>{if(playTimer){stopPlayback();return}startPlayback()});showQuestion.addEventListener("click",()=>{const hand=currentHand();if(!(atDecision()||decisionSeen.has(hand.handId)||answered.has(hand.handId)))return;stopPlayback();questionRevealed=true;render()});
   submit.addEventListener("click",()=>{const hand=currentHand(),selected=actions.querySelector("input:checked");if(!selected)return;const classification=classificationFor(hand,selected.value),result=session.submitAnswer({handId:hand.handId,action:selected.value,classification});if(result.accepted)answered.set(hand.handId,{action:selected.value,classification});render()});
   previous.addEventListener("click",()=>{if(handIndex>0){stopPlayback();handIndex-=1;replayIndex=0;questionRevealed=answered.has(currentHand().handId);render()}});next.addEventListener("click",()=>{if(handIndex<exercise.hands.length-1){stopPlayback();handIndex+=1;replayIndex=0;questionRevealed=answered.has(currentHand().handId);render()}});
   global.document.addEventListener("keydown",event=>{const tag=event.target?.tagName;if(["INPUT","SELECT","TEXTAREA","BUTTON","SUMMARY"].includes(tag))return;if(event.key==="ArrowLeft"){event.preventDefault();stopPlayback();setReplayIndex(replayIndex-1)}else if(event.key==="ArrowRight"){event.preventDefault();stopPlayback();setReplayIndex(replayIndex+1)}else if(event.code==="Space"){event.preventDefault();if(playTimer)stopPlayback();else startPlayback()}});
