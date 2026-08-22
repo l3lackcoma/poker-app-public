@@ -9,7 +9,8 @@ const module2Path = join(root, 'content', 'beginner', 'beginner-02', 'en.json');
 const module8Path = join(root, 'content', 'beginner', 'beginner-08', 'en.json');
 const module12Path = join(root, 'content', 'beginner', 'beginner-12', 'en.json');
 const exerciseDir = join(root, 'public', 'interactive', 'beginner', 'module-12', 'decision-pilot', 'en');
-const runtimeDir = join(root, 'public', 'interactive', 'runtime', 'v1');
+const runtimeV1Dir = join(root, 'public', 'interactive', 'runtime', 'v1');
+const runtimeDir = join(root, 'public', 'interactive', 'runtime', 'v2');
 const catalogPath = join(root, 'content', 'curriculum-catalog-v1.json');
 
 const read = (path) => readFileSync(path, 'utf8');
@@ -63,8 +64,16 @@ assert.equal(block.title, 'Board Texture Decision Practice');
 assert.equal(block.height, 900);
 
 assert.deepEqual(readdirSync(exerciseDir).sort(), ['example-data.js', 'index.html']);
+const legacyManifest = JSON.parse(read(join(runtimeV1Dir, 'runtime-manifest.json')));
+assert.equal(legacyManifest.runtimeVersion, 'v1');
+for (const file of legacyManifest.files) {
+  const path = join(runtimeV1Dir, file.path);
+  assert.ok(existsSync(path), `${file.path} is missing from immutable runtime v1`);
+  assert.equal(`sha256:${sha256(path)}`, file.sha256, `${file.path} v1 checksum mismatch`);
+}
+
 const manifest = JSON.parse(read(join(runtimeDir, 'runtime-manifest.json')));
-assert.equal(manifest.runtimeVersion, 'v1');
+assert.equal(manifest.runtimeVersion, 'v2');
 for (const file of manifest.files) {
   const path = join(runtimeDir, file.path);
   assert.ok(existsSync(path), `${file.path} is missing`);
@@ -127,4 +136,5 @@ console.log('Beginner 01: Texas Hold\'em Fundamentals');
 console.log('Beginner 02: hand-ranking exercise');
 console.log('Beginner 08: Introduction to 3-Betting');
 console.log(`Phase E pilot: ${block.exampleId} in Beginner Module 12 (Board Texture)`);
-console.log(`Runtime files verified: ${manifest.files.length}`);
+console.log(`Runtime v2 files verified: ${manifest.files.length}`);
+console.log(`Runtime v1 immutable files verified: ${legacyManifest.files.length}`);

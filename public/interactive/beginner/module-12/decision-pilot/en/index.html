@@ -3,19 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OxxO1OKhoPNgg/yoxMnDescUPh00vSK3T54YQiSea0s='; style-src 'sha256-zoJ3qOr7UDPyMomrnB50c100xEO6LbLUBdxwkLmqI3g='; img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; child-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-loKoHcnG61efklPG9zFc1TwFn2sBzNKZ88jkvrKkwDI='; style-src 'sha256-KsykpNr3JWukWNW2gn+X6MGWxUN9fIidJp+hmEoQkfY='; img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; child-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Board Texture Decision Practice</title>
-  <style>:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,sans-serif;background:#07110d;color:#f1f5f3;--accent:#5ee6a8;--gold:#e6b94d;--panel:#102019;--border:#29483a}
-*{box-sizing:border-box}body{margin:0;min-width:280px;background:#07110d}button,input{font:inherit}.exercise-shell{max-width:1080px;margin:0 auto;padding:1rem}.hand-counter{color:#a7bbb2;text-align:center;margin:.2rem 0 .7rem}
-.poker-table{position:relative;min-height:520px;border:10px solid #4a2c18;border-radius:48%;background:radial-gradient(ellipse at center,#177245 0%,#0b4d31 70%,#073b26 100%);box-shadow:inset 0 0 0 2px #7f5539,0 14px 32px #0008;direction: ltr;overflow:visible}
-.table-center{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);text-align:center;z-index:2}.pot-label{margin:0 0 .55rem;color:#f9d976;font-weight:750}.street-label{margin:.4rem 0 0;color:#b8cec3;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}.board-cards{justify-content:center}.last-action{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);margin:0;max-width:72%;padding:.35rem .65rem;border-radius:.45rem;background:#06110bc7;color:#e7f2ed;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:5}
-.seat{position:absolute;transform:translate(-50%,-50%);z-index:4;text-align:center;min-width:82px;transition:opacity .2s,filter .2s}.seat.inactive{opacity:.2;filter:saturate(.3)}.seat.folded{opacity:.35}.seat.acting .seat-avatar{border-color:#ffd166;box-shadow:0 0 0 4px #ffd16630}.seat.hero .seat-avatar{border-color:var(--accent);box-shadow:0 0 0 4px #5ee6a830}.seat-avatar{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid #d3ddd8;background:#172a21;color:#fff;font-size:.75rem;font-weight:800;box-shadow:0 5px 12px #0008}.seat-info{display:block;margin-top:.22rem;padding:.25rem .45rem;border:1px solid #ffffff2f;border-radius:.45rem;background:#07110de8;line-height:1.15}.seat-name{display:block;font-size:.73rem}.seat-stack{display:block;color:#c4d4cc;font-size:.68rem;margin-top:.12rem}.hole-cards{position:absolute;left:50%;transform:translateX(-50%);top:100%;margin-top:.25rem;z-index:8}.bet-marker{position:absolute;left:50%;transform:translateX(-50%);top:-1.55rem;padding:.2rem .4rem;border-radius:999px;background:#e6b94d;color:#172016;font-size:.68rem;font-weight:800;white-space:nowrap;box-shadow:0 2px 5px #0008}
-.seat-utg{left:11%;top:31%}.seat-utg-1{left:29%;top:13%}.seat-utg-2{left:67%;top:13%}.seat-mp-lj{left:88%;top:31%}.seat-mp-hj{left:89%;top:57%}.seat-co{left:76%;top:81%}.seat-btn{left:50%;top:89%}.seat-sb{left:24%;top:81%}.seat-bb{left:10%;top:59%}
-.dealer-button{position:absolute;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#fff;color:#111;font-weight:900;font-size:.72rem;z-index:9;box-shadow:0 2px 4px #0008}.dealer-btn{left:55%;top:79%}.dealer-co{left:72%;top:70%}.dealer-sb{left:31%;top:72%}.dealer-bb{left:18%;top:59%}.dealer-mp-hj{left:80%;top:57%}.dealer-mp-lj{left:80%;top:31%}.dealer-utg{left:19%;top:31%}.dealer-utg-1{left:34%;top:19%}.dealer-utg-2{left:63%;top:19%}
-.card-row{display:flex;gap:.32rem}.playing-card{display:inline-grid;place-items:center;width:2.75rem;height:3.85rem;border-radius:.38rem;background:#fff;color:#111;font-size:1.05rem;font-weight:800;box-shadow:0 2px 5px #0007;border:1px solid #d3d3d3}.playing-card[data-suit="h"],.playing-card[data-suit="d"]{color:#c62828}.card-back{background:linear-gradient(135deg,#213c65,#335d92);color:#dce9ff;border-color:#6e8fb8}
-.replay-panel{display:grid;grid-template-columns:auto auto auto minmax(100px,1fr) auto;gap:.55rem;align-items:center;margin:1rem 0}.replay-panel button,.show-question,.submit-answer,.hand-navigation button{border:0;border-radius:.5rem;padding:.68rem .9rem;cursor:pointer}.replay-step,.replay-play{background:#24483a;color:#f1f5f3}.replay-control{width:100%}.replay-position{min-width:3rem;color:#a7bbb2;text-align:end}.question-gate,.question-panel,.answer-feedback{border:1px solid var(--border);border-radius:.8rem;background:var(--panel);padding:1rem}.question-gate{text-align:center}.question-gate-text{margin:.1rem 0 .8rem;color:#bdd1c7}.show-question,.submit-answer{background:var(--gold);color:#152017;font-weight:750}.question-prompt{margin-top:0;font-size:1.1rem}.action-options{display:grid;gap:.55rem}.action-option{display:flex;gap:.6rem;align-items:center;padding:.65rem;border-radius:.5rem;background:#172a21;cursor:pointer}.submit-answer{margin-top:1rem}button:disabled{cursor:not-allowed;opacity:.45}.answer-feedback{margin-top:1rem}.result-correct{color:#70e0a5}.result-reasonable-alternative{color:#f7d774}.result-incorrect,.exercise-error{color:#ff9898}.poker-term{unicode-bidi:isolate;font-weight:650}.hand-navigation{display:flex;justify-content:space-between;gap:1rem;margin-top:1rem}.hand-navigation button{background:#24483a;color:#f1f5f3}.exercise-error{padding:2rem;text-align:center}
-@media(max-width:720px){.poker-table{min-height:430px}.seat-avatar{width:36px;height:36px;font-size:.65rem}.seat-info{padding:.2rem .3rem}.seat-stack{display:none}.playing-card{width:2.25rem;height:3.15rem;font-size:.9rem}.bet-marker{top:-1.35rem}.last-action{max-width:82%;font-size:.78rem}.replay-panel{grid-template-columns:auto auto auto 1fr}.replay-position{display:none}}
-@media(max-width:480px){.exercise-shell{padding:.55rem}.poker-table{min-height:360px;border-width:7px}.seat{min-width:54px}.seat-avatar{width:31px;height:31px}.seat-info{font-size:.62rem}.seat-name{font-size:.62rem}.playing-card{width:1.95rem;height:2.75rem;font-size:.78rem}.hole-cards{gap:.12rem}.table-center{top:43%}}
+  <style>:root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#080d12;color:#f2f7f5;--accent:#5ee6a8;--gold:#f1c75b;--panel:#111921;--panel-2:#151f28;--border:#2a3945;--muted:#98aaa4;--felt-a:#14663f;--felt-b:#084529;--rail-a:#5c3822;--rail-b:#2f1b10;--card-scale:1}
+html[data-card-scale="compact"]{--card-scale:.88}html[data-card-scale="large"]{--card-scale:1.12}
+html[data-felt-theme="midnight"]{--felt-a:#144b62;--felt-b:#092d3d;--rail-a:#374858;--rail-b:#18232d}
+html[data-felt-theme="charcoal"]{--felt-a:#38434a;--felt-b:#20282d;--rail-a:#5c6266;--rail-b:#252a2e}
+html[data-felt-theme="burgundy"]{--felt-a:#78343d;--felt-b:#451b23;--rail-a:#6a412b;--rail-b:#341f17}
+html[data-felt-theme="royal"]{--felt-a:#244f91;--felt-b:#102d5a;--rail-a:#654b28;--rail-b:#352714}
+*{box-sizing:border-box}body{margin:0;min-width:280px;background:linear-gradient(180deg,#0a1016,#080d12);color:#f2f7f5}button,input,select{font:inherit}button,select,summary,label{touch-action:manipulation}.exercise-shell{width:min(100%,1100px);margin:0 auto;padding:14px 16px 24px;direction:ltr}.trainer-toolbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}.trainer-title-wrap{min-width:0}.trainer-kicker{display:block;color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}.hand-counter{margin:3px 0 0;color:#d8e5df;font-size:13px;font-weight:650}.appearance-settings{position:relative;z-index:30}.appearance-summary{list-style:none;cursor:pointer;border:1px solid var(--border);border-radius:10px;background:#101922;padding:9px 12px;color:#dce8e3;font-size:12px;font-weight:750;min-height:38px}.appearance-summary::-webkit-details-marker{display:none}.appearance-summary::before{content:"⚙";margin-right:7px;color:var(--accent)}.appearance-settings[open] .appearance-summary{border-color:#4c6b5e}.appearance-panel{position:absolute;right:0;top:44px;width:min(310px,calc(100vw - 36px));padding:12px;border:1px solid #375044;border-radius:12px;background:#0f171e;box-shadow:0 18px 45px #000a;display:grid;grid-template-columns:1fr 1fr;gap:10px}.appearance-field{display:grid;gap:4px}.appearance-label{font-size:10px;color:#9eb2aa;text-transform:uppercase;letter-spacing:.06em}.appearance-select{width:100%;min-height:38px;border:1px solid #334651;border-radius:8px;background:#131f28;color:#edf6f2;padding:7px 8px;font-size:12px}.appearance-toggle{display:flex;align-items:center;gap:8px;min-height:38px;padding:7px 8px;border:1px solid #293842;border-radius:8px;background:#111b23;color:#d7e3de;font-size:12px}.appearance-toggle input{width:18px;height:18px;accent-color:#49d89a}.action-history{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;margin:0 0 10px;padding:9px 11px;border:1px solid #22313a;border-radius:10px;background:#0e161d}.history-title{padding-top:3px;color:#8fa39a;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}.history-list{display:flex;flex-wrap:wrap;gap:5px 7px;align-items:center;min-width:0}.history-empty{color:#83978e;font-size:12px}.history-street{padding:3px 6px;border-radius:999px;background:#24313a;color:#b6c7c0;font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}.history-action{position:relative;padding:3px 7px;border-radius:7px;background:#151f27;color:#b8c8c2;font-size:11px;white-space:nowrap}.history-action.current{background:#244536;color:#eaf8f2;box-shadow:inset 0 0 0 1px #4f8f72}.table-container{position:relative}.poker-table{position:relative;width:100%;height:clamp(385px,49vw,515px);max-height:515px;border:9px solid var(--rail-a);border-radius:48% / 42%;background:radial-gradient(ellipse at 50% 47%,var(--felt-a) 0%,var(--felt-b) 75%,#061d13 100%);box-shadow:inset 0 0 0 2px #a8794e55,inset 0 0 55px #0005,0 16px 38px #0008;overflow:visible;direction:ltr}.poker-table::after{content:"";position:absolute;inset:7px;border:1px solid #ffffff1c;border-radius:inherit;pointer-events:none}.table-brand{position:absolute;left:50%;top:63%;transform:translate(-50%,-50%);z-index:0;color:#fff;opacity:.105;font-weight:900;font-size:clamp(19px,3.5vw,42px);letter-spacing:.13em;white-space:nowrap;user-select:none}.table-center{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);text-align:center;z-index:3}.pot-label{margin:0 0 8px;color:#ffdb75;font-size:clamp(13px,1.7vw,18px);font-weight:850;text-shadow:0 2px 4px #0008}.street-label{margin:7px 0 0;color:#c2d7cd;font-size:10px;text-transform:uppercase;letter-spacing:.14em}.card-row{display:flex;gap:clamp(4px,.65vw,7px)}.playing-card{position:relative;display:block;width:calc(clamp(46px,5.4vw,58px)*var(--card-scale));aspect-ratio:5/7;border-radius:7px;background:linear-gradient(145deg,#fff,#edf1f4);color:#161a1d;border:1px solid #c9d1d5;box-shadow:0 4px 8px #0007;overflow:hidden;flex:0 0 auto}.hole-cards .playing-card{width:calc(clamp(50px,6vw,64px)*var(--card-scale))}.card-corner{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:.86}.card-corner-top{left:5px;top:5px}.card-corner-bottom{right:5px;bottom:5px;transform:rotate(180deg)}.card-rank{font-size:clamp(15px,2vw,22px);line-height:.9}.card-suit{font-size:clamp(12px,1.45vw,17px);line-height:1}.card-center-suit{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font-size:clamp(24px,3.4vw,38px);line-height:1}.playing-card[data-suit="h"],.playing-card[data-suit="d"]{color:#cf2635}html[data-four-color="true"] .playing-card[data-suit="d"]{color:#2569c8}html[data-four-color="true"] .playing-card[data-suit="c"]{color:#16804c}html[data-four-color="true"] .playing-card[data-suit="s"]{color:#171b1f}
+html[data-card-face="classic"] .card-center-suit{font-size:clamp(20px,2.8vw,31px);opacity:.9}html[data-card-face="classic"] .card-rank{font-size:clamp(13px,1.65vw,18px)}html[data-card-face="minimal"] .card-corner-bottom{display:none}html[data-card-face="minimal"] .card-center-suit{right:6px;bottom:6px;left:auto;top:auto;transform:none;font-size:clamp(17px,2.2vw,24px);opacity:.82}html[data-card-face="minimal"] .card-corner-top{left:50%;top:50%;transform:translate(-50%,-50%);flex-direction:row;gap:2px}html[data-card-face="minimal"] .card-rank{font-size:clamp(22px,3.2vw,34px)}html[data-card-face="minimal"] .card-suit{font-size:clamp(16px,2vw,22px)}.card-back{border-color:#9db4c6;background:#244e72;color:#e8f4ff}.card-back .card-back-mark{position:absolute;inset:5px;display:grid;place-items:center;border:2px solid #ffffffbb;border-radius:4px;background:repeating-linear-gradient(45deg,#173752 0 5px,#295d83 5px 10px);font-size:12px;font-weight:900;letter-spacing:.1em;text-shadow:0 1px 2px #0008}.card-back .card-corner,.card-back .card-center-suit{display:none}html[data-card-back="diamond"] .card-back{background:#5b224d}html[data-card-back="diamond"] .card-back .card-back-mark{font-size:0;background:linear-gradient(45deg,transparent 42%,#ffffff55 43% 57%,transparent 58%),linear-gradient(-45deg,transparent 42%,#ffffff44 43% 57%,transparent 58%),#762f66;background-size:14px 14px}html[data-card-back="royal"] .card-back{background:#182e79}html[data-card-back="royal"] .card-back .card-back-mark{background:radial-gradient(circle,#e0b84c 0 2px,transparent 3px),repeating-radial-gradient(circle at center,#233f98 0 5px,#172d73 6px 10px);border-color:#d8b956;color:#f6dd7a}html[data-card-back="minimal"] .card-back{background:#1d2830}html[data-card-back="minimal"] .card-back .card-back-mark{background:#1d2830;border-color:#73818a;color:#a6b4bc}.seat{position:absolute;transform:translate(-50%,-50%);z-index:7;text-align:center;min-width:88px;transition:opacity .16s ease,filter .16s ease}.seat.inactive{opacity:.22;filter:saturate(.25)}.seat.folded{opacity:.32}.seat.inactive .seat-stack,.seat.inactive .seat-name{display:none}.seat-pod{display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border:1px solid #ffffff1c;border-radius:12px;background:#06110dd7;box-shadow:0 4px 12px #0006}.seat-avatar{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:2px solid #7e9188;background:#1b2a23;color:#fff;font-size:11px;font-weight:850;flex:0 0 auto}.seat-info{display:grid;text-align:left;line-height:1.05;min-width:44px}.seat-name{font-size:11px;font-weight:800;color:#fff}.seat-position{font-size:10px;color:#b7c7c0;font-weight:750}.seat-stack{margin-top:2px;color:#9fb1a9;font-size:9px;font-variant-numeric:tabular-nums}.seat.acting .seat-pod{border-color:#ffd166;box-shadow:0 0 0 3px #ffd16624,0 4px 12px #0007}.seat.acting .seat-avatar{border-color:#ffd166}.seat.hero .seat-pod{border-color:#5ee6a8aa}.seat.hero .seat-avatar{border-color:var(--accent);box-shadow:0 0 0 3px #5ee6a822}.hole-cards{position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);z-index:12}.seat-slot-6 .hole-cards{top:auto;bottom:calc(100% + 4px)}.bet-marker{position:absolute;left:50%;top:-25px;transform:translateX(-50%);padding:3px 7px;border-radius:999px;background:#f0c34e;color:#172016;font-size:10px;font-weight:900;white-space:nowrap;box-shadow:0 2px 5px #0008}.seat-slot-6 .bet-marker{top:auto;bottom:-26px}.seat-slot-0{left:9%;top:33%}.seat-slot-1{left:28%;top:12%}.seat-slot-2{left:68%;top:12%}.seat-slot-3{left:91%;top:32%}.seat-slot-4{left:91%;top:60%}.seat-slot-5{left:74%;top:86%}.seat-slot-6{left:50%;top:91%}.seat-slot-7{left:25%;top:86%}.seat-slot-8{left:8%;top:60%}.dealer-button{position:absolute;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#fff;color:#111;font-weight:950;font-size:11px;z-index:11;box-shadow:0 2px 5px #0008}.dealer-slot-0{left:17%;top:34%}.dealer-slot-1{left:34%;top:20%}.dealer-slot-2{left:63%;top:20%}.dealer-slot-3{left:82%;top:35%}.dealer-slot-4{left:82%;top:58%}.dealer-slot-5{left:69%;top:75%}.dealer-slot-6{left:56%;top:78%}.dealer-slot-7{left:31%;top:75%}.dealer-slot-8{left:17%;top:58%}.hero-turn-banner{display:flex;align-items:center;justify-content:center;gap:8px;margin:9px auto 0;width:max-content;max-width:100%;padding:7px 12px;border:1px solid #4f8f72;border-radius:999px;background:#12281f;color:#dff9ed;font-size:12px;font-weight:800}.turn-dot{width:8px;height:8px;border-radius:50%;background:#62e7a8;box-shadow:0 0 0 4px #62e7a81a}.replay-panel{display:grid;grid-template-columns:42px 64px 42px minmax(100px,1fr) 52px 62px;gap:7px;align-items:center;margin:10px 0}.replay-panel button,.show-question,.submit-answer,.hand-navigation button{min-height:40px;border:1px solid #31454e;border-radius:9px;cursor:pointer}.replay-step,.replay-play{background:#182832;color:#edf6f2;font-weight:750}.replay-play{background:#24483a}.replay-control{width:100%;accent-color:#5ee6a8}.replay-position{color:#9db0a8;text-align:center;font-size:11px;font-variant-numeric:tabular-nums}.replay-speed{min-height:40px;border:1px solid #31454e;border-radius:9px;background:#121d25;color:#dce8e3;padding:0 6px;font-size:11px}.question-gate,.question-panel,.answer-feedback{border:1px solid var(--border);border-radius:12px;background:var(--panel);padding:14px}.question-gate{text-align:center}.question-gate-text{margin:0 0 10px;color:#b8ccc3;font-size:12px}.show-question,.submit-answer{background:linear-gradient(180deg,#f5d46e,#dcb346);color:#182019;font-weight:850;padding:8px 14px}.question-prompt{margin:0 0 12px;font-size:15px;line-height:1.5}.action-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.action-option{display:flex;align-items:center;gap:8px;min-height:44px;padding:9px 10px;border:1px solid #30434c;border-radius:9px;background:#16232b;cursor:pointer}.action-option:has(input:checked){border-color:#61dca3;background:#173629;box-shadow:inset 0 0 0 1px #61dca344}.action-option input{width:18px;height:18px;accent-color:#5ee6a8}.action-label{font-size:13px;font-weight:750}.submit-answer{margin-top:11px}.answer-feedback{margin-top:12px;background:#0f181f}.coach-result{display:flex;flex-wrap:wrap;gap:7px 12px;align-items:baseline;padding-bottom:10px;border-bottom:1px solid #26363f}.coach-result-label{font-size:17px;font-weight:900}.coach-result-action{color:#b9c9c2;font-size:12px}.result-correct .coach-result-label{color:#73e3aa}.result-reasonable-alternative .coach-result-label{color:#f6d671}.result-incorrect .coach-result-label{color:#ff9b9b}.coach-preferred{margin:10px 0;color:#cad8d2;font-size:12px}.teaching-headline{margin:12px 0 8px;font-size:15px}.coach-detail{border-top:1px solid #26363f}.coach-detail-title{cursor:pointer;min-height:40px;padding:11px 3px;color:#e4eee9;font-size:12px;font-weight:800}.coach-detail-title::marker{color:#5ee6a8}.coach-detail-body{margin:0 4px 12px;color:#b7c7c0;font-size:12px;line-height:1.62}.coach-tip{margin-top:12px;padding:11px;border-left:3px solid #f0c34e;border-radius:7px;background:#2a2414;color:#e9ddba;font-size:12px;line-height:1.55}.poker-term{unicode-bidi:isolate;font-weight:700}.hand-navigation{display:flex;justify-content:space-between;gap:10px;margin-top:10px}.hand-navigation button{background:#1a2932;color:#e9f2ee;padding:8px 12px}.exercise-error{padding:32px;text-align:center;color:#ff9d9d}button:disabled{cursor:not-allowed;opacity:.43}button:not(:disabled):focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #76e7b2;outline-offset:2px}html[data-reduced-motion="true"] *{scroll-behavior:auto!important;animation:none!important;transition:none!important}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media(max-width:760px){.exercise-shell{padding:10px 10px 18px}.poker-table{height:clamp(370px,72vw,470px);border-width:7px}.seat{min-width:70px}.seat-pod{gap:4px;padding:3px 4px}.seat-avatar{width:32px;height:32px;font-size:9px}.seat-name{font-size:9px}.seat-position{font-size:9px}.seat-stack{font-size:8px}.history-title{display:none}.action-history{grid-template-columns:1fr}.replay-panel{grid-template-columns:40px 58px 40px 1fr 48px}.replay-speed{grid-column:5}.replay-position{display:none}.appearance-panel{grid-template-columns:1fr}.table-brand{top:61%}.bet-marker{font-size:9px}.dealer-button{width:22px;height:22px;font-size:9px}}
+@media(max-width:480px){.exercise-shell{padding:8px 6px 16px}.trainer-toolbar{align-items:center}.poker-table{height:360px;border-width:6px;border-radius:46% / 38%}.seat-slot-0{left:8%;top:34%}.seat-slot-1{left:29%;top:12%}.seat-slot-2{left:70%;top:12%}.seat-slot-3{left:92%;top:34%}.seat-slot-4{left:92%;top:61%}.seat-slot-5{left:75%;top:86%}.seat-slot-6{left:50%;top:90%}.seat-slot-7{left:24%;top:86%}.seat-slot-8{left:7%;top:61%}.seat.inactive .seat-pod{padding:2px}.seat.inactive .seat-avatar{width:26px;height:26px}.seat.inactive .seat-position{display:none}.seat-pod{max-width:82px}.seat-info{min-width:33px}.hole-cards .playing-card{width:calc(45px*var(--card-scale))}.board-cards .playing-card{width:calc(42px*var(--card-scale))}.card-rank{font-size:15px}.card-suit{font-size:12px}.card-center-suit{font-size:25px}.table-center{top:43%}.pot-label{font-size:13px}.table-brand{font-size:18px}.dealer-slot-6{left:58%;top:77%}.replay-panel{grid-template-columns:38px 56px 38px 1fr 54px;gap:5px}.replay-panel button,.replay-speed{min-height:40px}.action-options{grid-template-columns:1fr}.question-gate,.question-panel,.answer-feedback{padding:12px}.appearance-summary{padding:8px 10px}.history-action{font-size:10px}.history-street{font-size:8px}}
 </style>
 </head>
 <body>
@@ -783,11 +782,11 @@ global.PokerTrainingExtensibilityContract={
 };
 })(window);
 
-/* Immutable public exercise loader for Poker Academy runtime v1. */
+/* Immutable public exercise loader for Poker Academy runtime v2. */
 (function(global){
 "use strict";
 
-const RUNTIME_VERSION="v1";
+const RUNTIME_VERSION="v2";
 const SCHEMA_VERSION="v1";
 const TERMINOLOGY_VERSION="poker-terminology/v1";
 const RESULT_CLASSIFICATIONS=Object.freeze(["correct","reasonable-alternative","incorrect"]);
@@ -1601,20 +1600,154 @@ window.PokerAcademyExerciseData = {
       },
       "street": "Flop",
       "taxonomy": {
+        "version": "training-taxonomy/v1",
+        "street": "flop",
+        "positions": [
+          "hj",
+          "btn"
+        ],
+        "positionSpot": "hj-vs-btn",
+        "heroHandClass": "set",
+        "boardTexture": [
+          "monotone",
+          "ace-high"
+        ],
+        "actionFamily": [
+          "bet",
+          "raise"
+        ],
+        "potType": "single-raised-pot",
+        "strategyType": [
+          "value-raise"
+        ],
+        "difficulty": "beginner",
+        "conceptTags": [
+          "board-texture",
+          "monotone-board",
+          "made-hand-strength"
+        ],
         "interactionSuitability": [
           "action-choice"
-        ],
-        "version": "training-taxonomy/v1"
+        ]
       },
       "teaching": {
-        "explanation": "The preferred line is {POKER:RAISE} to 22. Hero has a set of Queens on a monotone flop; the raise builds value while charging hands that can continue with strong draws or made hands.",
-        "headline": "Strong made hand facing a flop raise",
         "prompt": "{POKER:HERO} is in the {POKER:HJ} with Q♠Q♥ on A♣Q♣8♣. After betting and facing a raise from the {POKER:BTN}, choose the best action.",
-        "tip": "{POKER:CALL} keeps weaker hands and bluffs in and is strategically understandable, but this example selects the aggressive value line. {POKER:FOLD} gives up too much with this hand."
+        "headline": "Board texture changes how you value even a very strong made hand",
+        "explanation": "The recorded preferred line is {POKER:RAISE} to 22. Hero has a set of Queens on a monotone flop: a powerful made hand on a board where made flushes are already possible. The key lesson is to combine hand strength with texture instead of treating a set as equally strong on every flop.",
+        "tip": "This Module 12 exercise is about reading a monotone board. The exact 22 bb size is recorded context from the solved decision; bet-sizing theory is taught later in the curriculum."
       },
       "villainSeats": [
         "BTN"
-      ]
+      ],
+      "decisionFeatures": {
+        "version": "decision-features/v1",
+        "features": [
+          {
+            "featureId": "hero-hand-class",
+            "value": "set",
+            "provenance": {
+              "kind": "calculated",
+              "methodVersion": "card-pattern-v1"
+            },
+            "evidenceUse": "strategic-evidence"
+          },
+          {
+            "featureId": "hero-hand-rank",
+            "value": "queens",
+            "provenance": {
+              "kind": "calculated",
+              "methodVersion": "card-pattern-v1"
+            },
+            "evidenceUse": "strategic-evidence"
+          },
+          {
+            "featureId": "board-texture",
+            "value": "monotone",
+            "provenance": {
+              "kind": "calculated",
+              "methodVersion": "board-texture-v1"
+            },
+            "evidenceUse": "strategic-evidence"
+          },
+          {
+            "featureId": "board-high-card",
+            "value": "ace",
+            "provenance": {
+              "kind": "calculated",
+              "methodVersion": "board-texture-v1"
+            },
+            "evidenceUse": "strategic-evidence"
+          },
+          {
+            "featureId": "position-relation",
+            "value": "out-of-position",
+            "provenance": {
+              "kind": "inferred",
+              "methodVersion": "position-v1"
+            },
+            "evidenceUse": "strategic-evidence"
+          },
+          {
+            "featureId": "decision-pot",
+            "value": 15,
+            "unit": "bb",
+            "provenance": {
+              "kind": "recorded"
+            },
+            "evidenceUse": "strategic-evidence"
+          },
+          {
+            "featureId": "hero-flop-bet-to",
+            "value": 2,
+            "unit": "bb",
+            "provenance": {
+              "kind": "recorded"
+            },
+            "evidenceUse": "strategic-evidence"
+          },
+          {
+            "featureId": "villain-flop-raise-to",
+            "value": 8,
+            "unit": "bb",
+            "provenance": {
+              "kind": "recorded"
+            },
+            "evidenceUse": "strategic-evidence"
+          },
+          {
+            "featureId": "preferred-action",
+            "value": "raise-to-22",
+            "unit": "bb",
+            "provenance": {
+              "kind": "solver-derived"
+            },
+            "evidenceUse": "strategic-evidence"
+          },
+          {
+            "featureId": "display-starting-stack",
+            "value": 100,
+            "unit": "bb",
+            "provenance": {
+              "kind": "assumed-for-display"
+            },
+            "evidenceUse": "display-only"
+          },
+          {
+            "featureId": "effective-stack",
+            "provenance": {
+              "kind": "unknown"
+            },
+            "evidenceUse": "unavailable"
+          },
+          {
+            "featureId": "solver-action-frequencies",
+            "provenance": {
+              "kind": "unknown"
+            },
+            "evidenceUse": "unavailable"
+          }
+        ]
+      }
     }
   ],
   "interaction": {
@@ -1651,29 +1784,32 @@ window.PokerAcademyExerciseData = {
     "replay": "Replay",
     "submit": "Submit answer"
   },
-  "runtimeVersion": "v1",
+  "runtimeVersion": "v2",
   "schemaVersion": "v1"
 };
 
-/* Immutable source-neutral Poker Academy exercise controller and renderer v1. */
+/* Poker Academy training renderer v2 — responsive table, appearance controls, replay UX, and evidence-based coaching. */
 (function(global){
 "use strict";
 
 const LOAD_ERROR="This exercise could not be loaded.";
 const SEATS=["UTG","UTG+1","UTG+2","MP (LJ)","MP (HJ)","CO","BTN","SB","BB"];
 const SUITS={c:"♣",d:"♦",h:"♥",s:"♠"};
+const DEFAULT_APPEARANCE=Object.freeze({
+ cardFace:"jumbo",cardBack:"academy",cardScale:"standard",fourColorDeck:false,
+ feltTheme:"emerald",orientation:"hero-bottom",reducedMotion:false
+});
+const APPEARANCE_OPTIONS=Object.freeze({
+ cardFace:["jumbo","classic","minimal"],
+ cardBack:["academy","diamond","royal","minimal"],
+ cardScale:["compact","standard","large"],
+ feltTheme:["emerald","midnight","charcoal","burgundy","royal"],
+ orientation:["hero-bottom","fixed"]
+});
 
-function element(tag,className,text){
- const node=global.document.createElement(tag);
- if(className)node.className=className;
- if(text!==undefined)node.textContent=text;
- return node;
-}
+function element(tag,className,text){const node=global.document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node}
 function ui(exercise,key,fallback){return exercise.localizedUi[key]||fallback}
-function termMap(){
- const registry=global.PokerAcademyTerminologyRegistry;
- return new Map(registry.terms.map(term=>[term.id,term]));
-}
+function termMap(){const registry=global.PokerAcademyTerminologyRegistry;return new Map(registry.terms.map(term=>[term.id,term]))}
 function appendSemanticText(parent,text,terms){
  let cursor=0;
  while(cursor<text.length){
@@ -1683,7 +1819,8 @@ function appendSemanticText(parent,text,terms){
   const end=text.indexOf("}",start+7);
   if(end<0){parent.append(global.document.createTextNode(text.slice(start)));return}
   const termId=text.slice(start+7,end),term=terms.get(termId);
-  if(!term){parent.append(global.document.createTextNode(text.slice(start,end+1)))}else{
+  if(!term)parent.append(global.document.createTextNode(text.slice(start,end+1)));
+  else{
    const token=element(term.directionBehavior==="ltr-isolate"?"bdi":"span","poker-term",term.canonicalDisplay);
    if(term.directionBehavior==="ltr-isolate")token.dir="ltr";
    token.dataset.termId=term.id;token.title=term.glossaryDefinitionKey;parent.append(token);
@@ -1694,149 +1831,193 @@ function appendSemanticText(parent,text,terms){
 function textNode(tag,className,text,terms){const node=element(tag,className);appendSemanticText(node,text,terms);return node}
 function reconstructedPot(snapshot){return snapshot.settledPot+Object.values(snapshot.commitments).reduce((total,value)=>total+Number(value||0),0)}
 function displayPot(hand,snapshot,isDecision){return isDecision&&Number.isFinite(hand.decision.pot)?hand.decision.pot:reconstructedPot(snapshot)}
-function formatAmount(value,unit){const n=Number(value);return `${Number.isInteger(n)?n:n.toFixed(1)} ${unit}`}
+function numeric(value){const n=Number(value);return Number.isInteger(n)?String(n):n.toFixed(1)}
+function formatAmount(value,unit,approx=false){return `${approx?"~":""}${numeric(value)} ${unit}`}
+function shortSeatLabel(seat){return seat==="MP (LJ)"?"LJ":seat==="MP (HJ)"?"HJ":seat}
+function seatIndex(seat){return SEATS.indexOf(seat)}
+function visualSlotForSeat(seat,heroSeat,orientation){
+ const index=seatIndex(seat);if(index<0)return 0;
+ if(orientation!=="hero-bottom")return index;
+ const heroIndex=seatIndex(heroSeat);if(heroIndex<0)return index;
+ const bottomSlot=6;return (index+(bottomSlot-heroIndex)+SEATS.length)%SEATS.length;
+}
+function sanitizeAppearance(value){
+ if(!value||typeof value!=="object"||Array.isArray(value))return {...DEFAULT_APPEARANCE};
+ const result={...DEFAULT_APPEARANCE};
+ for(const key of ["cardFace","cardBack","cardScale","feltTheme","orientation"]){if(APPEARANCE_OPTIONS[key].includes(value[key]))result[key]=value[key]}
+ if(typeof value.fourColorDeck==="boolean")result.fourColorDeck=value.fourColorDeck;
+ if(typeof value.reducedMotion==="boolean")result.reducedMotion=value.reducedMotion;
+ return result;
+}
+function applyAppearance(preferences){
+ const doc=global.document.documentElement;
+ doc.dataset.cardFace=preferences.cardFace;doc.dataset.cardBack=preferences.cardBack;doc.dataset.cardScale=preferences.cardScale;
+ doc.dataset.feltTheme=preferences.feltTheme;doc.dataset.orientation=preferences.orientation;
+ doc.dataset.fourColor=preferences.fourColorDeck?"true":"false";doc.dataset.reducedMotion=preferences.reducedMotion?"true":"false";
+}
+function emitAppearance(preferences){
+ if(global.parent===global)return;
+ global.parent.postMessage({source:"poker-interactive-example",type:"APPEARANCE_UPDATED",preferences:{...preferences}},"*");
+}
+function cardParts(code){const match=/^([2-9TJQKA])([cdhs])$/i.exec(String(code||""));return match?{rank:match[1].toUpperCase(),suitCode:match[2].toLowerCase(),suit:SUITS[match[2].toLowerCase()]||""}:null}
 function cardNode(code,hidden=false){
  const card=element("span",hidden?"playing-card card-back":"playing-card");
- if(hidden){card.textContent="◆";return card}
- const match=/^([2-9TJQKA])([cdhs])$/i.exec(String(code||""));
- if(!match){card.textContent=String(code||"");return card}
- const rank=match[1].toUpperCase(),suit=SUITS[match[2].toLowerCase()]||"";
- card.textContent=`${rank}${suit}`;card.dataset.suit=match[2].toLowerCase();return card;
+ if(hidden){card.append(element("span","card-back-mark","PA"));return card}
+ const parts=cardParts(code);if(!parts){card.textContent=String(code||"");return card}
+ card.dataset.suit=parts.suitCode;
+ const top=element("span","card-corner card-corner-top");top.append(element("strong","card-rank",parts.rank),element("span","card-suit",parts.suit));
+ const center=element("span","card-center-suit",parts.suit);
+ const bottom=element("span","card-corner card-corner-bottom");bottom.append(element("strong","card-rank",parts.rank),element("span","card-suit",parts.suit));
+ card.append(top,center,bottom);return card;
 }
 function renderCards(cards,hidden=false){const row=element("div","card-row");for(const card of cards)row.append(cardNode(card,hidden));return row}
-function seatClass(seat){return `seat seat-${seat.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}`}
-function shortSeatLabel(seat){return seat==="MP (LJ)"?"LJ":seat==="MP (HJ)"?"HJ":seat}
-
-function renderTable(container,hand,snapshot,isDecision){
+function featureMap(hand){const map=new Map();for(const feature of hand.decisionFeatures?.features||[])map.set(feature.featureId,feature);return map}
+function featureValue(features,id,fallback){const feature=features.get(id);return feature&&"value" in feature?feature.value:fallback}
+function isStrategicFeature(features,id){const feature=features.get(id);return Boolean(feature&&feature.evidenceUse==="strategic-evidence"&&feature.provenance?.kind!=="assumed-for-display"&&feature.provenance?.kind!=="unknown")}
+function boardTexture(hand,features){
+ const explicit=featureValue(features,"board-texture",null);if(typeof explicit==="string")return explicit;
+ const cards=hand.board.map(cardParts).filter(Boolean);if(!cards.length)return "unknown";
+ const suits=new Set(cards.map(card=>card.suitCode));if(suits.size===1)return "monotone";if(suits.size===2)return "two-tone";return "rainbow";
+}
+function heroHandClass(hand,features){
+ const explicit=featureValue(features,"hero-hand-class",null);if(typeof explicit==="string")return explicit;
+ const hole=hand.heroCards.map(cardParts).filter(Boolean),board=hand.board.map(cardParts).filter(Boolean);if(hole.length!==2)return "made hand";
+ if(hole[0].rank===hole[1].rank&&board.some(card=>card.rank===hole[0].rank))return "set";
+ return "made hand";
+}
+function humanHandClass(value,hand){if(value==="set"){const rank=cardParts(hand.heroCards[0])?.rank;return rank?`a set of ${rank}s`:"a set"}return String(value||"made hand").replace(/-/g," ")}
+function normalizeActionText(event){
+ if(!event)return "";const actor=event.actorSeat?shortSeatLabel(event.actorSeat):"";const unit=event.unit||"bb";
+ if(event.type==="deal-board")return `${event.street} ${(event.cards||[]).map(code=>{const p=cardParts(code);return p?`${p.rank}${p.suit}`:code}).join(" ")}`;
+ if(event.type==="raise"&&Number.isFinite(event.targetCommitment))return `${actor} raises to ${numeric(event.targetCommitment)} ${unit}`;
+ if(event.type==="bet"&&Number.isFinite(event.targetCommitment))return `${actor} bets ${numeric(event.targetCommitment)} ${unit}`;
+ if(event.type==="call")return `${actor} calls`;
+ if(event.type==="check")return `${actor} checks`;
+ if(event.type==="fold")return `${actor} folds`;
+ return String(event.actionText||"").replaceAll("MP (HJ)","HJ").replaceAll("MP (LJ)","LJ").replace(/ \((?:IP|OOP)\)/g,"").replace(/(\d)bb\b/g,"$1 bb");
+}
+function renderActionHistory(container,hand,replayIndex){
+ container.replaceChildren();const title=element("div","history-title","Action history"),list=element("div","history-list");container.append(title,list);
+ if(replayIndex===0){list.append(element("span","history-empty","Hand begins"));return}
+ let lastStreet="";
+ hand.replayEvents.slice(0,replayIndex).forEach((event,index)=>{
+  if(event.street!==lastStreet){list.append(element("span","history-street",event.street));lastStreet=event.street}
+  const item=element("span",`history-action${index===replayIndex-1?" current":""}`,normalizeActionText(event));list.append(item);
+ });
+}
+function renderTable(container,hand,snapshot,isDecision,preferences){
  container.replaceChildren();container.dir="ltr";
  const table=element("section","poker-table");table.setAttribute("aria-label","Poker table");
- const active=new Set(hand.participants||[]),villains=new Set(hand.display?.villainSeats||hand.villainSeats||[]);
+ const active=new Set(hand.participants||[]),villains=new Set(hand.display?.villainSeats||hand.villainSeats||[]),heroSeat=hand.display?.heroSeat||hand.heroSeat;
  for(const seat of SEATS){
-  const node=element("div",seatClass(seat));node.dataset.seat=seat;
+  const slot=visualSlotForSeat(seat,heroSeat,preferences.orientation),node=element("div",`seat seat-slot-${slot}`);node.dataset.seat=seat;
   if(active.has(seat))node.classList.add("in-hand");else node.classList.add("inactive");
-  if(snapshot.folded?.[seat])node.classList.add("folded");
-  if(snapshot.actingSeat===seat)node.classList.add("acting");
-  if(hand.display?.heroSeat===seat)node.classList.add("hero");
-  if(villains.has(seat))node.classList.add("villain");
-  const shortSeat=shortSeatLabel(seat);
-  const isHero=hand.display?.heroSeat===seat,isVillain=villains.has(seat);
-  const avatar=element("span","seat-avatar",shortSeat);
-  const info=element("span","seat-info");
-  info.append(element("strong","seat-name",isHero?`Hero • ${shortSeat}`:isVillain?`Villain • ${shortSeat}`:shortSeat));
-  info.append(element("span","seat-stack",formatAmount(snapshot.stacks?.[seat]??hand.stack.startingValue,hand.stack.unit)));
-  node.append(avatar,info);
-  if(isHero){const cards=renderCards(hand.heroCards);cards.classList.add("hole-cards");node.append(cards)}
-  else if(isVillain){const cards=renderCards(["?","?"],true);cards.classList.add("hole-cards");node.append(cards)}
-  const commitment=Number(snapshot.commitments?.[seat]||0);
-  if(active.has(seat)&&commitment>0){node.append(element("span","bet-marker",formatAmount(commitment,hand.stack.unit)))}
+  if(snapshot.folded?.[seat])node.classList.add("folded");if(snapshot.actingSeat===seat)node.classList.add("acting");
+  const isHero=heroSeat===seat,isVillain=villains.has(seat);if(isHero)node.classList.add("hero");if(isVillain)node.classList.add("villain");
+  const shortSeat=shortSeatLabel(seat),pod=element("div","seat-pod");
+  const avatar=element("span","seat-avatar",shortSeat),info=element("span","seat-info");
+  info.append(element("strong","seat-name",isHero?"Hero":isVillain?"Villain":"Player"),element("span","seat-position",shortSeat));
+  const stackValue=snapshot.stacks?.[seat]??hand.stack?.startingValue;const stackApprox=hand.stack?.provenance==="assumed-for-display";
+  if(stackValue!==undefined)info.append(element("span","seat-stack",formatAmount(stackValue,hand.stack?.unit||"bb",stackApprox)));
+  pod.append(avatar,info);node.append(pod);
+  if(isHero){const cards=renderCards(hand.heroCards);cards.classList.add("hole-cards","hero-cards");node.append(cards)}
+  else if(isVillain){const cards=renderCards(["?","?"],true);cards.classList.add("hole-cards","villain-cards");node.append(cards)}
+  const commitment=Number(snapshot.commitments?.[seat]||0);if(active.has(seat)&&commitment>0)node.append(element("span","bet-marker",formatAmount(commitment,hand.stack?.unit||"bb")));
   table.append(node);
  }
- if(hand.buttonSeat){const button=element("span","dealer-button","D");button.dataset.seat=hand.buttonSeat;button.classList.add(`dealer-${hand.buttonSeat.toLowerCase().replace(/[^a-z0-9]+/g,"-")}`);table.append(button)}
- const center=element("div","table-center");
- const pot=element("p","pot-label",`Pot ${formatAmount(displayPot(hand,snapshot,isDecision),hand.stack.unit)}`);
- const board=renderCards(snapshot.board);board.classList.add("board-cards");
- const street=element("p","street-label",snapshot.street||"");
- center.append(pot,board,street);table.append(center);
- const action=element("p","last-action",snapshot.lastAction||"");table.append(action);
+ if(hand.buttonSeat){const slot=visualSlotForSeat(hand.buttonSeat,heroSeat,preferences.orientation),button=element("span",`dealer-button dealer-slot-${slot}`,"D");button.dataset.seat=hand.buttonSeat;button.title=`Dealer button — ${shortSeatLabel(hand.buttonSeat)}`;table.append(button)}
+ const brand=element("div","table-brand","POKER ACADEMY");brand.setAttribute("aria-hidden","true");table.append(brand);
+ const center=element("div","table-center");const pot=element("p","pot-label",`Pot ${formatAmount(displayPot(hand,snapshot,isDecision),hand.stack?.unit||"bb")}`);
+ const board=renderCards(snapshot.board);board.classList.add("board-cards");const street=element("p","street-label",snapshot.street||"");center.append(pot,board,street);table.append(center);
  container.append(table);
+ if(isDecision){const turn=element("div","hero-turn-banner");turn.append(element("span","turn-dot"),global.document.createTextNode(`Hero to act • ${shortSeatLabel(heroSeat)}`));container.append(turn)}
 }
-
-function classificationFor(hand,action){
- if(action.toLowerCase()===hand.decision.recommendedAction.toLowerCase())return "correct";
- if(hand.decision.strategy.kind==="mixed"&&(hand.decision.strategy.actionFrequencies[action]||0)>0)return "reasonable-alternative";
- return "incorrect";
+function classificationFor(hand,action){if(action.toLowerCase()===hand.decision.recommendedAction.toLowerCase())return "correct";if(hand.decision.strategy.kind==="mixed"&&(hand.decision.strategy.actionFrequencies[action]||0)>0)return "reasonable-alternative";return "incorrect"}
+function makeDetail(title,text,terms,open=false){const details=element("details","coach-detail");if(open)details.open=true;const summary=element("summary","coach-detail-title",title);const body=textNode("p","coach-detail-body",text,terms);details.append(summary,body);return details}
+function provenanceSummary(hand){
+ const features=hand.decisionFeatures?.features||[];const recorded=[],derived=[],displayOnly=[],unknown=[];
+ for(const feature of features){const label=feature.featureId.replace(/-/g," ");const kind=feature.provenance?.kind;if(feature.evidenceUse==="display-only")displayOnly.push(label);else if(kind==="recorded")recorded.push(label);else if(kind==="solver-derived"||kind==="calculated"||kind==="inferred")derived.push(label);else if(kind==="unknown")unknown.push(label)}
+ const parts=[];if(recorded.length)parts.push(`Recorded: ${recorded.join(", ")}.`);if(derived.length)parts.push(`Derived with declared provenance: ${derived.join(", ")}.`);if(displayOnly.length)parts.push(`Display-only assumptions: ${displayOnly.join(", ")} — these are not used as strategic evidence.`);if(unknown.length)parts.push(`Unavailable/unknown: ${unknown.join(", ")}.`);return parts.join(" ")
 }
+function coachSections(exercise,hand,result){
+ const features=featureMap(hand),texture=boardTexture(hand,features),handClass=heroHandClass(hand,features),hero=shortSeatLabel(hand.display?.heroSeat||hand.heroSeat),villain=shortSeatLabel((hand.display?.villainSeats||hand.villainSeats||[])[0]||"BTN"),preferred=hand.decision.recommendedAction;
+ const isSet=handClass==="set",isMonotone=texture==="monotone";
+ const handText=isSet&&isMonotone?`Hero has ${humanHandClass(handClass,hand)}. That is a very strong made hand, but on a monotone flop it is not the nuts because a made flush is already possible.`:`Hero has ${humanHandClass(handClass,hand)}. Evaluate that hand strength together with the board rather than in isolation.`;
+ const textureText=isMonotone?`The flop is monotone: all three community cards share a suit. That immediately allows made flushes and changes how strongly non-flush made hands and draws should be treated.`:`The board is ${String(texture).replace(/-/g," ")}. Its texture changes which hands are already made, which draws exist, and how vulnerable one-pair or stronger holdings are.`;
+ const positionText=hand.heroRole==="OOP"?`Hero is ${hero} against ${villain} and is out of position. Hero bet the flop and then faced a raise, so the decision comes after Villain has shown additional strength or aggression.`:`Hero is ${hero} against ${villain}. Position changes how easily Hero can control pot size and realize equity on later streets.`;
+ let preferredText=hand.teaching?.explanation||`${preferred} is the recorded preferred action for this exercise.`;
+ if(isSet&&isMonotone)preferredText=`${preferred} is the solver-derived preferred action recorded for this spot. With a set, Hero has a high-value made hand that can continue aggressively even though the monotone texture means made flushes exist. Raising builds the pot with a very strong hand and makes continuing hands pay more to realize future equity. The exact size is context from this solved decision, not a universal rule.`;
+ const alternativeTexts=[];
+ for(const action of hand.decision.availableActions){if(action===preferred)continue;const lower=action.toLowerCase();if(lower.startsWith("call"))alternativeTexts.push(`Call: calling keeps Villain's range wider and avoids immediately making the pot larger against made flushes. This exercise does not provide a solver frequency proving Call is part of the equilibrium mix, so treat it as a strategic trade-off to understand—not as a source-approved frequency.`);else if(lower.startsWith("fold"))alternativeTexts.push(`Fold: folding gives up a very strong made hand. Nothing in the recorded evidence establishes that Hero should surrender a set here, so Fold is not the preferred decision in this example.`);else alternativeTexts.push(`${action}: this is not the recorded preferred action for the example, and no separate frequency evidence is available for it.`)}
+ const conceptTags=hand.taxonomy?.conceptTags||[];const coachTip=conceptTags.includes("board-texture")||conceptTags.includes("monotone-board")?`Module focus: read the texture first. On a monotone flop, ask: Can a flush already exist? How strong is my made hand if I do not have a flush? Which future cards can change relative hand strength? The exact ${preferred.replace(/^Raise\s*/i,"")} sizing is recorded context, not something to memorize from this module.`:(hand.teaching?.tip||"Connect the action to hand strength, board texture, position, and the evidence actually available.");
+ const frequencyText=hand.decision.strategy.kind==="mixed"?`Recorded mixed strategy: ${Object.entries(hand.decision.strategy.actionFrequencies).map(([action,p])=>`${action} ${(Number(p)*100).toFixed(1)}%`).join(", ")}.`:`This is a single-action source example. ${preferred} is the recorded preferred action, but no action-frequency distribution is available. Do not interpret it as “100%.”`;
+ return {handText,textureText,positionText,preferredText,alternatives:alternativeTexts.join(" "),coachTip,frequencyText,provenanceText:provenanceSummary(hand),result};
+}
+function renderFeedback(feedback,exercise,hand,result,terms){
+ feedback.replaceChildren();if(!result){feedback.hidden=true;return}feedback.hidden=false;
+ const label=result.classification==="correct"?ui(exercise,"correct","Correct"):result.classification==="reasonable-alternative"?ui(exercise,"reasonableAlternative","Reasonable alternative"):ui(exercise,"incorrect","Not quite");
+ const header=element("div",`coach-result result-${result.classification}`);header.append(element("span","coach-result-label",label),element("span","coach-result-action",result.action));feedback.append(header);
+ const preferred=element("p","coach-preferred");preferred.append(global.document.createTextNode("Recorded preferred action: "),element("strong","",hand.decision.recommendedAction));feedback.append(preferred);
+ const sections=coachSections(exercise,hand,result);
+ if(hand.teaching?.headline)feedback.append(textNode("h3","teaching-headline",hand.teaching.headline,terms));
+ feedback.append(makeDetail("Your Hand",sections.handText,terms,true),makeDetail("Board Texture",sections.textureText,terms,true),makeDetail("Position & Action",sections.positionText,terms),makeDetail("Why the Preferred Action Works",sections.preferredText,terms,true),makeDetail("Why Not the Alternatives?",sections.alternatives,terms),makeDetail("Strategy / Frequency Evidence",sections.frequencyText,terms),makeDetail("Data & Evidence Boundary",sections.provenanceText||"Only evidence with declared non-display provenance is used for strategic reasoning.",terms));
+ const tip=element("aside","coach-tip");tip.append(element("strong","","Coach tip: "),global.document.createTextNode(sections.coachTip));feedback.append(tip);
+}
+function buildAppearancePanel(preferences,onChange){
+ const details=element("details","appearance-settings"),summary=element("summary","appearance-summary","Display"),panel=element("div","appearance-panel");details.append(summary,panel);
+ function addSelect(labelText,key,options,labels){const label=element("label","appearance-field"),caption=element("span","appearance-label",labelText),select=element("select","appearance-select");for(const option of options){const node=element("option","",labels?.[option]||option.replace(/-/g," "));node.value=option;if(preferences[key]===option)node.selected=true;select.append(node)}select.addEventListener("change",()=>onChange({...preferences,[key]:select.value}));label.append(caption,select);panel.append(label);return select}
+ const controls={};controls.cardFace=addSelect("Card face","cardFace",APPEARANCE_OPTIONS.cardFace,{jumbo:"Jumbo index",classic:"Classic",minimal:"Minimal"});controls.cardBack=addSelect("Card back","cardBack",APPEARANCE_OPTIONS.cardBack,{academy:"Academy",diamond:"Diamond",royal:"Royal",minimal:"Minimal"});controls.cardScale=addSelect("Card size","cardScale",APPEARANCE_OPTIONS.cardScale,{compact:"Compact",standard:"Standard",large:"Large"});controls.feltTheme=addSelect("Felt","feltTheme",APPEARANCE_OPTIONS.feltTheme,{emerald:"Emerald",midnight:"Midnight",charcoal:"Charcoal",burgundy:"Burgundy",royal:"Royal blue"});controls.orientation=addSelect("Table orientation","orientation",APPEARANCE_OPTIONS.orientation,{"hero-bottom":"Hero at bottom",fixed:"Fixed seats"});
+ for(const [key,labelText] of [["fourColorDeck","Four-color deck"],["reducedMotion","Reduce motion"]]){const label=element("label","appearance-toggle"),input=element("input");input.type="checkbox";input.checked=preferences[key];input.addEventListener("change",()=>onChange({...preferences,[key]:input.checked}));label.append(input,global.document.createTextNode(labelText));panel.append(label);controls[key]=input}
+ return {details,controls};
+}
+function syncAppearanceControls(controls,preferences){for(const key of ["cardFace","cardBack","cardScale","feltTheme","orientation"])if(controls[key])controls[key].value=preferences[key];for(const key of ["fourColorDeck","reducedMotion"])if(controls[key])controls[key].checked=preferences[key]}
 
 function initialize(){
  const root=global.document.getElementById("exercise-root");
  try{
-  const contract=global.PokerAcademyExportContract,bridgeApi=global.PokerAcademyEventBridge;
-  if(!root||!contract||!bridgeApi)throw new Error(LOAD_ERROR);
-  const exercise=contract.loadPublicExercise(global.PokerAcademyExerciseData),terms=termMap();
-  const session=bridgeApi.createActionChoiceSession(exercise);
-  let handIndex=0,replayIndex=0,questionRevealed=false,playTimer=null;
-  const answered=new Map();
-
+  const contract=global.PokerAcademyExportContract,bridgeApi=global.PokerAcademyEventBridge;if(!root||!contract||!bridgeApi)throw new Error(LOAD_ERROR);
+  const exercise=contract.loadPublicExercise(global.PokerAcademyExerciseData),terms=termMap(),session=bridgeApi.createActionChoiceSession(exercise);
+  let handIndex=0,replayIndex=0,questionRevealed=false,playTimer=null,playbackSpeed=1,preferences={...DEFAULT_APPEARANCE};const answered=new Map();applyAppearance(preferences);
   root.replaceChildren();root.dir=exercise.localization?.direction||"ltr";
-  const shell=element("article","exercise-shell");
-  const counter=element("p","hand-counter");
-  const tableContainer=element("div","table-container");
-  const replayPanel=element("section","replay-panel");
-  const previousStep=element("button","replay-step","◀");previousStep.type="button";previousStep.title="Previous action";
-  const play=element("button","replay-play","Play");play.type="button";
-  const nextStep=element("button","replay-step","▶");nextStep.type="button";nextStep.title="Next action";
-  const replay=element("input","replay-control");replay.type="range";replay.min="0";replay.step="1";
-  const replayPosition=element("span","replay-position");
-  replayPanel.append(previousStep,play,nextStep,replay,replayPosition);
-
-  const gate=element("section","question-gate");
-  const gateText=element("p","question-gate-text","Replay the hand to Hero's decision before revealing the question.");
-  const showQuestion=element("button","show-question","Show Question");showQuestion.type="button";showQuestion.disabled=true;gate.append(gateText,showQuestion);
-  const question=element("section","question-panel");question.hidden=true;
-  const prompt=element("p","question-prompt"),actions=element("div","action-options");
-  const submit=element("button","submit-answer",ui(exercise,"submit","Submit answer"));submit.type="button";
-  const feedback=element("section","answer-feedback");feedback.hidden=true;
-  const navigation=element("nav","hand-navigation");
-  const previous=element("button","previous-hand",ui(exercise,"previousHand","Previous hand"));
-  const next=element("button","next-hand",ui(exercise,"nextHand","Next hand"));previous.type="button";next.type="button";navigation.append(previous,next);
-  question.append(prompt,actions,submit,feedback);
-  shell.append(counter,tableContainer,replayPanel,gate,question,navigation);root.append(shell);
-
+  const shell=element("article","exercise-shell"),toolbar=element("header","trainer-toolbar"),counter=element("p","hand-counter"),tableContainer=element("div","table-container"),history=element("section","action-history");
+  const titleWrap=element("div","trainer-title-wrap");titleWrap.append(element("span","trainer-kicker","Decision Trainer"),counter);toolbar.append(titleWrap);
+  let appearanceControls=null;
+  const appearanceUi=buildAppearancePanel(preferences,next=>{preferences=sanitizeAppearance(next);applyAppearance(preferences);syncAppearanceControls(appearanceControls,preferences);emitAppearance(preferences);render()});appearanceControls=appearanceUi.controls;toolbar.append(appearanceUi.details);
+  const replayPanel=element("section","replay-panel"),previousStep=element("button","replay-step","←");previousStep.type="button";previousStep.title="Previous action";previousStep.setAttribute("aria-label","Previous action");
+  const play=element("button","replay-play","Play");play.type="button";const nextStep=element("button","replay-step","→");nextStep.type="button";nextStep.title="Next action";nextStep.setAttribute("aria-label","Next action");
+  const replay=element("input","replay-control");replay.type="range";replay.min="0";replay.step="1";replay.setAttribute("aria-label","Replay timeline");const replayPosition=element("span","replay-position");
+  const speed=element("select","replay-speed");speed.setAttribute("aria-label","Playback speed");for(const value of [0.5,1,1.5,2]){const option=element("option","",`${value}×`);option.value=String(value);if(value===1)option.selected=true;speed.append(option)}
+  replayPanel.append(previousStep,play,nextStep,replay,replayPosition,speed);
+  const gate=element("section","question-gate"),gateText=element("p","question-gate-text","Replay the hand to Hero's decision before revealing the question."),showQuestion=element("button","show-question","Show Question");showQuestion.type="button";showQuestion.disabled=true;gate.append(gateText,showQuestion);
+  const question=element("section","question-panel");question.hidden=true;const prompt=element("p","question-prompt"),actions=element("div","action-options"),submit=element("button","submit-answer",ui(exercise,"submit","Submit answer"));submit.type="button";const feedback=element("section","answer-feedback");feedback.hidden=true;question.append(prompt,actions,submit,feedback);
+  const navigation=element("nav","hand-navigation"),previous=element("button","previous-hand",ui(exercise,"previousHand","Previous hand")),next=element("button","next-hand",ui(exercise,"nextHand","Next hand"));previous.type="button";next.type="button";navigation.append(previous,next);if(exercise.hands.length<=1)navigation.hidden=true;
+  shell.append(toolbar,history,tableContainer,replayPanel,gate,question,navigation);root.append(shell);
   function stopPlayback(){if(playTimer){global.clearInterval(playTimer);playTimer=null}play.textContent="Play"}
   function currentHand(){return exercise.hands[handIndex]}
   function atDecision(){return replayIndex>=currentHand().decision.index}
-  function showFeedback(hand,result){
-   feedback.replaceChildren();if(!result){feedback.hidden=true;return}feedback.hidden=false;
-   const label=result.classification==="correct"?ui(exercise,"correct","Correct"):result.classification==="reasonable-alternative"?ui(exercise,"reasonableAlternative","Reasonable alternative"):ui(exercise,"incorrect","Incorrect");
-   feedback.append(textNode("h2",`result-${result.classification}`,label,terms));
-   if(hand.teaching?.headline)feedback.append(textNode("h3","teaching-headline",hand.teaching.headline,terms));
-   if(hand.teaching?.explanation)feedback.append(textNode("p","teaching-explanation",hand.teaching.explanation,terms));
-   if(result.classification!=="correct"&&hand.teaching?.tip)feedback.append(textNode("p","teaching-tip",hand.teaching.tip,terms));
-  }
   function renderQuestion(hand){
-   prompt.replaceChildren();appendSemanticText(prompt,hand.teaching?.prompt||ui(exercise,"prompt","Choose the best action."),terms);
-   actions.replaceChildren();
-   for(const [index,action] of hand.decision.availableActions.entries()){
-    const label=element("label","action-option"),input=element("input");input.type="radio";input.name="action";input.value=action;input.id=`action-${handIndex}-${index}`;input.disabled=answered.has(hand.handId);
-    label.htmlFor=input.id;label.append(input,global.document.createTextNode(action));actions.append(label);
-   }
-   submit.disabled=answered.has(hand.handId);showFeedback(hand,answered.get(hand.handId));
+   prompt.replaceChildren();appendSemanticText(prompt,hand.teaching?.prompt||ui(exercise,"prompt","Choose the best action."),terms);actions.replaceChildren();
+   for(const [index,action] of hand.decision.availableActions.entries()){const label=element("label","action-option"),input=element("input");input.type="radio";input.name="action";input.value=action;input.id=`action-${handIndex}-${index}`;input.disabled=answered.has(hand.handId);label.htmlFor=input.id;label.append(input,element("span","action-label",action));actions.append(label)}
+   submit.disabled=answered.has(hand.handId);renderFeedback(feedback,exercise,hand,answered.get(hand.handId),terms);
   }
   function render(){
-   const hand=currentHand();
-   replayIndex=Math.max(0,Math.min(replayIndex,hand.decision.index));
-   counter.textContent=`${ui(exercise,"hand","Hand")} ${handIndex+1} ${ui(exercise,"of","of")} ${exercise.hands.length}`;
-   replay.max=String(hand.decision.index);replay.value=String(replayIndex);replayPosition.textContent=`${replayIndex}/${hand.decision.index}`;
-   previousStep.disabled=replayIndex<=0;nextStep.disabled=replayIndex>=hand.decision.index;
-   renderTable(tableContainer,hand,hand.replaySnapshots[replayIndex],replayIndex===hand.decision.index);
-   const reached=atDecision();showQuestion.disabled=!reached;
-   gateText.textContent=reached?"Hero's decision reached. You can reveal the question.":"Replay the hand to Hero's decision before revealing the question.";
-   gate.hidden=questionRevealed;question.hidden=!questionRevealed;
-   if(questionRevealed)renderQuestion(hand);
-   previous.disabled=handIndex===0;next.disabled=handIndex===exercise.hands.length-1;
+   const hand=currentHand();replayIndex=Math.max(0,Math.min(replayIndex,hand.decision.index));counter.textContent=exercise.hands.length>1?`${ui(exercise,"hand","Hand")} ${handIndex+1} ${ui(exercise,"of","of")} ${exercise.hands.length}`:"Replay the hand, then decide";
+   replay.max=String(hand.decision.index);replay.value=String(replayIndex);replayPosition.textContent=`${replayIndex} / ${hand.decision.index}`;previousStep.disabled=replayIndex<=0;nextStep.disabled=replayIndex>=hand.decision.index;
+   renderActionHistory(history,hand,replayIndex);renderTable(tableContainer,hand,hand.replaySnapshots[replayIndex],replayIndex===hand.decision.index,preferences);
+   const reached=atDecision();showQuestion.disabled=!reached;gateText.textContent=reached?"Hero's decision reached. Reveal the question when you are ready.":"Replay the hand to Hero's decision before revealing the question.";gate.hidden=questionRevealed;question.hidden=!questionRevealed;if(questionRevealed)renderQuestion(hand);previous.disabled=handIndex===0;next.disabled=handIndex===exercise.hands.length-1;
   }
   function setReplayIndex(index){replayIndex=Math.max(0,Math.min(index,currentHand().decision.index));render()}
-  replay.addEventListener("input",()=>{stopPlayback();setReplayIndex(Number(replay.value)||0)});
-  previousStep.addEventListener("click",()=>{stopPlayback();setReplayIndex(replayIndex-1)});
-  nextStep.addEventListener("click",()=>{stopPlayback();setReplayIndex(replayIndex+1)});
-  play.addEventListener("click",()=>{
-   if(playTimer){stopPlayback();return}
-   if(atDecision())replayIndex=0;
-   play.textContent="Pause";render();
-   playTimer=global.setInterval(()=>{if(atDecision()){stopPlayback();render();return}setReplayIndex(replayIndex+1)},700);
-  });
-  showQuestion.addEventListener("click",()=>{if(!atDecision())return;stopPlayback();questionRevealed=true;render()});
-  submit.addEventListener("click",()=>{
-   const hand=currentHand(),selected=actions.querySelector("input:checked");if(!selected)return;
-   const classification=classificationFor(hand,selected.value),result=session.submitAnswer({handId:hand.handId,action:selected.value,classification});
-   if(result.accepted)answered.set(hand.handId,{action:selected.value,classification});render();
-  });
-  previous.addEventListener("click",()=>{if(handIndex>0){stopPlayback();handIndex-=1;replayIndex=0;questionRevealed=answered.has(currentHand().handId);render()}});
-  next.addEventListener("click",()=>{if(handIndex<exercise.hands.length-1){stopPlayback();handIndex+=1;replayIndex=0;questionRevealed=answered.has(currentHand().handId);render()}});
+  replay.addEventListener("input",()=>{stopPlayback();setReplayIndex(Number(replay.value)||0)});previousStep.addEventListener("click",()=>{stopPlayback();setReplayIndex(replayIndex-1)});nextStep.addEventListener("click",()=>{stopPlayback();setReplayIndex(replayIndex+1)});
+  speed.addEventListener("change",()=>{playbackSpeed=Number(speed.value)||1;if(playTimer){stopPlayback();startPlayback()}});
+  function startPlayback(){if(atDecision())replayIndex=0;play.textContent="Pause";render();const interval=Math.max(220,Math.round(850/playbackSpeed));playTimer=global.setInterval(()=>{if(atDecision()){stopPlayback();render();return}setReplayIndex(replayIndex+1)},interval)}
+  play.addEventListener("click",()=>{if(playTimer){stopPlayback();return}startPlayback()});showQuestion.addEventListener("click",()=>{if(!atDecision())return;stopPlayback();questionRevealed=true;render()});
+  submit.addEventListener("click",()=>{const hand=currentHand(),selected=actions.querySelector("input:checked");if(!selected)return;const classification=classificationFor(hand,selected.value),result=session.submitAnswer({handId:hand.handId,action:selected.value,classification});if(result.accepted)answered.set(hand.handId,{action:selected.value,classification});render()});
+  previous.addEventListener("click",()=>{if(handIndex>0){stopPlayback();handIndex-=1;replayIndex=0;questionRevealed=answered.has(currentHand().handId);render()}});next.addEventListener("click",()=>{if(handIndex<exercise.hands.length-1){stopPlayback();handIndex+=1;replayIndex=0;questionRevealed=answered.has(currentHand().handId);render()}});
+  global.document.addEventListener("keydown",event=>{const tag=event.target?.tagName;if(["INPUT","SELECT","TEXTAREA","BUTTON","SUMMARY"].includes(tag))return;if(event.key==="ArrowLeft"){event.preventDefault();stopPlayback();setReplayIndex(replayIndex-1)}else if(event.key==="ArrowRight"){event.preventDefault();stopPlayback();setReplayIndex(replayIndex+1)}else if(event.code==="Space"){event.preventDefault();if(playTimer)stopPlayback();else startPlayback()}});
+  global.addEventListener("message",event=>{if(global.parent===global||event.source!==global.parent)return;const data=event.data;if(!data||typeof data!=="object"||data.source!=="poker-academy-host"||data.type!=="APPEARANCE_UPDATED")return;preferences=sanitizeAppearance(data.preferences);applyAppearance(preferences);syncAppearanceControls(appearanceControls,preferences);render()});
   render();
- }catch{if(root)root.replaceChildren(element("p","exercise-error",LOAD_ERROR))}
+ }catch(error){if(root){root.replaceChildren(element("p","exercise-error",LOAD_ERROR));if(global.console)global.console.error("Poker training runtime v2 failed to initialize",error)}}
 }
-
 if(global.document.readyState==="complete")initialize();else global.document.addEventListener("DOMContentLoaded",initialize,{once:true});
 })(window);
 </script>

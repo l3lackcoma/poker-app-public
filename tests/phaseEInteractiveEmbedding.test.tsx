@@ -16,7 +16,8 @@ const module2Path = join(root, 'content', 'beginner', 'beginner-02', 'en.json');
 const module8Path = join(root, 'content', 'beginner', 'beginner-08', 'en.json');
 const module12Path = join(root, 'content', 'beginner', 'beginner-12', 'en.json');
 const exerciseDir = join(root, 'public', 'interactive', 'beginner', 'module-12', 'decision-pilot', 'en');
-const runtimeDir = join(root, 'public', 'interactive', 'runtime', 'v1');
+const runtimeV1Dir = join(root, 'public', 'interactive', 'runtime', 'v1');
+const runtimeDir = join(root, 'public', 'interactive', 'runtime', 'v2');
 
 const normalizeNewlines = (value: string) => value.replace(/\r\n?/g, '\n');
 const sha256 = (path: string) => createHash('sha256').update(readFileSync(path)).digest('hex');
@@ -62,12 +63,24 @@ test('Phase E public exercise contains only reviewed per-exercise files', () => 
   assert.equal(existsSync(join(exerciseDir, 'export-manifest.json')), false);
 });
 
-test('Phase E shared runtime v1 matches immutable checksum manifest', () => {
+test('Phase E shared runtime v1 remains immutable while the pilot advances to runtime v2', () => {
+  const legacyManifest = JSON.parse(readFileSync(join(runtimeV1Dir, 'runtime-manifest.json'), 'utf8')) as {
+    runtimeVersion: string;
+    files: Array<{ path: string; sha256: string }>;
+  };
+  assert.equal(legacyManifest.runtimeVersion, 'v1');
+  for (const file of legacyManifest.files) {
+    const expected = file.sha256.replace(/^sha256:/, '');
+    const path = join(runtimeV1Dir, file.path);
+    assert.ok(existsSync(path));
+    assert.equal(sha256(path), expected);
+  }
+
   const manifest = JSON.parse(readFileSync(join(runtimeDir, 'runtime-manifest.json'), 'utf8')) as {
     runtimeVersion: string;
     files: Array<{ path: string; sha256: string }>;
   };
-  assert.equal(manifest.runtimeVersion, 'v1');
+  assert.equal(manifest.runtimeVersion, 'v2');
   for (const file of manifest.files) {
     const expected = file.sha256.replace(/^sha256:/, '');
     const path = join(runtimeDir, file.path);
@@ -76,7 +89,7 @@ test('Phase E shared runtime v1 matches immutable checksum manifest', () => {
   }
 });
 
-test('Phase E iframe document remains an opaque-origin-safe self-contained sandbox bundle', () => {
+test('Phase E iframe document remains an opaque-origin-safe self-contained runtime v2 sandbox bundle', () => {
   const html = readFileSync(join(exerciseDir, 'index.html'), 'utf8');
   assert.match(html, /default-src 'none'/);
   assert.match(html, /script-src 'sha256-[A-Za-z0-9+/]+=*'/);

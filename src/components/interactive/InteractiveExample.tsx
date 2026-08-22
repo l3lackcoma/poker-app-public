@@ -6,6 +6,12 @@ import {
   validateInteractivePath,
 } from '../../security/contentSecurity';
 import { pokerTextToPlainText, renderPokerText } from '../module/PokerText';
+import {
+  loadTrainingAppearance,
+  parseTrustedTrainingAppearanceEvent,
+  saveTrainingAppearance,
+  type TrainingAppearancePreferences,
+} from './trainingAppearance';
 
 interface InteractiveExampleProps {
   block: InteractiveExampleBlockData;
@@ -23,6 +29,9 @@ export const InteractiveExample: React.FC<InteractiveExampleProps> = ({
   const [score, setScore] = useState<number | null>(null);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
   const [reloadVersion, setReloadVersion] = useState(0);
+  const [trainingAppearance, setTrainingAppearance] = useState<TrainingAppearancePreferences>(
+    loadTrainingAppearance
+  );
   const scoreRef = useRef<number | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -54,10 +63,15 @@ export const InteractiveExample: React.FC<InteractiveExampleProps> = ({
   // Secure PostMessage Event Listener
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      const message = parseTrustedInteractiveEvent(
-        event,
-        iframeRef.current?.contentWindow ?? null
-      );
+      const expectedSource = iframeRef.current?.contentWindow ?? null;
+      const appearance = parseTrustedTrainingAppearanceEvent(event, expectedSource);
+      if (appearance) {
+        setTrainingAppearance(appearance);
+        saveTrainingAppearance(appearance);
+        return;
+      }
+
+      const message = parseTrustedInteractiveEvent(event, expectedSource);
       if (!message) return;
 
       if (message.type === 'SCORE_UPDATED' && message.score !== undefined) {
@@ -87,6 +101,22 @@ export const InteractiveExample: React.FC<InteractiveExampleProps> = ({
     setLoading(true);
     setError(false);
     setReloadVersion((current) => current + 1);
+  };
+
+  const sendTrainingAppearance = () => {
+    iframeRef.current?.contentWindow?.postMessage(
+      {
+        source: 'poker-academy-host',
+        type: 'APPEARANCE_UPDATED',
+        preferences: trainingAppearance,
+      },
+      '*'
+    );
+  };
+
+  const handleIframeLoad = () => {
+    setLoading(false);
+    sendTrainingAppearance();
   };
 
   const toggleFullscreen = () => {
@@ -202,7 +232,7 @@ export const InteractiveExample: React.FC<InteractiveExampleProps> = ({
             className="w-full h-full border-0"
             sandbox="allow-scripts"
             referrerPolicy="no-referrer"
-            onLoad={() => setLoading(false)}
+            onLoad={handleIframeLoad}
             onError={() => {
               setLoading(false);
               setError(true);

@@ -1,0 +1,35 @@
+{
+  "runtimeVersion": "v2",
+  "files": [
+    {
+      "path": "terminology.js",
+      "sha256": "sha256:ace7d3c690980222ea42740efad2d167d4cdf9837714f96df4ee396c0ee10a5c",
+      "bytes": 18949
+    },
+    {
+      "path": "training-extensibility-contract.js",
+      "sha256": "sha256:2b10c5d82d04c306b564add9167531f93b26c6b8af23702ff144127c97a493b8",
+      "bytes": 5062
+    },
+    {
+      "path": "public-exercise-contract.js",
+      "sha256": "sha256:509667ea8e22709bddac4f3056c9c2c54c46646c275823073878fb95e27cdf2c",
+      "bytes": 15483
+    },
+    {
+      "path": "academy-event-bridge.js",
+      "sha256": "sha256:2b556eda939c5ebcbf5ed831fe7b09b61a59824b1f137a773d5886496a3ba289",
+      "bytes": 7323
+    },
+    {
+      "path": "exercise-runtime.js",
+      "sha256": "sha256:db837270531168cc2bd3fa244d05cf53496dd1815d12f4b1ddc9e87ad19fc4cf",
+      "bytes": 29283
+    },
+    {
+      "path": "styles.css",
+      "sha256": "sha256:2acca4a4daf7256ba458d5b6827f97e8c196c5437d7c889d269fa1984a1091f6",
+      "bytes": 15520
+    }
+  ]
+}
