@@ -94,7 +94,7 @@ assert.match(runtime, /Display-only assumptions/);
 assert.match(runtime, /Do not interpret it as “100%.”/);
 assert.match(runtime, /Hero to act/);
 assert.match(runtime, /decisionSeen=new Set/);
-assert.match(runtime, /question remains available while you review earlier actions/);
+assert.match(runtime, /question remains available while you review the spot/);
 assert.match(runtime, /player-action-bubble/);
 assert.match(runtime, /chip-stack-visual/);
 assert.match(runtime, /actionContribution/);

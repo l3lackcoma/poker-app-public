@@ -1,35 +1,35 @@
 {
-  "runtimeVersion": "v2",
-  "files": [
-    {
-      "path": "terminology.js",
-      "sha256": "sha256:ace7d3c690980222ea42740efad2d167d4cdf9837714f96df4ee396c0ee10a5c",
-      "bytes": 18949
-    },
-    {
-      "path": "training-extensibility-contract.js",
-      "sha256": "sha256:2b10c5d82d04c306b564add9167531f93b26c6b8af23702ff144127c97a493b8",
-      "bytes": 5062
-    },
-    {
-      "path": "public-exercise-contract.js",
-      "sha256": "sha256:509667ea8e22709bddac4f3056c9c2c54c46646c275823073878fb95e27cdf2c",
-      "bytes": 15483
-    },
-    {
-      "path": "academy-event-bridge.js",
-      "sha256": "sha256:2b556eda939c5ebcbf5ed831fe7b09b61a59824b1f137a773d5886496a3ba289",
-      "bytes": 7323
-    },
-    {
-      "path": "exercise-runtime.js",
-      "sha256": "sha256:c4e90ca0ef5cdb8d14fb99168679a90788b00182198fa3ca93e8f015de12a40b",
-      "bytes": 32067
-    },
-    {
-      "path": "styles.css",
-      "sha256": "sha256:463421c916d0b07702ca7284bd8dd769154db46b36b1387c901a7b1dfbd4a79b",
-      "bytes": 20897
-    }
-  ]
+    "runtimeVersion":  "v2",
+    "files":  [
+                  {
+                      "path":  "terminology.js",
+                      "sha256":  "sha256:ace7d3c690980222ea42740efad2d167d4cdf9837714f96df4ee396c0ee10a5c",
+                      "bytes":  18949
+                  },
+                  {
+                      "path":  "training-extensibility-contract.js",
+                      "sha256":  "sha256:2b10c5d82d04c306b564add9167531f93b26c6b8af23702ff144127c97a493b8",
+                      "bytes":  5062
+                  },
+                  {
+                      "path":  "public-exercise-contract.js",
+                      "sha256":  "sha256:5dfb9053b44faec160f49d70361d78b751d3bddce3e8c23b334867ad89fb2ecb",
+                      "bytes":  16154
+                  },
+                  {
+                      "path":  "academy-event-bridge.js",
+                      "sha256":  "sha256:d5c2645549f4fc998fa7dc30f505bd0314b1021a97fef9c2b11ed9f6eaaadd4e",
+                      "bytes":  7833
+                  },
+                  {
+                      "path":  "exercise-runtime.js",
+                      "sha256":  "sha256:603a5100029c0366df9c507beefa120031646c74f3666624fabae600ac8bc5b1",
+                      "bytes":  44000
+                  },
+                  {
+                      "path":  "styles.css",
+                      "sha256":  "sha256:9bd98c473eeb56c4330be2756b106aca82e31120f6df36a33d04fc3b6d17a5d3",
+                      "bytes":  23307
+                  }
+              ]
 }

@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "advanced-24",
+  "courseId": "advanced",
+  "moduleNumber": 24,
+  "order": 24,
+  "language": "en",
+  "slug": "frequencies-and-mixed-strategies",
+  "title": "Frequencies & Mixed Strategies",
+  "description": "Covers Pure actions, Mixed actions, Frequencies, Indifference, Why mixing occurs, Practical simplification.",
+  "estimatedMinutes": 20,
+  "difficulty": "advanced",
+  "access": "authenticated",
+  "published": false,
+  "tags": [
+    "GTO",
+    "Pure actions",
+    "Mixed actions",
+    "Frequencies"
+  ],
+  "expectedRevision": null,
+  "blocks": [
+    {
+      "id": "heading-01",
+      "order": 1,
+      "type": "heading",
+      "level": 1,
+      "title": "Frequencies & Mixed Strategies",
+      "subtitle": "Module 54 of 95 • Phase 12 — GTO"
+    },
+    {
+      "id": "text-02-approved-scope",
+      "order": 2,
+      "type": "text",
+      "content": "### Approved curriculum scope\n- Pure actions\n- Mixed actions\n- Frequencies\n- Indifference\n- Why mixing occurs\n- Practical simplification\n\nThis is an authoring outline, not the final production lesson."
+    },
+    {
+      "id": "text-03-production-source-policy",
+      "order": 3,
+      "type": "text",
+      "content": "### Production source note\nThe current 510,000-example training corpus is PokerBench-only. PokerBench records a preferred action, not a genuine mixed-frequency distribution. Therefore this module must **not** infer mixing percentages from PokerBench. Mixed-strategy examples will use authored teaching diagrams or a future solver dataset only when the required frequencies and context are explicitly recorded."
+    },
+    {
+      "id": "summary-99-production",
+      "order": 99,
+      "type": "summary",
+      "title": "Production target",
+      "bullets": [
+        "Explain why mixed strategies exist without implying that a mixed spot has only one correct button.",
+        "Preserve genuine solver frequencies exactly and distinguish them from practical simplifications.",
+        "Do not claim exact indifference or EV loss unless action EV data is actually available."
+      ]
+    }
+  ]
+}

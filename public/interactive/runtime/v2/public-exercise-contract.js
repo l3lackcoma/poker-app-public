@@ -159,10 +159,15 @@ function validateHand(value,declared,errors,path,ids){
  if(!seat(value.heroSeat)||!seat(value.buttonSeat))add(errors,"INVALID_SEAT",path);
  validateSeatList(value.villainSeats,errors,`${path}.villainSeats`);
  validateSeatList(value.participants,errors,`${path}.participants`);
- if(!exact(value.display,["heroSeat","villainSeats","heroSeatProvenance","villainSeatProvenance"])){add(errors,"INVALID_DISPLAY_STATE",`${path}.display`)}else{
+ const legacyDisplay=["heroSeat","villainSeats","heroSeatProvenance","villainSeatProvenance"],buttonDisplay=[...legacyDisplay,"buttonSeat","buttonSeatProvenance"];
+ if(!exact(value.display,legacyDisplay)&&!exact(value.display,buttonDisplay)){add(errors,"INVALID_DISPLAY_STATE",`${path}.display`)}else{
   if(!seat(value.display.heroSeat)||value.display.heroSeat===null)add(errors,"INVALID_DISPLAY_HERO_SEAT",`${path}.display.heroSeat`);
   validateSeatList(value.display.villainSeats,errors,`${path}.display.villainSeats`);
   if(!provenance(value.display.heroSeatProvenance)||!provenance(value.display.villainSeatProvenance))add(errors,"INVALID_PROVENANCE",`${path}.display`);
+  if("buttonSeat" in value.display){
+   if(!seat(value.display.buttonSeat)||value.display.buttonSeat===null)add(errors,"INVALID_DISPLAY_BUTTON_SEAT",`${path}.display.buttonSeat`);
+   if(!provenance(value.display.buttonSeatProvenance))add(errors,"INVALID_PROVENANCE",`${path}.display.buttonSeatProvenance`);
+  }
  }
  if(!Array.isArray(value.replayEvents))add(errors,"INVALID_REPLAY_EVENTS",`${path}.replayEvents`);else value.replayEvents.forEach((event,index)=>validateEvent(event,errors,`${path}.replayEvents[${index}]`));
  if(!Array.isArray(value.replaySnapshots)||!value.replaySnapshots.length)add(errors,"INVALID_REPLAY_SNAPSHOTS",`${path}.replaySnapshots`);else value.replaySnapshots.forEach((snapshot,index)=>validateSnapshot(snapshot,errors,`${path}.replaySnapshots[${index}]`));
