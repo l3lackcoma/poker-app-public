@@ -150,8 +150,6 @@ for (const literal of [
 const phaseE = JSON.parse(read(join(root, 'content', 'beginner', 'beginner-12', 'en.json')));
 assert.equal(phaseE.title, 'Board Texture');
 const phaseEBlock = phaseE.blocks.find((block) => block.type === 'interactive-example');
-assert.equal(phaseEBlock?.exampleId, 'beginner-12-decision-pilot');
-assert.equal(phaseEBlock?.htmlPath, '/interactive/beginner/module-12/decision-pilot/en/index.html');
 
 const fundamentals = JSON.parse(read(join(root, 'content', 'beginner', 'beginner-01', 'en.json')));
 assert.equal(fundamentals.title, "Texas Hold'em Fundamentals");
@@ -168,8 +166,6 @@ assert.equal(threeBet.blocks.filter((block) => block.type === 'interactive-examp
 for (const path of [
   'public/interactive/beginner/module-02/hand-rankings/index.html',
   'public/interactive/beginner/module-04/position-decision/index.html',
-  'public/interactive/beginner/module-12/decision-pilot/en/index.html',
-  'public/interactive/beginner/module-12/decision-pilot/en/example-data.js',
 ]) assert.ok(existsSync(join(root, path)), `missing ${path}`);
 
 const progressService = read(join(root, 'src', 'services', 'progressService.ts'));
@@ -180,4 +176,3 @@ console.log('CURRICULUM 95 VERIFICATION: PASS');
 console.log('Beginner: 30 | Advanced: 40 | Tournament: 10 | Cash: 8 | Live: 7');
 console.log('Global curriculum numbering: 01-95');
 console.log('Stable progress IDs remain course-local and language-independent.');
-console.log('Phase E pilot placement: Module 12 — Board Texture');

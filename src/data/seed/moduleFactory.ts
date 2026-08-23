@@ -95,39 +95,6 @@ function specialBlocks(entry: CurriculumCatalogEntry): ContentBlock[] | null {
     ];
   }
 
-  if (entry.globalNumber === 12) {
-    return [
-      ...outlineBlocks(entry).slice(0, 2),
-      {
-        id: 'interactive-06-board-texture-pilot',
-        type: 'interactive-example',
-        exampleId: 'beginner-12-decision-pilot',
-        htmlPath: '/interactive/beginner/module-12/decision-pilot/en/index.html',
-        title: 'Board Texture Decision Practice',
-        description: 'Replay a monotone flop, reach Hero’s decision, and connect hand strength, draws, and board texture to the action.',
-        height: 900,
-        order: 3,
-      },
-      { ...outlineBlocks(entry)[2], order: 4 },
-    ];
-  }
-
-  if (entry.globalNumber === 54) {
-    return [
-      ...outlineBlocks(entry).slice(0, 2),
-      {
-        id: 'interactive-03-mixed-strategy-pilot',
-        type: 'interactive-example',
-        exampleId: 'advanced-24-mixed-strategy-pilot',
-        htmlPath: '/interactive/advanced/module-24/mixed-strategy-pilot/en/index.html',
-        title: 'Mixed-Strategy Decision Practice',
-        description: 'Choose an action first, then compare your choice with a genuine recorded solver mix. Multiple actions may be strategically supported.',
-        height: 980,
-        order: 3,
-      },
-      { ...outlineBlocks(entry)[2], order: 4 },
-    ];
-  }
 
   return null;
 }

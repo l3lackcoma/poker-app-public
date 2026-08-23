@@ -1,8 +1,0 @@
-# Preserve exact LF bytes for immutable Phase E Runtime v1.
-public/interactive/runtime/v1/runtime-manifest.json text eol=lf
-public/interactive/runtime/v1/terminology.js text eol=lf
-public/interactive/runtime/v1/training-extensibility-contract.js text eol=lf
-public/interactive/runtime/v1/public-exercise-contract.js text eol=lf
-public/interactive/runtime/v1/academy-event-bridge.js text eol=lf
-public/interactive/runtime/v1/exercise-runtime.js text eol=lf
-public/interactive/runtime/v1/styles.css text eol=lf

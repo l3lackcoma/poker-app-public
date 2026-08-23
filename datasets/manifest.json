@@ -1,0 +1,540 @@
+{
+  "pokerbench_flop": {
+    "total_examples": 33063,
+    "shards": 7,
+    "files": [
+      {
+        "file": "pokerbench_flop/pokerbench_flop_000.js",
+        "examples": 5000,
+        "size_mb": 2.19
+      },
+      {
+        "file": "pokerbench_flop/pokerbench_flop_001.js",
+        "examples": 5000,
+        "size_mb": 2.19
+      },
+      {
+        "file": "pokerbench_flop/pokerbench_flop_002.js",
+        "examples": 5000,
+        "size_mb": 2.19
+      },
+      {
+        "file": "pokerbench_flop/pokerbench_flop_003.js",
+        "examples": 5000,
+        "size_mb": 2.19
+      },
+      {
+        "file": "pokerbench_flop/pokerbench_flop_004.js",
+        "examples": 5000,
+        "size_mb": 2.19
+      },
+      {
+        "file": "pokerbench_flop/pokerbench_flop_005.js",
+        "examples": 5000,
+        "size_mb": 2.19
+      },
+      {
+        "file": "pokerbench_flop/pokerbench_flop_006.js",
+        "examples": 3063,
+        "size_mb": 1.34
+      }
+    ]
+  },
+  "pokerbench_turn": {
+    "total_examples": 211250,
+    "shards": 43,
+    "files": [
+      {
+        "file": "pokerbench_turn/pokerbench_turn_000.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_001.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_002.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_003.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_004.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_005.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_006.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_007.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_008.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_009.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_010.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_011.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_012.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_013.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_014.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_015.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_016.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_017.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_018.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_019.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_020.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_021.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_022.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_023.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_024.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_025.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_026.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_027.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_028.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_029.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_030.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_031.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_032.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_033.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_034.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_035.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_036.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_037.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_038.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_039.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_040.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_041.js",
+        "examples": 5000,
+        "size_mb": 2.4
+      },
+      {
+        "file": "pokerbench_turn/pokerbench_turn_042.js",
+        "examples": 1250,
+        "size_mb": 0.6
+      }
+    ]
+  },
+  "pokerbench_river": {
+    "total_examples": 265687,
+    "shards": 54,
+    "files": [
+      {
+        "file": "pokerbench_river/pokerbench_river_000.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_001.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_002.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_003.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_004.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_005.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_006.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_007.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_008.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_009.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_010.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_011.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_012.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_013.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_014.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_015.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_016.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_017.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_018.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_019.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_020.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_021.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_022.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_023.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_024.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_025.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_026.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_027.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_028.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_029.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_030.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_031.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_032.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_033.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_034.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_035.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_036.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_037.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_038.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_039.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_040.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_041.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_042.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_043.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_044.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_045.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_046.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_047.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_048.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_049.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_050.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_051.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_052.js",
+        "examples": 5000,
+        "size_mb": 2.54
+      },
+      {
+        "file": "pokerbench_river/pokerbench_river_053.js",
+        "examples": 687,
+        "size_mb": 0.35
+      }
+    ]
+  }
+}
