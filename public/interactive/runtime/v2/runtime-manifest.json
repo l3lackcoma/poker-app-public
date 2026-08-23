@@ -13,23 +13,23 @@
     },
     {
       "path": "public-exercise-contract.js",
-      "sha256": "sha256:509667ea8e22709bddac4f3056c9c2c54c46646c275823073878fb95e27cdf2c",
-      "bytes": 15483
+      "sha256": "sha256:e459dc5a5cc88d956cd3a8feab0724619b9b332299453d2980fa9ebb7470a1ec",
+      "bytes": 15936
     },
     {
       "path": "academy-event-bridge.js",
-      "sha256": "sha256:2b556eda939c5ebcbf5ed831fe7b09b61a59824b1f137a773d5886496a3ba289",
-      "bytes": 7323
+      "sha256": "sha256:00a8f699ca24289659700e2c3b158f2a16e970b2cc4332d866c3a2377bb8d64e",
+      "bytes": 7667
     },
     {
       "path": "exercise-runtime.js",
-      "sha256": "sha256:c4e90ca0ef5cdb8d14fb99168679a90788b00182198fa3ca93e8f015de12a40b",
-      "bytes": 32067
+      "sha256": "sha256:2c4e55185d890b404809a3ba0096ed3df916d647a2d79800d1dab486fad2c87e",
+      "bytes": 43648
     },
     {
       "path": "styles.css",
-      "sha256": "sha256:463421c916d0b07702ca7284bd8dd769154db46b36b1387c901a7b1dfbd4a79b",
-      "bytes": 20897
+      "sha256": "sha256:96a199b946c600c58d2052ab34cced4ee75094717e2d2a225b929a1b44df6252",
+      "bytes": 23196
     }
   ]
 }

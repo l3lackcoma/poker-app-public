@@ -13,6 +13,7 @@ const EVENT_TYPES=Object.freeze([
  "EXAMPLE_STARTED","ANSWER_CORRECT","ANSWER_INCORRECT","SCORE_UPDATED","EXAMPLE_COMPLETED"
 ]);
 const RESULT_CLASSIFICATIONS=Object.freeze(["correct","reasonable-alternative","incorrect"]);
+const MIXED_SUPPORT_THRESHOLD=.05;
 const REASONABLE_ALTERNATIVE_PARENT_MAPPING="ANSWER_INCORRECT";
 const MAX_ID_LENGTH=160;
 const MAX_TEXT_LENGTH=2000;
@@ -128,8 +129,12 @@ function createActionChoiceSession(exercise){
    accepted:false,duplicate:true,localResult:answered.get(result.handId),state:snapshot()
   });
   if(!hand.decision.availableActions.includes(result.action))throw new Error("Unable to record this answer.");
-  const isRecommended=result.action.toLowerCase()===hand.decision.recommendedAction.toLowerCase();
-  if((result.classification==="correct")!==isRecommended)throw new Error("Unable to record this answer.");
+  let expectedClassification;
+  if(hand.decision.strategy.kind==="mixed"){
+   const frequency=Number(hand.decision.strategy.actionFrequencies[result.action]||0);
+   expectedClassification=frequency>=MIXED_SUPPORT_THRESHOLD?"correct":frequency>0?"reasonable-alternative":"incorrect";
+  }else expectedClassification=result.action.toLowerCase()===hand.decision.recommendedAction.toLowerCase()?"correct":"incorrect";
+  if(result.classification!==expectedClassification)throw new Error("Unable to record this answer.");
 
   answered.set(result.handId,Object.freeze({action:result.action,classification:result.classification}));
   totalAttempts++;
